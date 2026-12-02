@@ -1106,6 +1106,11 @@
   .so-alert-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 5px 0; border-top: 1px dashed rgba(0,0,0,0.08); }
   .so-alert-row span { font-weight: 700; color: #1F2937; } .so-alert-row small { color: #6B7280; font-weight: 700; white-space: nowrap; }
   .so-alert-empty { font-size: 12.5px; color: #9CA3AF; }
+  .fl-bignote { font-size: 15px; font-weight: 800; color: #1F4A36; background: #EEF5F0; border-left: 4px solid #1F4A36; border-radius: 6px; padding: 8px 12px; margin: 8px 0; line-height: 1.6; }
+  .fl-titles { background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 10px; padding: 10px 12px; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+  .fl-titles-h { grid-column: 1 / -1; font-weight: 900; font-size: 13.5px; } .fl-titles-h small { font-weight: 600; color: #6B7280; }
+  .fl-titles label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; color: #4B5563; }
+  .fl-titles input, .fl-titles textarea { padding: 7px 9px; border-radius: 8px; border: 1px solid #D1D5DB; font-size: 14px; font-weight: 800; font-family: inherit; }
   .fl-own { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 8px; border: 1px solid #E5E7EB; background: #fff; color: #374151; font-family: inherit; cursor: pointer; }
   .fl-own.sm { border-radius: 8px; padding: 6px; } .fl-add .fl-due, .fl-due { flex: none; width: 140px; padding: 5px 6px; border-radius: 8px; border: 1px solid #E5E7EB; font-size: 12.5px; background: #fff; } .fl-add .fl-own { flex: none; }
   .fl-owner { font-size: 12px; font-weight: 800; background: #F3F4F6; border-radius: 999px; padding: 2px 8px; }
@@ -1413,7 +1418,7 @@
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-02-assign"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-02-titles"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -5099,7 +5104,9 @@
 
   // ---------- 🧭 업무 순서표: 직접 상태 바꾸기 · 체크리스트 · 편집 ----------
   var FL_LABEL = { todo: "할 일", doing: "진행 중", done: "완료" };
-  function flowCfg() { var f = state.flowCfg || {}; return { steps: f.steps || {}, custom: f.custom || [], order: f.order || [] }; }
+  var HOME_TITLES = { flow: "🧭 학기 업무 순서표", flowNote: "", notice: "📢 공지사항", mywork: "📌 내 업무", memo: "📋 전달사항 · 인수인계" };
+  function homeTitle(k) { var t = ((state.flowCfg || {}).titles || {})[k]; return (t !== undefined && t !== "") ? t : HOME_TITLES[k]; }
+  function flowCfg() { var f = state.flowCfg || {}; return { steps: f.steps || {}, custom: f.custom || [], order: f.order || [], titles: f.titles || {} }; }
   function staffIdList() {
     var ids = (state.staffUsers || []).filter(function (u) { return u.status !== "suspended"; }).map(function (u) { return u._id; });
     if (ids.indexOf(BOOTSTRAP_MASTER_ID) === -1) ids.unshift(BOOTSTRAP_MASTER_ID);
@@ -5138,7 +5145,7 @@
       var by = {}; assignedOpen(null).forEach(function (x) { (by[x.owner] = by[x.owner] || []).push(x); });
       body = Object.keys(by).length ? Object.keys(by).sort().map(function (o) { return '<div class="mw-person">👤 ' + esc(o) + ' <span>' + by[o].length + '건</span></div>' + by[o].map(row).join(''); }).join('') : '<div class="xl-muted">배정된 일이 없어요</div>';
     } else body = mine.length ? mine.map(row).join('') : '<div class="xl-muted" style="padding:4px 0;">내게 배정된 일이 없어요 👏</div>';
-    return '<div class="xl-card mw-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div class="xl-title">📌 ' + (all ? '전체 업무 배정 현황' : '내 업무') + (mine.length && !all ? ' <span class="so-badge warn">' + mine.length + '건</span>' : '') + '</div>' +
+    return '<div class="xl-card mw-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div class="xl-title">' + (all ? '📌 전체 업무 배정 현황' : esc(homeTitle("mywork"))) + (mine.length && !all ? ' <span class="so-badge warn">' + mine.length + '건</span>' : '') + '</div>' +
       (isAdminRole() ? '<button class="so-mini" onclick="App.flowToggleAllAssign()">' + (all ? '내 업무만 보기' : '👥 전체 배정 현황') + '</button>' : '') + '</div>' + body + '</div>';
   }
 
@@ -5186,8 +5193,14 @@
     }).join('');
     var menuOpts = ADMIN_NAV.reduce(function (acc, g) { return acc.concat(g.items); }, []).map(function (it) { return '<option value="' + it.key + '">' + it.icon + ' ' + esc(it.label) + '</option>'; }).join('');
     return '<div class="xl-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-        '<div class="xl-title">🧭 학기 업무 순서표' + (termName() ? ' · ' + esc(termName()) : '') + ' <span class="fl-total">' + doneN + ' / ' + shownN + ' 완료</span></div>' +
+        '<div class="xl-title">' + esc(homeTitle("flow")) + (termName() ? ' · ' + esc(termName()) : '') + ' <span class="fl-total">' + doneN + ' / ' + shownN + ' 완료</span></div>' +
         (isAdminRole() ? '<button class="dk-btn ' + (edit ? '' : 'dk-btn-gold') + '" style="' + (edit ? 'background:#111827;color:#fff;' : '') + '" onclick="App.flowToggleEdit()">' + (edit ? '✔ 편집 끝내기' : '✏️ 순서표 편집') + '</button>' : '') + '</div>' +
+        (homeTitle("flowNote") ? '<div class="fl-bignote">' + esc(homeTitle("flowNote")).replace(/\n/g, '<br>') + '</div>' : '') +
+        (edit && isMaster() ? '<div class="fl-titles"><div class="fl-titles-h">🏷️ 홈 화면 제목 바꾸기 <small>(최고관리자만 · 비우면 원래 제목)</small></div>' +
+          [["flow", "업무 순서표 제목"], ["flowNote", "순서표 아래 안내 문구 (예: 올해 목표·담당 원칙)"], ["notice", "공지사항 제목"], ["mywork", "내 업무 제목"], ["memo", "전달사항 제목"]].map(function (t) {
+            var cur = ((state.flowCfg || {}).titles || {})[t[0]] || "";
+            return '<label><span>' + t[1] + '</span>' + (t[0] === "flowNote" ? '<textarea rows="2" onchange="App.flowSetTitle(\'' + t[0] + '\', this.value)" placeholder="예: 2027 상반기 목표 — 충원율 90%, 민원 0건">' + esc(cur) + '</textarea>' : '<input value="' + esc(cur) + '" placeholder="' + esc(HOME_TITLES[t[0]]) + '" onchange="App.flowSetTitle(\'' + t[0] + '\', this.value)">') + '</label>';
+          }).join('') + '</div>' : '') +
         '<div class="xl-note">상태는 접수 내역을 보고 <b>자동</b>으로 바뀌어요. 직접 바꾸려면 상태 칸을 눌러 <b>할 일 · 진행 중 · 완료</b>를 고르세요 (다시 "자동"을 고르면 원래대로). 단계마다 할 일을 추가해 체크할 수 있어요.' + (isAdminRole() ? ' 단계 이름·순서·메모를 바꾸거나 새 단계를 넣으려면 "순서표 편집"을 누르세요.' : '') + '</div></div>' +
       html +
       (edit ? '<div class="xl-card fl-new"><div class="xl-title">＋ 새 단계 추가</div><div style="display:flex;gap:8px;flex-wrap:wrap;">' +
@@ -5198,14 +5211,20 @@
   function installFlowOps() {
     function cfgCopy() { return JSON.parse(JSON.stringify(flowCfg())); }
     async function save(f, msg) {
-      state.flowCfg = f; render();
-      try { await setDoc(doc(db, "settings", "flow"), { steps: f.steps, custom: f.custom, order: f.order, updatedAt: new Date().toISOString() }); if (msg) showToast(msg); }
+      state.flowCfg = f; setTimeout(render, 0); // 입력칸이 포커스를 잃는 중에 화면을 다시 그리면 오류가 나서 한 박자 뒤에
+      try { await setDoc(doc(db, "settings", "flow"), { steps: f.steps, custom: f.custom, order: f.order, titles: f.titles || {}, updatedAt: new Date().toISOString() }); if (msg) showToast(msg); }
       catch (e) { alert("❌ 저장 실패: " + e.message); }
     }
     function stepCfg(f, k) { return f.steps[k] = f.steps[k] || {}; }
     function currentOrder() { return Array.prototype.map.call(document.querySelectorAll('[id^="flAdd_"]'), function (el) { return el.id.slice(6); }); }
     Object.assign(App, {
       flowToggleEdit: function () { state.flowEdit = !state.flowEdit; render(); },
+      flowSetTitle: function (k, v) {
+        if (!isMaster()) { showToast("🔒 제목은 최고관리자만 바꿀 수 있어요."); return; }
+        var f = cfgCopy(); f.titles = f.titles || {}; v = String(v || "").trim();
+        if (v) f.titles[k] = v.slice(0, k === "flowNote" ? 300 : 40); else delete f.titles[k];
+        save(f, "제목을 바꿨어요."); pushWorkLog("홈 제목 변경: " + k, 1);
+      },
       flowToggleAllAssign: function () { state.flowAllAssign = !state.flowAllAssign; render(); },
       flowSetOwner: function (k, v) {
         var f = cfgCopy(), c = stepCfg(f, k); if (v) c.owner = v; else delete c.owner;
@@ -5596,7 +5615,7 @@
           await setDoc(doc(db, "settings", "term"), { name: "", announcedAt: null }, { merge: true });
           var fc = JSON.parse(JSON.stringify(flowCfg()));
           Object.keys(fc.steps).forEach(function (k) { var c = fc.steps[k]; delete c.status; delete c.statusBy; delete c.statusAt; (c.checklist || []).forEach(function (it) { it.done = false; it.by = ""; }); });
-          await setDoc(doc(db, "settings", "flow"), { steps: fc.steps, custom: fc.custom, order: fc.order, updatedAt: new Date().toISOString() });
+          await setDoc(doc(db, "settings", "flow"), { steps: fc.steps, custom: fc.custom, order: fc.order, titles: fc.titles || {}, updatedAt: new Date().toISOString() });
           pushWorkLog("새 학기용으로 비우기", state.submissions.length); logAdminAction("학기 초기화", (termName() || "") + " 마감");
           state.termUi = { includePre: false }; showToast("새 학기 준비가 끝났어요. 접수는 닫혀 있어요.");
         } catch (e) { alert("❌ " + e.message); }
@@ -6707,7 +6726,7 @@
           ((m.by === me || isMaster()) ? '<button class="so-mini" onclick="App.memoPin(\'' + m.id + '\')">' + (m.pinned ? '고정 풀기' : '📌 고정') + '</button><button class="so-mini" onclick="App.memoDelete(\'' + m.id + '\')">삭제</button>' : '') + '</div></div>';
     }).join('');
     var doneN = list.filter(function (m) { return m.done; }).length;
-    return '<div class="xl-card mm-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div class="xl-title">📋 전달사항 · 인수인계' + (memoUnreadCount() ? ' <span class="so-badge warn">안 읽음 ' + memoUnreadCount() + '</span>' : '') + '</div>' +
+    return '<div class="xl-card mm-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div class="xl-title">' + esc(homeTitle("memo")) + (memoUnreadCount() ? ' <span class="so-badge warn">안 읽음 ' + memoUnreadCount() + '</span>' : '') + '</div>' +
       (doneN ? '<button class="so-mini" onclick="App.memoToggleDone()">' + (showDone ? '완료 숨기기' : '완료된 것 보기 (' + doneN + ')') + '</button>' : '') + '</div>' +
       '<div class="mm-new"><textarea id="memoText" rows="2" placeholder="예: 내일 오전 우쿨렐레 강사님 30분 늦으심 — 교실 열어두기"></textarea>' +
       '<div class="mm-new-row"><label style="font-size:12.5px;font-weight:700;">기한(선택) <input id="memoDue" type="date"></label><label style="font-size:12.5px;font-weight:700;"><input id="memoPin" type="checkbox"> 📌 위에 고정</label><button class="dk-btn dk-btn-gold" onclick="App.memoAdd()">등록</button></div></div>' +
@@ -6819,7 +6838,7 @@
           '<label><input id="ntPopup" type="checkbox"> 🔔 로그인할 때 팝업으로 띄우기</label></div>' +
         '<div class="xl-btns" style="margin-top:8px;"><button class="dk-btn dk-btn-gold" onclick="App.ntPost()">📢 공지 올리기</button><button class="dk-btn" style="background:#fff;border:1px solid #D1D5DB;color:#111827;" onclick="App.ntForm(false)">취소</button></div>' +
         '<div class="xl-muted" style="margin-top:6px;">긴급 공지는 체크하지 않아도 팝업으로 떠요. 시작·종료를 비우면 바로 게시되고 "게시 종료"를 누를 때까지 보여요.</div></div>' : '';
-    return '<div class="xl-card nt-board"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div class="xl-title">📢 공지사항</div>' +
+    return '<div class="xl-card nt-board"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div class="xl-title">' + esc(homeTitle("notice")) + '</div>' +
       '<div class="xl-btns" style="margin:0;">' + (canPost && !F ? '<button class="dk-btn dk-btn-gold" onclick="App.ntForm(true)">＋ 공지 쓰기</button>' : '') +
       ((state.notices || []).length > 8 ? '<button class="so-mini" onclick="App.ntAll()">' + (state.ntUi.all ? '최근 것만' : '전체 보기') + '</button>' : '') + '</div></div>' + form +
       '<div class="xl-table" style="max-height:none;margin-top:8px;"><table class="nt-table"><tr><th>구분</th><th>제목</th><th>작성</th><th>날짜</th><th>게시</th><th>확인</th></tr>' +
