@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- 누가 누구인지 ----
+    function signedIn() { return request.auth != null; }
+    function email() { return signedIn() ? request.auth.token.get('email', '') : ''; }
+    function sid() { return email().split('@')[0]; }
+    function userDoc() { return /databases/$(database)/documents/users/$(sid()); }
+    function isBoss() { return email() == '김연수@gimpo.com'; }
+    function isStaff() {
+      return email().matches('.+@gimpo[.]com$') && (isBoss() ||
+        (exists(userDoc()) && get(userDoc()).data.get('status', 'active') != 'suspended'));
+    }
+    function isMaster() { return isBoss() || (isStaff() && get(userDoc()).data.get('role', '') == 'master'); }
+
+    // 과목: 누구나 보기, 직원만 수정
+    match /courses/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    // 설정: 누구나 보기 (환불 원본 명단만 직원 전용), 직원만 수정
+    match /settings/{id} {
+      allow read: if id != 'refund_list' || isStaff();
+      allow write: if (id == 'menuPerms') ? isMaster() : (isStaff() || (id == 'courseCounts' && signedIn()));
+    }
+
+    // 접수 내역: 어르신은 '새로 접수'만, 보기·수정·삭제는 직원만
+    match /submissions/{id} {
+      allow create: if signedIn();
+      allow read, update, delete: if isStaff();
+    }
+
+    // 중복 접수 확인용 암호화 열쇠
+    match /dupkeys/{id} {
+      allow get: if signedIn();
+      allow list: if isStaff();
+      allow create, update: if signedIn();
+      allow delete: if isStaff();
+    }
+
+    // 도움 요청: 어르신은 자기 요청(번호를 아는 것)만, 목록은 직원만
+    match /help_requests/{id} {
+      allow get, create, update: if signedIn();
+      allow list, delete: if isStaff();
+      match /{sub=**} {
+        allow read, write: if signedIn();
+      }
+    }
+
+    // 수정 요청: 어르신은 보내기만
+    match /correction_requests/{id} {
+      allow create: if signedIn();
+      allow read, update, delete: if isStaff();
+    }
+
+    // 강사 출석 명단: 비밀 열쇠가 붙은 문서만 열람, 강사는 출석만 체크 가능
+    match /rosters/{id} {
+      allow get: if true;
+      allow list, create, delete: if isStaff();
+      allow update: if isStaff() ||
+        (signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attendance']));
+    }
+    match /rosterKeys/{id} {
+      allow read, write: if isStaff();
+    }
+
+    // 직원 계정: 직원은 보기, 발급·정지·권한은 최고관리자만
+    match /users/{id} {
+      allow read: if isStaff() || (signedIn() && id == sid());
+      allow write: if isMaster();
+    }
+
+    // 지난 학기 보관함
+    match /archives/{id} {
+      allow read, write: if isStaff();
+      match /subs/{sid} {
+        allow read, write: if isStaff();
+      }
+    }
+
+    // 작업 기록
+    match /admin_logs/{id} {
+      allow read, write: if isStaff();
+    }
+    match /download_logs/{id} {
+      allow read, create: if isStaff();
+      allow update, delete: if isMaster();
+    }
+  }
+}
