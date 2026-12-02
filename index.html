@@ -1170,6 +1170,20 @@
   .st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; } .st-h { font-weight: 900; font-size: 13.5px; margin-bottom: 6px; color: #111827; }
   .st-bar { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; } .st-bar > span { min-width: 70px; font-weight: 700; color: #374151; }
   .st-bar > div { flex: 1; height: 10px; background: #EEF0F3; border-radius: 6px; overflow: hidden; } .st-bar > div i { display: block; height: 100%; background: #2E7D52; }
+  .nt-bar { display: flex; align-items: center; gap: 10px; padding: 9px 18px; font-size: 14px; border-bottom: 1px solid; }
+  .nt-bar.nt-urgent { background: #FEF2F2; border-color: #FECACA; color: #991B1B; } .nt-bar.nt-important { background: #FFFBEB; border-color: #FDE68A; color: #92400E; } .nt-bar.nt-normal { background: #EFF6FF; border-color: #BFDBFE; color: #1E3A8A; }
+  .nt-lv { font-weight: 900; white-space: nowrap; } .nt-title { flex: 1; min-width: 0; text-align: left; background: none; border: none; font: inherit; font-weight: 800; color: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nt-title i, .nt-new { font-style: normal; font-size: 10.5px; background: #DC2626; color: #fff; border-radius: 4px; padding: 1px 5px; margin-left: 4px; vertical-align: middle; }
+  .nt-more { background: none; border: none; font: inherit; font-weight: 800; color: inherit; cursor: pointer; white-space: nowrap; } .nt-x { background: none; border: none; color: inherit; opacity: .6; cursor: pointer; font-size: 14px; }
+  .nt-urgent .nt-lv { animation: kwPulseTxt 1.2s infinite; } @keyframes kwPulseTxt { 50% { opacity: .45; } }
+  .nt-pop { max-width: 480px !important; text-align: left; padding: 0 0 18px !important; overflow: hidden; } .nt-pop > *:not(.nt-pop-h) { margin-left: 20px; margin-right: 20px; }
+  .nt-pop-h { padding: 12px 20px; font-weight: 900; font-size: 14px; } .nt-pop-h.nt-urgent { background: #DC2626; color: #fff; } .nt-pop-h.nt-important { background: #F59E0B; color: #fff; } .nt-pop-h.nt-normal { background: #2563EB; color: #fff; }
+  .nt-pop-t { font-size: 20px; font-weight: 900; margin-top: 14px !important; color: #111827; } .nt-pop-b { font-size: 15px; line-height: 1.7; margin: 10px 20px 10px; color: #1F2937; max-height: 45vh; overflow-y: auto; }
+  .nt-pop-m { font-size: 12.5px; color: #6B7280; margin-bottom: 12px !important; } .nt-pop .btn { width: calc(100% - 40px); }
+  .nt-read { font-size: 13px; background: #F9FAFB; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px !important; line-height: 1.6; }
+  .nt-board { border-color: #BFDBFE; } .nt-table tr { cursor: pointer; } .nt-table tr:hover td { background: #F8FAFC; } .nt-off td { color: #9CA3AF; } .nt-td-t { font-weight: 800; white-space: normal !important; }
+  .nt-chip { font-size: 11.5px; font-weight: 900; border-radius: 999px; padding: 2px 8px; } .nt-chip.nt-urgent { background: #FEE2E2; color: #B91C1C; } .nt-chip.nt-important { background: #FEF3C7; color: #B45309; } .nt-chip.nt-normal { background: #DBEAFE; color: #1D4ED8; }
+  .nt-form { background: #F8FAFC; border: 1px solid #E5E7EB; border-radius: 10px; padding: 12px; margin-top: 10px; }
   .hp-btn { margin-left: 8px; vertical-align: middle; font-size: 12.5px; font-weight: 800; border: 1px solid #D1D5DB; background: #fff; color: #374151; border-radius: 999px; padding: 4px 10px; cursor: pointer; font-family: inherit; }
   .hp-list { margin: 6px 0 16px; padding-left: 20px; font-size: 15px; line-height: 1.75; color: #1F2937; } .hp-list li { margin-bottom: 6px; }
   .mm-card { border-color: #FCD34D; background: #FFFDF5; }
@@ -1375,7 +1389,7 @@
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-02-lite"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-02-notice"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -1656,7 +1670,7 @@
   var state = {
     mode: "register", step: 1, courses: [], submissions: [], selectedIds: [],
     form: { name: "", phone: "", birth: "", userNum: "" }, submitted: false, doneCountdown: 15,
-    toastMsg: "", toastTimer: null, adminTab: "submissions", pinOpen: false, pinInput: "", idInput: "", pinError: false,
+    toastMsg: "", toastTimer: null, adminTab: "flow", pinOpen: false, pinInput: "", idInput: "", pinError: false,
     newCourse: { name: "", day: "월", time: "", day2: "", time2: "", day3: "", time3: "", day4: "", time4: "", day5: "", time5: "", category: "", description: "", capacity: "", videoUrl: "", location: "" },
     submissionSearch: "", submissionFilter: "all",
     exclusionGroups: [], newExclusionText: "",
@@ -1666,6 +1680,7 @@
     registrationEnabled: true, regCfg: { enabled: true, openAt: "", closeAt: "" },
     menuPerms: {}, myMenus: null, menuEditId: null,
     memos: [], memoUi: { showDone: false }, adminHelpOpen: null,
+    notices: [], ntUi: { form: false, all: false }, ntDetail: null, ntSeen: {}, ntBarClosed: false,
     closures: {}, clUi: { course: "" }, careUi: { streak: 3, filter: "todo" }, demand: null, demandCfg: {}, demands: [],
     outboxCount: 0, lastQueued: false, lookup: null, dupStatus: null, statusIndex: null, survey: null, surveyCfg: {}, surveys: [], certCfg: {},
     checkin: { digits: "", matches: null, done: null, err: "", roster: null, missing: false },
@@ -2066,6 +2081,10 @@
     onSnapshot(collection(db, "surveys"), function (snap) {
       state.surveys = snap.docs.map(function (d) { return d.data(); }).sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
       if (state.mode === "admin" && state.adminTab === "stats") render();
+    }, function () {});
+    onSnapshot(query(collection(db, "staff_notices"), orderBy("at", "desc"), limit(50)), function (snap) {
+      state.notices = snap.docs.map(function (d) { return d.data(); });
+      if (state.mode === "admin") render();
     }, function () {});
     onSnapshot(collection(db, "staff_memos"), function (snap) {
       state.memos = snap.docs.map(function (d) { return d.data(); });
@@ -4574,7 +4593,7 @@
   // 🖥 관리자 콘솔 (왼쪽 메뉴 + 상단 바 + 요약 카드)
   var ADMIN_NAV = [
     { group: "운영", items: [
-      { key: "flow", icon: "🧭", label: "업무 순서" },
+      { key: "flow", icon: "🏠", label: "홈 · 업무 순서" },
       { key: "help", icon: "🙋", label: "도움 요청" },
       { key: "dashboard", icon: "📊", label: "신청 현황" },
       { key: "submissions", icon: "📋", label: "접수 내역" } ] },
@@ -5045,7 +5064,7 @@
       { t: "평가 · 수료", s: st(false, (state.surveys || []).length > 0), d: "만족도 조사 → 수료증 → 사업 통계(보고서)", b: go("stats", "📝 만족도·📈 통계") + go("certs", "🎓 수료증") },
       { t: "학기 마감 · 새 학기", s: st(false, false), d: "수요조사 → 백업 → 보관 → 다음 학기 환불명단 → 비우기" + (purgeDue().length ? " · ⚠️ 개인정보 파기 대상 " + purgeDue().length + "개" : ""), b: go("demand", "🗳️ 수요조사") + go("term", "🗂️ 학기 마감·파기") }
     ];
-    return '<div style="padding:16px;">' + renderMemoBoard() +
+    return '<div style="padding:16px;">' + renderNoticeBoard() + renderMemoBoard() +
       '<div class="xl-card"><div class="xl-title">🧭 학기 업무 순서표' + (termName() ? ' · ' + esc(termName()) : '') + '</div><div class="xl-note">위에서부터 차례로 하시면 한 학기 업무가 끝나요. 각 단계의 상태는 접수 내역을 보고 자동으로 바뀌어요.</div></div>' +
       steps.map(function (x, i) {
         return '<div class="fl-step"><div class="fl-no">' + (i + 1) + '</div><div class="fl-body"><div class="fl-head"><b>' + x.t + '</b>' + x.s + '</div><div class="fl-desc">' + x.d + '</div><div class="fl-btns">' + x.b + '</div></div></div>';
@@ -6435,7 +6454,7 @@
   // 📋 인수인계 메모판 · ❓ 메뉴별 도움말 · 🖼️ 과목 사진
   // =====================================================================
   var ADMIN_HELP = {
-    flow: ["한 학기 일을 순서대로 보여주는 첫 화면이에요.", "각 단계의 상태(할 일·진행 중·완료)는 접수 내역을 보고 자동으로 바뀌어요.", "단계 안의 버튼을 누르면 해당 메뉴로 바로 가요.", "맨 위 '전달사항'에 직원끼리 메모를 남기고 읽음 표시를 해요."],
+    flow: ["로그인하면 처음 나오는 홈 화면이에요. 맨 위 공지사항(일반관리자 이상이 작성)을 확인하세요.", "중요·긴급 공지는 모든 화면 위 띠와 로그인 팝업으로도 떠요. '확인했어요'를 누르면 확인한 직원 목록에 이름이 남아요.", "한 학기 일을 순서대로 보여줘요.", "각 단계의 상태(할 일·진행 중·완료)는 접수 내역을 보고 자동으로 바뀌어요.", "단계 안의 버튼을 누르면 해당 메뉴로 바로 가요.", "맨 위 '전달사항'에 직원끼리 메모를 남기고 읽음 표시를 해요."],
     help: ["어르신이 접수 화면에서 '복지관 문의'를 누르면 여기로 들어와요 (소리·알림).", "'수락'을 누르면 어르신 화면을 보며 채팅·음성·레이저 포인터로 도와드릴 수 있어요.", "다 도와드린 뒤 '완료'를 누르고 어떤 도움이었는지 골라요."],
     dashboard: ["과목별 신청 인원과 정원을 한눈에 봐요. 맨 위 경고판에 정원 초과·폐강 예상·무료회원 20% 초과 과목이 떠요.", "마감 후 '🎲 정원 초과 추첨'을 누르면 무작위로 뽑고, 떨어진 분은 대기자 순번이 매겨져요.", "과목 카드의 '강사용 링크'로 강사님 출석부 주소를 복사해 카톡으로 보내요."],
     submissions: ["들어온 접수를 검색·확인하고 처리 완료 체크를 해요.", "여러 명을 체크해서 한 번에 처리하거나 수강신청서를 한꺼번에 내려받아요.", "어르신이 보낸 수정·취소 요청도 여기 위쪽에 떠요."],
@@ -6538,6 +6557,114 @@
     });
   }
 
+  // =====================================================================
+  // 📢 직원 공지사항 (ERP식): 모든 화면 위 공지 띠 · 로그인 팝업 · 홈 게시판 · 확인 직원
+  // =====================================================================
+  var NT_LEVELS = { urgent: { t: "긴급", c: "nt-urgent" }, important: { t: "중요", c: "nt-important" }, normal: { t: "일반", c: "nt-normal" } };
+  function ntActive() {
+    var today = formatDateKey(new Date());
+    return (state.notices || []).filter(function (n) { return !n.archived && (!n.start || n.start <= today) && (!n.end || n.end >= today); })
+      .sort(function (a, b) { var r = { urgent: 1, important: 2, normal: 3 }; return (r[a.level] || 3) - (r[b.level] || 3) || new Date(b.at) - new Date(a.at); });
+  }
+  function ntReadByMe(n) { return n.by === myStaffId() || !!(n.reads || {})[myStaffId()]; }
+  function ntHiddenToday(n) { try { return localStorage.getItem("nt_hide_" + n.id) === formatDateKey(new Date()); } catch (e) { return false; } }
+  function renderNoticeBar() {
+    var act = ntActive(); if (!act.length || state.ntBarClosed) return '';
+    var top = act[0], L = NT_LEVELS[top.level] || NT_LEVELS.normal;
+    return '<div class="nt-bar ' + L.c + '"><span class="nt-lv">📢 ' + L.t + '</span>' +
+      '<button class="nt-title" onclick="App.ntOpen(\'' + top.id + '\')">' + esc(top.title) + (ntReadByMe(top) ? '' : ' <i>NEW</i>') + '</button>' +
+      (act.length > 1 ? '<button class="nt-more" onclick="App.setAdminTab(\'flow\')">외 ' + (act.length - 1) + '건 ›</button>' : '') +
+      '<button class="nt-x" onclick="App.ntCloseBar()" title="이번 접속 동안 숨기기">✕</button></div>';
+  }
+  function renderNoticePopup() {
+    if (state.mode !== "admin" || state.ntDetail) return '';
+    var n = ntActive().find(function (x) { return (x.popup || x.level === "urgent") && !ntReadByMe(x) && !ntHiddenToday(x) && !(state.ntSeen || {})[x.id]; });
+    if (!n) return '';
+    var L = NT_LEVELS[n.level] || NT_LEVELS.normal;
+    return '<div class="modal-overlay" style="z-index:9950;"><div class="modal-box nt-pop">' +
+      '<div class="nt-pop-h ' + L.c + '">📢 ' + L.t + ' 공지</div><div class="nt-pop-t">' + esc(n.title) + '</div>' +
+      '<div class="nt-pop-b">' + esc(n.body || "").replace(/\n/g, '<br>') + '</div>' +
+      '<div class="nt-pop-m">' + esc(n.by || "") + ' · ' + shortDate(n.at) + (n.end ? ' · ' + fmtK(n.end) + '까지' : '') + '</div>' +
+      '<button class="btn btn-primary" onclick="App.ntConfirm(\'' + n.id + '\')">✅ 확인했어요</button>' +
+      '<div style="display:flex;justify-content:space-between;margin-top:8px;"><button class="staff-link" style="padding:6px 0;" onclick="App.ntHideToday(\'' + n.id + '\')">오늘 하루 보지 않기</button><button class="staff-link" style="padding:6px 0;" onclick="App.ntLater(\'' + n.id + '\')">나중에 보기</button></div>' +
+      '</div></div>';
+  }
+  function renderNoticeDetail() {
+    var n = (state.notices || []).find(function (x) { return x.id === state.ntDetail; }); if (!n) return '';
+    var L = NT_LEVELS[n.level] || NT_LEVELS.normal, readers = Object.keys(n.reads || {}).filter(function (x) { return x !== n.by; });
+    var staffIds = (state.staffUsers || []).map(function (u) { return u._id; }).filter(function (x) { return x !== n.by; });
+    var unread = staffIds.filter(function (x) { return !(n.reads || {})[x]; });
+    var canEdit = n.by === myStaffId() || isMaster();
+    return '<div class="modal-overlay" style="z-index:9940;" onclick="if(event.target===this)App.ntClose()"><div class="modal-box nt-pop" style="max-width:560px;">' +
+      '<div class="nt-pop-h ' + L.c + '">📢 ' + L.t + ' 공지' + (n.archived ? ' · 게시 종료' : '') + '</div><div class="nt-pop-t">' + esc(n.title) + '</div>' +
+      '<div class="nt-pop-b">' + esc(n.body || "").replace(/\n/g, '<br>') + '</div>' +
+      '<div class="nt-pop-m">작성 ' + esc(n.by || "") + ' · ' + shortDate(n.at) + (n.start || n.end ? ' · 게시 ' + (n.start ? fmtK(n.start) : '') + ' ~ ' + (n.end ? fmtK(n.end) : '') : '') + '</div>' +
+      '<div class="nt-read">👀 확인 ' + readers.length + '명' + (readers.length ? ': ' + readers.map(esc).join(', ') : '') + (unread.length ? '<br>⏳ 아직 안 본 직원: ' + unread.map(esc).join(', ') : '') + '</div>' +
+      (ntReadByMe(n) ? '' : '<button class="btn btn-primary" onclick="App.ntConfirm(\'' + n.id + '\')">✅ 확인했어요</button>') +
+      (canEdit ? '<div class="xl-btns" style="margin-top:10px;"><button class="so-mini" onclick="App.ntArchive(\'' + n.id + '\')">' + (n.archived ? '다시 게시' : '게시 종료') + '</button><button class="so-mini" onclick="App.ntDelete(\'' + n.id + '\')">삭제</button></div>' : '') +
+      '<button class="staff-link" onclick="App.ntClose()">닫기</button></div></div>';
+  }
+  function renderNoticeBoard() {
+    var lvR = { urgent: 1, important: 2, normal: 3 };
+    var list = (state.notices || []).slice().sort(function (a, b) { return (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || (lvR[a.level] || 3) - (lvR[b.level] || 3) || new Date(b.at) - new Date(a.at); }).slice(0, state.ntUi.all ? 50 : 8);
+    var act = ntActive().map(function (n) { return n.id; });
+    var staffN = Math.max(0, (state.staffUsers || []).length);
+    var rows = list.map(function (n) {
+      var L = NT_LEVELS[n.level] || NT_LEVELS.normal, live = act.indexOf(n.id) !== -1, rd = Object.keys(n.reads || {}).filter(function (x) { return x !== n.by; }).length;
+      return '<tr class="' + (live ? '' : 'nt-off') + '" onclick="App.ntOpen(\'' + n.id + '\')"><td><span class="nt-chip ' + L.c + '">' + L.t + '</span></td><td class="nt-td-t">' + (n.popup ? '🔔 ' : '') + esc(n.title) + (ntReadByMe(n) ? '' : ' <i class="nt-new">NEW</i>') + '</td>' +
+        '<td>' + esc(n.by || "") + '</td><td>' + shortDate(n.at) + '</td><td>' + (live ? (n.end ? '~' + fmtK(n.end) : '게시 중') : (n.archived ? '종료' : (n.start && n.start > formatDateKey(new Date()) ? fmtK(n.start) + '부터' : '기간 끝'))) + '</td><td>👀 ' + rd + (staffN ? '/' + Math.max(staffN - 1, rd) : '') + '</td></tr>';
+    }).join('');
+    var F = state.ntUi.form, canPost = isAdminRole();
+    var inp = 'style="padding:8px;border-radius:8px;border:1px solid #D1D5DB;font-size:13.5px;font-family:inherit;"';
+    var form = F ? '<div class="nt-form">' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><select id="ntLevel" ' + inp + '><option value="normal">일반</option><option value="important">중요</option><option value="urgent">긴급</option></select>' +
+          '<input id="ntTitle" placeholder="제목" ' + inp.replace('style="', 'style="flex:1;min-width:180px;') + '></div>' +
+        '<textarea id="ntBody" rows="4" placeholder="내용" style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #D1D5DB;font-size:13.5px;font-family:inherit;"></textarea>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12.5px;font-weight:700;">' +
+          '<label>게시 시작 <input id="ntStart" type="date" ' + inp + '></label><label>게시 종료 <input id="ntEnd" type="date" ' + inp + '></label>' +
+          '<label><input id="ntPopup" type="checkbox"> 🔔 로그인할 때 팝업으로 띄우기</label></div>' +
+        '<div class="xl-btns" style="margin-top:8px;"><button class="dk-btn dk-btn-gold" onclick="App.ntPost()">📢 공지 올리기</button><button class="dk-btn" style="background:#fff;border:1px solid #D1D5DB;color:#111827;" onclick="App.ntForm(false)">취소</button></div>' +
+        '<div class="xl-muted" style="margin-top:6px;">긴급 공지는 체크하지 않아도 팝업으로 떠요. 시작·종료를 비우면 바로 게시되고 "게시 종료"를 누를 때까지 보여요.</div></div>' : '';
+    return '<div class="xl-card nt-board"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div class="xl-title">📢 공지사항</div>' +
+      '<div class="xl-btns" style="margin:0;">' + (canPost && !F ? '<button class="dk-btn dk-btn-gold" onclick="App.ntForm(true)">＋ 공지 쓰기</button>' : '') +
+      ((state.notices || []).length > 8 ? '<button class="so-mini" onclick="App.ntAll()">' + (state.ntUi.all ? '최근 것만' : '전체 보기') + '</button>' : '') + '</div></div>' + form +
+      '<div class="xl-table" style="max-height:none;margin-top:8px;"><table class="nt-table"><tr><th>구분</th><th>제목</th><th>작성</th><th>날짜</th><th>게시</th><th>확인</th></tr>' +
+      (rows || '<tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:16px;">공지가 없어요' + (canPost ? ' — "공지 쓰기"로 올려보세요' : '') + '</td></tr>') + '</table></div>' +
+      (canPost ? '' : '<div class="xl-muted" style="margin-top:6px;">공지는 일반관리자 이상이 올릴 수 있어요. 직원끼리 메모는 아래 "전달사항"을 쓰세요.</div>') + '</div>';
+  }
+  function installNoticeOps() {
+    function byId(id) { return (state.notices || []).find(function (x) { return x.id === id; }); }
+    function markRead(id) {
+      var n = byId(id); if (!n || ntReadByMe(n)) return;
+      var t = new Date().toISOString(), p = {}; p["reads." + myStaffId()] = t; n.reads = n.reads || {}; n.reads[myStaffId()] = t;
+      updateDoc(doc(db, "staff_notices", id), p).catch(function () {});
+    }
+    Object.assign(App, {
+      ntOpen: function (id) { state.ntDetail = id; render(); },
+      ntClose: function () { state.ntDetail = null; render(); },
+      ntConfirm: function (id) { markRead(id); state.ntSeen = state.ntSeen || {}; state.ntSeen[id] = true; if (state.ntDetail === id) state.ntDetail = null; render(); showToast("확인했어요."); },
+      ntHideToday: function (id) { try { localStorage.setItem("nt_hide_" + id, formatDateKey(new Date())); } catch (e) {} render(); },
+      ntLater: function (id) { state.ntSeen = state.ntSeen || {}; state.ntSeen[id] = true; render(); },
+      ntCloseBar: function () { state.ntBarClosed = true; render(); },
+      ntForm: function (on) { state.ntUi.form = !!on; render(); },
+      ntAll: function () { state.ntUi.all = !state.ntUi.all; render(); },
+      ntPost: async function () {
+        if (!isAdminRole()) return;
+        var title = (document.getElementById("ntTitle").value || "").trim(), body = (document.getElementById("ntBody").value || "").trim();
+        if (!title) { alert("제목을 적어주세요."); return; }
+        var st = document.getElementById("ntStart").value, en = document.getElementById("ntEnd").value;
+        if (st && en && st > en) { alert("게시 종료가 시작보다 앞이에요."); return; }
+        var id = uid(), n = { id: id, level: document.getElementById("ntLevel").value || "normal", title: title.slice(0, 120), body: body.slice(0, 3000), start: st || "", end: en || "",
+          popup: !!document.getElementById("ntPopup").checked, by: myStaffId(), at: new Date().toISOString(), reads: {}, archived: false };
+        try { await setDoc(doc(db, "staff_notices", id), n); state.ntUi.form = false; pushWorkLog("공지 등록: " + title, 1); showToast("공지를 올렸어요."); render(); } catch (e) { alert("❌ " + e.message); }
+      },
+      ntArchive: async function (id) { var n = byId(id); if (!n) return; try { await updateDoc(doc(db, "staff_notices", id), { archived: !n.archived }); n.archived = !n.archived; render(); } catch (e) { alert("❌ " + e.message); } },
+      ntDelete: async function (id) { if (!confirm("이 공지를 삭제할까요?")) return; try { await deleteDoc(doc(db, "staff_notices", id)); state.ntDetail = null; render(); } catch (e) { alert("❌ " + e.message); } }
+    });
+    // 공지를 열어보면 '확인'으로 기록
+    var _origOpen = App.ntOpen; App.ntOpen = function (id) { markRead(id); _origOpen(id); };
+  }
+
   function renderAdmin() {
     ensureAllowedTab();
     var pendingHelpCount = state.helpRequests.filter(r => r.status === "pending").length;
@@ -6546,7 +6673,7 @@
     var pendingSubs = subs.filter(function (x) { return !x.done; }).length;
     var todaySubs = subs.filter(function (x) { return isToday(x.submittedAt); }).length;
     var badges = {
-      flow: memoUnreadCount() ? { n: memoUnreadCount(), alert: true, title: "안 읽은 전달사항" } : null,
+      flow: (memoUnreadCount() + ntActive().filter(function (n) { return !ntReadByMe(n); }).length) ? { n: memoUnreadCount() + ntActive().filter(function (n) { return !ntReadByMe(n); }).length, alert: true, title: "안 읽은 공지·전달사항" } : null,
       help: pendingHelpCount ? { n: pendingHelpCount, alert: true } : null,
       submissions: pendingCorrections ? { n: pendingCorrections, alert: true, title: "수정 요청" } : (pendingSubs ? { n: pendingSubs } : null),
       courses: state.courses.length ? { n: state.courses.length, muted: true } : null,
@@ -6604,7 +6731,7 @@
             '<input id="globalSearchInput" value="' + esc(state.globalSearchQuery) + '" oninput="App.setGlobalSearchQuery(this.value)" onkeydown="if(event.key===\'Enter\') App.runGlobalSearch()" placeholder="이름으로 통합검색">' +
             '<button onclick="App.runGlobalSearch()">검색</button>' +
           '</div>' +
-        '</header>' +
+        '</header>' + renderNoticeBar() +
         '<div class="adm-mobile-actions">' + regChip.replace('adm-chip', 'adm-chip light') +
           '<button class="dk-btn" style="background:#fff;border:1px solid #E5E7EB;color:#111827;" onclick="App.backToRegister()">👵 어르신 화면</button>' +
           '<button class="dk-btn" style="background:#fff;border:1px solid #E5E7EB;color:#111827;" onclick="App.showStaffGuide()">❓ 직원 안내</button>' +
@@ -6799,7 +6926,7 @@
     html += renderLotteryDrawingModal();
     html += renderLotteryModal();
     html += renderWeeklyPreviewModal();
-    if (state.mode === "admin") html += renderAdminHelpModal();
+    if (state.mode === "admin") { html += renderAdminHelpModal(); html += renderNoticeDetail(); html += renderNoticePopup(); }
     if (state.mode !== "admin") { html += renderLookupModal(); html += renderSurveyScreen(); html += renderDemandScreen(); }
     html += renderPopularRankingModal();
     html += renderCourseDetailModal();
@@ -11182,6 +11309,7 @@
   if (window._surveyEntry) state.survey = { open: true, courseId: null, q: 0, answers: [], comment: "" };
   installMoreOps();
   installMemoOps();
+  installNoticeOps();
   window._demandEntry = new URLSearchParams(window.location.search).has("demand");
   if (window._demandEntry) state.demand = { open: true, step: 0, picks: [], other: "" };
 
