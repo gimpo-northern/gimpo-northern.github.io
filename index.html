@@ -1307,7 +1307,7 @@
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-02-acct"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-02-kb2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -10047,15 +10047,23 @@
       if (el.tagName !== "INPUT") return false;
       return !/^(checkbox|radio|button|submit|reset|range|color|file|hidden)$/i.test(el.type || "text");
     }
+    var baseH = 0; // 키보드가 없을 때의 화면 높이 (가장 컸던 값)
+    function curH() { return vv ? vv.height : window.innerHeight; }
     function setVars() {
-      var r = document.documentElement.style;
-      r.setProperty("--vvh", (vv ? vv.height : window.innerHeight) + "px");
+      var r = document.documentElement.style, h = curH();
+      r.setProperty("--vvh", h + "px");
       r.setProperty("--vvtop", (vv ? vv.offsetTop : 0) + "px");
-      if (!vv || !touch) return;
-      var diff = window.innerHeight - vv.height;
-      if (diff > 140) seenKb = true;
-      else if (seenKb && diff < 80) { seenKb = false; document.body.classList.remove("kb-open"); } // 뒤로가기로 키보드만 닫은 경우
+      if (!touch) return;
+      if (h > baseH) baseH = h;
+      var drop = baseH - h;
+      if (drop > 140) seenKb = true;
+      else if (seenKb && drop < 80) {
+        // 뒤로가기·키보드 내림 버튼으로 키보드만 닫은 경우: 바로 원래 화면으로
+        seenKb = false; document.body.classList.remove("kb-open");
+        var ae = document.activeElement; if (isText(ae)) { try { ae.blur(); } catch (x) {} }
+      }
     }
+    window.addEventListener("orientationchange", function () { baseH = 0; setTimeout(setVars, 400); });
     document.addEventListener("focusin", function (e) {
       if (!touch || !isText(e.target)) return;
       clearTimeout(offT); document.body.classList.add("kb-open");
