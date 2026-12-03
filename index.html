@@ -2196,7 +2196,7 @@ tr.ld-man td { background: #FFFBEB; }
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-03-namecheck2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-03-namecheck4"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -6975,7 +6975,7 @@ tr.ld-man td { background: #FFFBEB; }
       '<tr class="sum"><td>합계 (' + lines.length + '과목)</td><td class="n">시간당 ' + won(feeRate()) + '</td><td class="n">' + won(due) + '</td></tr></table>' + note + pay + '</div>';
   }
   function renderFeeTab() {
-    var u = state.feeUi = state.feeUi || { q: "" }, q = u.q || "", R = q.trim() ? feeResults() : [];
+    var u = state.feeUi = state.feeUi || { q: "" }, q = u.q || "";
     var today = formatDateKey(new Date()), tp = state.submissions.filter(function (s) { return isPaid(s) && formatDateKey(new Date(s.payment.paidAt)) === today; });
     var tsum = tp.reduce(function (t, s) { return t + (s.payment.amount || amountDue(s)); }, 0), byM = {};
     tp.forEach(function (s) { var m = s.payment.method || "기타"; byM[m] = (byM[m] || 0) + (s.payment.amount || amountDue(s)); });
@@ -6993,8 +6993,11 @@ tr.ld-man td { background: #FFFBEB; }
         '<div class="xl-note">이름 · 회원번호 · 생년월일(6자리/8자리) · 전화번호(뒤 4자리도 돼요) 중 아무거나 치세요. 접수한 과목의 수업 시간으로 수강료를 바로 계산해요.</div>' +
         '<input id="feeSearch" class="fe-q" value="' + esc(q) + '" placeholder="예: 박정순 / 500101 / 5678 / 회원번호" oninput="App.feeSearch(this.value)" autocomplete="off">' +
       '</div>' +
-      (q.trim() ? (R.length ? '<div class="fe-cnt">' + R.length + '명 찾았어요' + (R.length >= 30 ? ' (30명까지만 보여요 — 더 자세히 쳐주세요)' : '') + '</div>' + R.map(renderFeeCard).join("") : '<div class="xl-card" style="text-align:center;color:#9CA3AF;">"' + esc(q) + '"(으)로 접수한 분이 없어요</div>') : '') +
-      '</div>';
+      '<div id="feeResults">' + feeResultsHtml() + '</div></div>';
+  }
+  function feeResultsHtml() {
+    var q = (state.feeUi || {}).q || "", R = q.trim() ? feeResults() : [];
+    return q.trim() ? (R.length ? '<div class="fe-cnt">' + R.length + '명 찾았어요' + (R.length >= 30 ? ' (30명까지만 보여요 — 더 자세히 쳐주세요)' : '') + '</div>' + R.map(renderFeeCard).join("") : '<div class="xl-card" style="text-align:center;color:#9CA3AF;">"' + esc(q) + '"(으)로 접수한 분이 없어요</div>') : '';
   }
 
   // ---------- 💳 납부·서류 ----------
@@ -7322,7 +7325,8 @@ tr.ld-man td { background: #FFFBEB; }
           try { await updateDoc(doc(db, "submissions", x.id), patch); Object.assign(x, patch); } catch (e) {} }
         logAdminAction("시험 결제 기록 지우기", L.length + "명"); render(); showToast("🧹 시험 기록을 지웠어요.");
       },
-      feeSearch: function (v) { state.feeUi = state.feeUi || {}; state.feeUi.q = v; clearTimeout(window._feeT); window._feeT = setTimeout(render, 180); },
+      feeSearch: function (v) { state.feeUi = state.feeUi || {}; state.feeUi.q = v; clearTimeout(window._feeT);
+        window._feeT = setTimeout(function () { var el = document.getElementById("feeResults"); if (el) el.innerHTML = feeResultsHtml(); else render(); }, 150); }, // 검색창은 그대로 두고 결과만 바꿔요 (한글 입력이 쪼개지지 않게)
       feePay: function (id, method) {
         var sx = state.submissions.find(function (x) { return x.id === id; }); if (!sx) return;
         if (!confirm(sx.name + "님 " + won(amountDue(sx)) + "을 " + method + "(으)로 받았나요?\n\n" + payLines(sx).map(function (l) { return "• " + l.name + " " + won(l.fee + l.mat); }).join("\n"))) return;
@@ -10116,7 +10120,21 @@ tr.ld-man td { background: #FFFBEB; }
     showToast("✅ 인터넷이 다시 연결됐어요.");
   });
 
+  // ⌨ 한글 조합 중(ㅂ→바→박)에 화면을 다시 그리면 글자가 ㅂㅏㄱ으로 쪼개져요 → 조합이 끝난 뒤에 그려요
+  window._imeComposing = false;
+  document.addEventListener("compositionstart", function () { window._imeComposing = true; window._imeAt = Date.now(); }, true);
+  var _imeEnd = function () { if (!window._imeComposing) return; window._imeComposing = false; if (window._renderPending) { window._renderPending = false; setTimeout(render, 0); } };
+  document.addEventListener("compositionend", _imeEnd, true); document.addEventListener("focusout", _imeEnd, true);
+  // 안드로이드(삼성 키보드 등)는 조합 신호를 안 보내기도 해서, 글자를 친 직후(0.8초)에도 다시 그리기를 미뤄요
+  document.addEventListener("input", function (e) { var t = e.target; if (t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && /^(text|search|)$/.test(t.type || "")))) window._typingAt = Date.now(); }, true);
+  function _typingNow() { var ae = document.activeElement; return ae && (ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && /^(text|search|)$/.test(ae.type || ""))) && Date.now() - (window._typingAt || 0) < 800; }
   function render() {
+    if ((window._imeComposing && Date.now() - (window._imeAt || 0) < 8000) || _typingNow()) {
+      window._renderPending = true; clearTimeout(window._renderRetry);
+      window._renderRetry = setTimeout(function () { if (window._renderPending && !_typingNow() && !window._imeComposing) { window._renderPending = false; render(); } else if (window._renderPending) render(); }, 850);
+      return;
+    }
+    window._renderPending = false;
     // ▼ 스마트 출석부 모드 (강사용) 화면 렌더링 ▼
     if (window._instructorCourseId) {
       document.getElementById("app").innerHTML = renderInstructorMode();
