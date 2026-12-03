@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta name="referrer" content="strict-origin"><!-- 다른 곳에는 주소(경로·# 열쇠)를 보내지 않고 사이트 이름만 — API 키 "웹사이트 제한"이 동작하려면 사이트 이름은 보내야 해요 -->
+<script>/* 🛡 다른 사이트가 이 화면을 몰래 감싸서(iframe) 누르게 하는 공격 차단 */ if (window.top !== window.self) { try { window.top.location = window.self.location.href; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <title>김포시북부노인복지관 · 수강신청 접수</title>
 <link rel="manifest" id="app-manifest">
 <script>
@@ -1995,6 +1997,19 @@ tr.ld-man td { background: #FFFBEB; }
 .fe-rowbtn { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; } .fe-pay.sm { flex: 1; min-width: 58px; padding: 7px 6px; font-size: 13.5px; }
 tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text-decoration: none; background: #F9FAFB; font-size: 13.5px; }
 .fe-left { color: #B42318; font-size: 18px; } .fr-sep { margin-left: 6px; }
+
+.bs-kind { display: inline-flex; border: 1px solid #D0D5DD; border-radius: 10px; overflow: hidden; margin-bottom: 8px; } .bs-kind button { padding: 8px 16px; border: 0; background: #fff; font-weight: 800; cursor: pointer; } .bs-kind button.on { background: #1E4D3A; color: #fff; }
+
+.pii-box .pii-btns { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.pii-strip { background: #F2F4F7; color: #344054; font-size: 13px; padding: 6px 12px; border-radius: 10px; margin: 8px 16px 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+.ci-old { background: #FEF3C7; color: #92400E; font-size: 13px; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; text-align: center; }
+
+.pw-rules { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0 2px; font-size: 13px; color: #667085; text-align: left; }
+.pw-rules span { white-space: nowrap; } .pw-rules span.ok { color: #05603A; font-weight: 700; }
+.pw-rules small { flex-basis: 100%; font-size: 12px; color: #98A2B3; }
+
+.sec-warn { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 99998; background: #B42318; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: 92vw; }
 </style>
 </head>
 <body>
@@ -2051,11 +2066,11 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     logAdminAction("잠금 기록 " + what, ref.path + " — 사유: " + _lockReason);
     return true;
   }
-  async function updateDoc(ref, data) { if (!(await _lockOk(ref, "수정"))) throw new Error("잠긴 기록이라 바꾸지 않았어요"); return _fsUpdateDoc(ref, data); }
+  async function updateDoc(ref, data) { if (!(await _lockOk(ref, "수정"))) throw new Error("잠긴 기록이라 바꾸지 않았어요"); if (PII_PATHS.test(ref.path) && await piiReady()) data = await piiSealPatch(data, ref.path); return _fsUpdateDoc(ref, data); }
   async function deleteDoc(ref) { if (!(await _lockOk(ref, "삭제"))) throw new Error("잠긴 기록이라 지우지 않았어요"); return _fsDeleteDoc(ref); }
-  async function setDoc(ref, data, opt) { if (!(await _lockOk(ref, "저장"))) throw new Error("잠긴 기록이라 바꾸지 않았어요"); return _fsSetDoc(ref, data, opt); }
+  async function setDoc(ref, data, opt) { if (!(await _lockOk(ref, "저장"))) throw new Error("잠긴 기록이라 바꾸지 않았어요"); if (PII_PATHS.test(ref.path) && await piiReady()) data = (opt && opt.merge) ? await piiSealPatch(data, ref.path) : await piiSealFull(data, ref.path); return _fsSetDoc(ref, data, opt); }
   import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken as getAppCheckToken } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app-check.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signInAnonymously, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signInAnonymously, signOut, updatePassword, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCBdaR6jHVy_yoQazfR3PuKB-p25kwlS2s",
@@ -2077,6 +2092,92 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
   const db = getFirestore(firebaseApp);
   const auth = getAuth(firebaseApp);
+
+  // =================== 🔐 개인정보 잠금 (Firebase에는 읽을 수 없는 암호문만) ===================
+  // 접수 기기는 '공개 자물쇠'(settings/piiKey)로 잠가서 보내고, 여는 열쇠는 공용폴더의 '개인정보열쇠.json'(엑셀 암호로 한 번 더 잠김)에만 있어요.
+  // 열쇠를 연 복지관 PC에서만 진짜 이름·전화가 보이고, 나머지 기기(휴대폰·교실 태블릿)는 박*순 · 5678 처럼 가려져 보여요.
+  var PII_PATHS = /^(submissions|correction_requests)\/[^/]+$|^archives\/[^/]+\/subs\/[^/]+$/;
+  var PII_TOP = ["name", "phone", "birth", "userNum", "signature", "address", "message"], PII_KEEP_CD = ["회원구분", "성별"];
+  var piiCache = {}; // 문서 id → { ct, pii }  (이 기기 메모리에만)
+  var _pii = { pub: null, kid: "", priv: null, privKid: "", loaded: false, wait: null };
+  function b64e(buf) { var b = new Uint8Array(buf), s = ""; for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+  function b64d(t) { var s = atob(t), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  function piiOn() { return !!_pii.pub; }
+  function piiOpenHere() { return !!(_pii.priv && _pii.privKid === _pii.kid); }
+  async function piiReady() { if (!_pii.loaded && _pii.wait) { try { await Promise.race([_pii.wait, new Promise(function (r) { setTimeout(r, 6000); })]); } catch (e) {} } return piiOn(); }
+  function splitPII(data) {
+    var pii = {}, rest = {};
+    Object.keys(data || {}).forEach(function (k) {
+      if (k.charAt(0) === "_") return;
+      if (PII_TOP.indexOf(k) !== -1) pii[k] = data[k];
+      else if (k === "customData" && data[k] && typeof data[k] === "object") { var pub = {}, priv = {}; Object.keys(data[k]).forEach(function (ck) { (PII_KEEP_CD.indexOf(ck) !== -1 ? pub : priv)[ck] = data[k][ck]; }); rest.customData = pub; if (Object.keys(priv).length) pii.customData = priv; }
+      else rest[k] = data[k];
+    });
+    return { pii: pii, rest: rest };
+  }
+  async function piiEncrypt(obj) {
+    var aes = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]), iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, aes, new TextEncoder().encode(JSON.stringify(obj)));
+    var wk = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, _pii.pub, await crypto.subtle.exportKey("raw", aes));
+    return { v: 1, kid: _pii.kid, wk: b64e(wk), iv: b64e(iv), ct: b64e(ct) };
+  }
+  async function piiDecrypt(enc) {
+    var raw = await crypto.subtle.decrypt({ name: "RSA-OAEP" }, _pii.priv, b64d(enc.wk)), aes = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(enc.iv) }, aes, b64d(enc.ct))));
+  }
+  function piiDocId(path) { var a = path.split("/"); return a[a.length - 1]; }
+  function piiCurOf(path) { var id = piiDocId(path); if (/^submissions\//.test(path)) return (typeof state !== "undefined" && state.submissions || []).find(function (x) { return x.id === id; }); if (/^correction_requests\//.test(path)) return (typeof state !== "undefined" && state.correctionRequests || []).find(function (x) { return x.id === id; }); return null; }
+  async function piiStamp(rest, pii) {
+    rest.enc = await piiEncrypt(pii); rest.nm = maskName(pii.name); rest.p4 = String(pii.phone || "").replace(/\D/g, "").slice(-4);
+    if (pii.name && pii.phone) { try { var dk = await dupKeyFor(pii.name, pii.phone); if (dk) rest.dk = dk; } catch (e) {} }
+    return rest;
+  }
+  async function piiSealFull(data, path) { // 문서 통째로 저장할 때
+    var sp = splitPII(data), rest = sp.rest, id = piiDocId(path);
+    if (data && data._masked) return rest; // 가린 화면의 문서: 개인정보 칸은 버리고 원래 암호문(enc) 유지
+    if (!Object.keys(sp.pii).length) return rest;
+    await piiStamp(rest, sp.pii); piiCache[id] = { ct: rest.enc.ct, pii: sp.pii }; return rest;
+  }
+  async function piiSealPatch(patch, path) { // 일부만 고칠 때
+    var keys = Object.keys(patch || {}).filter(function (k) { return PII_TOP.indexOf(k) !== -1 || k === "customData" || /^customData\./.test(k); });
+    var out = {}; Object.keys(patch || {}).forEach(function (k) { if (keys.indexOf(k) === -1 && k.charAt(0) !== "_") out[k] = patch[k]; });
+    if (!keys.length) return out;
+    var id = piiDocId(path), cur = piiCurOf(path) || {};
+    if (cur.enc && !piiCache[id] && piiOpenHere()) { try { piiCache[id] = { ct: cur.enc.ct, pii: await piiDecrypt(cur.enc) }; } catch (e) {} }
+    var keepCd = function (src) { var pub = {}; PII_KEEP_CD.forEach(function (ck) { if (src && ck in src) pub[ck] = src[ck]; }); return pub; };
+    if (cur.enc && !piiCache[id]) { // 열쇠가 없는 기기: 가린 값 그대로면 빼고, 진짜로 바꾸려 하면 막아요
+      var real = keys.filter(function (k) { return PII_TOP.indexOf(k) !== -1 && patch[k] !== cur[k] && patch[k] !== undefined; });
+      if (real.length) throw new Error("이름·전화 같은 개인정보는 공용폴더 열쇠를 연 복지관 PC에서만 고칠 수 있어요");
+      keys.forEach(function (k) { if (k === "customData") out.customData = Object.assign({}, cur.customData || {}, keepCd(patch.customData)); else if (/^customData\./.test(k) && PII_KEEP_CD.indexOf(k.slice(11)) !== -1) out[k] = patch[k]; });
+      return out;
+    }
+    var base = piiCache[id] ? JSON.parse(JSON.stringify(piiCache[id].pii)) : splitPII(cur).pii;
+    keys.forEach(function (k) {
+      if (PII_TOP.indexOf(k) !== -1) base[k] = patch[k];
+      else if (k === "customData") { var sp = splitPII({ customData: patch.customData }); base.customData = sp.pii.customData || {}; out.customData = sp.rest.customData || {}; }
+      else { var ck = k.slice(11); if (PII_KEEP_CD.indexOf(ck) !== -1) out[k] = patch[k]; else { base.customData = base.customData || {}; base.customData[ck] = patch[k]; } }
+    });
+    await piiStamp(out, base); piiCache[id] = { ct: out.enc.ct, pii: base }; return out;
+  }
+  // 받은 목록을 이 기기에 맞게: 열쇠가 있으면 풀어서, 없으면 가려서
+  function piiApply(x, pii) { Object.keys(pii).forEach(function (k) { if (k === "customData") x.customData = Object.assign({}, x.customData || {}, pii.customData); else x[k] = pii[k]; }); delete x._masked; }
+  function piiMask(x) { x.name = x.nm || "(잠김)"; x.phone = x.p4 ? "****-" + x.p4 : ""; x.birth = ""; x.userNum = x.userNum || ""; x.signature = ""; x._masked = true; }
+  var _piiQueue = false;
+  function piiOpenList(list, after) {
+    var todo = [];
+    (list || []).forEach(function (x) { if (!x || !x.enc) return; var c = piiCache[x.id]; if (c && c.ct === x.enc.ct) piiApply(x, c.pii); else { piiMask(x); if (piiOpenHere()) todo.push(x); } });
+    if (!todo.length || _piiQueue) return; _piiQueue = true;
+    (async function () { for (var i = 0; i < todo.length; i++) { var x = todo[i]; try { var pii = await piiDecrypt(x.enc); piiCache[x.id] = { ct: x.enc.ct, pii: pii }; piiApply(x, pii); } catch (e) {} } _piiQueue = false; if (after) after(); })();
+  }
+  // 작업 기록에 남는 이름은 가려서
+  function scrubPII(t) { t = String(t || ""); if (typeof state === "undefined") return t; (state.submissions || []).forEach(function (x) { var n = x && x.name; if (n && n.length >= 2 && !x._masked && t.indexOf(n) !== -1) t = t.split(n).join(maskName(n)); }); return t.replace(/01[016-9][-\s]?\d{3,4}[-\s]?(\d{4})/g, "***-****-$1"); }
+  // 이 PC에 보관한 열쇠 (IndexedDB · 꺼낼 수 없는 형태)
+  async function piiIdb(mode) { return new Promise(function (ok, no) { var r = indexedDB.open("sugang-pii", 1); r.onupgradeneeded = function () { r.result.createObjectStore("k"); }; r.onsuccess = function () { ok(r.result.transaction("k", mode).objectStore("k")); }; r.onerror = function () { no(r.error); }; }); }
+  async function piiLoadLocal() { try { var st = await piiIdb("readonly"); var v = await new Promise(function (ok) { var q = st.get("priv"); q.onsuccess = function () { ok(q.result); }; q.onerror = function () { ok(null); }; }); if (v && v.key) { _pii.priv = v.key; _pii.privKid = v.kid; } } catch (e) {} }
+  async function piiSaveLocal(key, kid) { try { var st = await piiIdb("readwrite"); st.put({ key: key, kid: kid }, "priv"); } catch (e) {} }
+  async function piiForgetLocal() { try { var st = await piiIdb("readwrite"); st.delete("priv"); } catch (e) {} _pii.priv = null; _pii.privKid = ""; piiCache = {}; }
+  async function piiPassKey(pw, salt, iter) { var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]); return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64d(salt), iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
+
 
   // ============ 📲 홈 화면에 추가 ============
   // 안드로이드 크롬은 "설치 가능" 이벤트를 미리 잡아뒀다가 버튼을 누르면 그걸로 진짜 설치 창을 띄웁니다.
@@ -2201,8 +2302,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     root.setProperty("--green-light", preset.greenLight);
   }
 
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-03-perCourse2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
+  var BUILD_VERSION = "2026-12-03-shield2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -2672,6 +2773,16 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     if (state.mode === "admin") render();
   }, function () {});
 
+  _pii.wait = new Promise(function (done) {
+    piiLoadLocal().then(function () {
+      onSnapshot(doc(db, "settings", "piiKey"), async function (snap) {
+        var d = snap.exists() ? snap.data() : null;
+        try { if (d && d.spki) { _pii.pub = await crypto.subtle.importKey("spki", b64d(d.spki), { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]); _pii.kid = d.kid; } else { _pii.pub = null; _pii.kid = ""; } } catch (e) { console.warn("개인정보 자물쇠를 읽지 못했어요", e); }
+        _pii.loaded = true; _pii.meta = d; done();
+        if (typeof state !== "undefined") { piiOpenList(state.submissions, render); piiOpenList(state.correctionRequests, render); if (state.mode === "admin") render(); }
+      }, function () { _pii.loaded = true; done(); });
+    });
+  });
   onSnapshot(doc(db, "settings", "term"), (snapshot) => {
     state.termCfg = snapshot.exists() ? snapshot.data() : {};
     if (state.mode === "admin") render();
@@ -2798,7 +2909,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         if (!(mig.exists() && mig.data().dupkeysV1)) {
           for (var i = 0; i < state.submissions.length; i++) {
             var s = state.submissions[i];
-            var k = await dupKeyFor(s.name, s.phone);
+            var k = s.dk || (s._masked ? null : await dupKeyFor(s.name, s.phone));
             if (k) await setDoc(doc(db, "dupkeys", k), { submittedAt: s.submittedAt || "", courseNames: s.courseNames || [] });
           }
           await setDoc(doc(db, "settings", "migrations"), { dupkeysV1: new Date().toISOString() }, { merge: true });
@@ -2821,6 +2932,35 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     syncStatusDocs();
   }
 
+  // ---- 🔑 반 전용 이름 열쇠: 출석 명단의 진짜 이름은 이 열쇠로 잠가서 저장, 열쇠는 교실·강사 링크의 # 뒤에만 ----
+  var _nkCache = {};
+  function b64u(b) { return b64e(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function b64ud(t) { t = String(t).replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; return b64d(t); }
+  async function nkSeal(raw, obj) { var k = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]), iv = crypto.getRandomValues(new Uint8Array(12)); return { iv: b64e(iv), ct: b64e(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, new TextEncoder().encode(JSON.stringify(obj)))) }; }
+  async function nkOpen(raw, box) { var k = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(box.iv) }, k, b64d(box.ct)))); }
+  async function rosterNameKey(cid, create) {
+    if (_nkCache[cid]) return _nkCache[cid];
+    if (!piiOpenHere()) return null;
+    var e = (state.rosterNkEnc || {})[cid];
+    if (e && e.kid === _pii.kid) { try { var raw0 = new Uint8Array(await crypto.subtle.decrypt({ name: "RSA-OAEP" }, _pii.priv, b64d(e.wk))); _nkCache[cid] = raw0; return raw0; } catch (er) {} }
+    if (!create) return null;
+    var raw = crypto.getRandomValues(new Uint8Array(32)), box = { kid: _pii.kid, wk: b64e(await crypto.subtle.encrypt({ name: "RSA-OAEP" }, _pii.pub, raw)) };
+    await _fsSetDoc(doc(db, "rosterKeys", cid), { nk: box }, { merge: true });
+    state.rosterNkEnc = state.rosterNkEnc || {}; state.rosterNkEnc[cid] = box; _nkCache[cid] = raw; return raw;
+  }
+  async function rosterLinkSuffix(cid) {
+    if (!piiOn()) return "";
+    var raw = await rosterNameKey(cid, true);
+    if (!raw) throw new Error("개인정보 잠금 중이라, 이름이 보이는 교실·강사 링크는 '열쇠를 연 복지관 PC'(회원 카드 → 🔓 이 PC에서 열기)에서 만들어 주세요");
+    return "#n=" + b64u(raw);
+  }
+  try { if (sessionStorage.getItem("secIdleOut")) { sessionStorage.removeItem("secIdleOut"); setTimeout(function () { try { showToast("🔒 오래 사용하지 않아서 자동으로 로그아웃했어요. 다시 로그인해 주세요."); } catch (e) {} }, 1500); } } catch (e) {}
+  window._rosterNk = (String(window.location.hash || "").match(/[#&]n=([A-Za-z0-9_-]+)/) || [])[1] || "";
+  function rosterReveal(R, cb) {
+    if (!R || !R.namesEnc || !window._rosterNk) return;
+    nkOpen(b64ud(window._rosterNk), R.namesEnc).then(function (m) { (R.students || []).forEach(function (st) { if (m[st.id]) st.name = m[st.id]; }); R._revealed = true; cb(); }).catch(function () { R._nkBad = true; cb(); });
+  }
+
   // ---- 👩‍🏫 강사용 출석 명단 (rosters) ----
   // 강사님 링크에는 비밀 열쇠(k)가 붙고, 그 과목 수강생 이름·출석만 담긴 문서만 읽을 수 있어요.
   var _rosterListenersOn = false;
@@ -2828,8 +2968,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   function startRosterListeners() {
     if (_rosterListenersOn) return; _rosterListenersOn = true;
     onSnapshot(collection(db, "rosterKeys"), function (snap) {
-      var m = {}; snap.docs.forEach(function (d) { m[d.id] = (d.data() || {}).key; });
-      state.rosterKeys = m; scheduleStaffSync();
+      var m = {}, nk = {}; snap.docs.forEach(function (d) { var x = d.data() || {}; m[d.id] = x.key; if (x.nk) nk[d.id] = x.nk; });
+      state.rosterKeys = m; state.rosterNkEnc = nk; scheduleStaffSync();
     }, function () {});
     onSnapshot(collection(db, "rosters"), function (snap) {
       var m = {}; snap.docs.forEach(function (d) { var x = d.data() || {}; if (x.courseId) m[x.courseId] = x; });
@@ -2841,7 +2981,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
   async function ensureRosterKey(courseId) {
     if (state.rosterKeys[courseId]) return state.rosterKeys[courseId];
-    var key = Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 8);
+    var kb = crypto.getRandomValues(new Uint8Array(18)), key = ""; for (var ki = 0; ki < kb.length; ki++) key += (kb[ki] % 36).toString(36); // 강사·교실 링크 열쇠 (18자, 추측 불가)
     await setDoc(doc(db, "rosterKeys", courseId), { key: key });
     state.rosterKeys[courseId] = key;
     return key;
@@ -2855,13 +2995,20 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       Object.keys(src).forEach(function (d) { att[s.id] = att[s.id] || {}; if (att[s.id][d] === undefined) att[s.id][d] = src[d]; });
     });
     return { courseId: c.id, courseName: c.name, classStartDate: c.classStartDate || null, classEndDate: c.classEndDate || null,
-      students: enrolled.map(function (s) { return { id: s.id, name: s.name || "", phone4: String(s.phone || "").replace(/[^0-9]/g, "").slice(-4) }; }),
+      students: enrolled.map(function (s) { return { id: s.id, name: piiOn() ? maskName(s.name || "") : (s.name || ""), phone4: s.p4 || String(s.phone || "").replace(/[^0-9]/g, "").slice(-4) }; }),
       attendance: att };
   }
   async function syncRoster(c) {
     var rid = rosterDocId(c.id); if (!rid) return;
+    if (piiOn() && !piiOpenHere()) return; // 가린 기기는 명단을 고치지 않아요 (진짜 이름을 모르니까) — 열쇠를 연 PC가 맞춰요
     var want = desiredRoster(c), have = state.rosters[c.id] || {};
-    var same = JSON.stringify(want.students) === JSON.stringify(have.students || []) && want.courseName === have.courseName &&
+    if (piiOn()) {
+      var names = {}; enrolledFor(c).forEach(function (x) { names[x.id] = x.name || ""; });
+      want.namesHash = shortHash(JSON.stringify(names) + "|" + _pii.kid);
+      if (have.namesHash === want.namesHash && have.namesEnc) want.namesEnc = have.namesEnc;
+      else { try { var raw = await rosterNameKey(c.id, true); if (raw) want.namesEnc = await nkSeal(raw, names); } catch (e) {} }
+    }
+    var same = (want.namesHash || "") === (have.namesHash || "") && JSON.stringify(want.students) === JSON.stringify(have.students || []) && want.courseName === have.courseName &&
       JSON.stringify(want.attendance) === JSON.stringify(have.attendance || {}) && want.classStartDate === (have.classStartDate || null) && want.classEndDate === (have.classEndDate || null);
     if (same) return;
     try { await setDoc(doc(db, "rosters", rid), want); state.rosters[c.id] = want; } catch (e) {}
@@ -2898,6 +3045,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     document.addEventListener("visibilitychange", function () { if (!document.hidden) presenceBeat(); });
     onSnapshot(collection(db, "submissions"), (snapshot) => {
     state.submissions = snapshot.docs.map(d => d.data()).sort((a,b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+    piiOpenList(state.submissions, function () { if (state.mode === "admin") render(); scheduleMemberAutoSave(); }); scheduleMemberAutoSave();
     state.lastSync = Date.now(); scheduleRno();
     scheduleStaffSync();
     if (state.mode === 'admin') render();
@@ -2907,6 +3055,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
 
     onSnapshot(query(collection(db, "correction_requests"), orderBy("requestedAt", "desc"), limit(200)), (snapshot) => {
     state.correctionRequests = snapshot.docs.map(d => d.data()).sort((a, b) => new Date(b.requestedAt) - new Date(a.requestedAt));
+    piiOpenList(state.correctionRequests, function () { if (state.mode === "admin") render(); });
     if (state.mode === 'admin') render();
   });
 
@@ -3443,14 +3592,18 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   function renderStaffGuideModal() {
     if (!state.showStaffGuideModal) return '';
     var sections = [
-      { icon: "🙋", title: "도움 요청", desc: "어르신이 화면에서 '복지관 문의'를 누르면 여기로 실시간으로 들어와요. 수락하면 화면 미러링, 채팅, 원격 조작이 가능해요." },
-      { icon: "📊", title: "신청 현황", desc: "오늘의 접수 통계, 연령대, 인기과목, 출석 일괄 설정 등을 한 화면에서 봐요. '화면 구성 편집'으로 순서/표시 여부를 바꿀 수 있어요." },
-      { icon: "📝", title: "접수 내역", desc: "실제 접수된 분들의 명단이에요. 처리완료 체크, 엑셀 다운로드, 수정 요청 확인이 여기서 이뤄져요." },
-      { icon: "📚", title: "과목 관리", desc: "과목 등록·수정·삭제, 요일/시간/장소/정원 설정, 소개 영상 링크 등록을 해요." },
-      { icon: "📅", title: "수업 캘린더", desc: "이번 달 전체 수업을 달력 형태로 보고, 어르신 배포용 시간표 이미지를 다운로드할 수 있어요." },
-      { icon: "🚫", title: "조합 설정", desc: "동시에 들을 수 없는 과목 조합(시간이 겹치는 등)을 지정해요." },
-      { icon: "📝", title: "입력 항목", desc: "접수 화면에서 받을 정보 항목(이름/전화번호 등)과 추가 커스텀 항목을 관리해요." },
-      { icon: "⚙", title: "환경설정", desc: "기관명·테마·로고, 음성 안내, 빠른 답변 문구, 개인정보 동의 문구, 백업/복원, 운영 보고서를 여기서 다뤄요." }
+      { icon: "🏠", title: "홈 · 업무 순서", desc: "학기 일을 순서대로 보여줘요. 공지·전달사항·내 업무를 여기서 확인해요." },
+      { icon: "🙋", title: "도움 요청", desc: "어르신이 화면에서 '복지관 문의'를 누르면 실시간으로 들어와요. 수락하면 화면을 보며 채팅·음성·레이저로 도와드려요." },
+      { icon: "📊", title: "신청 현황 · 📋 접수 내역", desc: "과목별 인원·정원과 실제 접수 명단이에요. ＋과목(같은 과목·단계 과목은 '취소하고 바꾸기'), 중복 합치기, 키오스크 추가 접수 자동 합치기가 있어요." },
+      { icon: "✍️", title: "수기 접수", desc: "종이 신청서 스캔본을 보며 입력해요. 손글씨는 자동으로 읽어 채워줘요 (주황색은 다시 확인)." },
+      { icon: "💰", title: "회비 입금 관리", desc: "이름·회원번호·생년월일·전화 뒤 4자리로 찾아 과목마다 따로 결제해요. 수강료 = 수업 시간 × 1시간당 1,000원 (재료비 없음). 카드 단말기 시험 모드도 여기 있어요." },
+      { icon: "🧾", title: "경리 · 장부", desc: "입금·환불이 자동으로 장부에 올라가요. 지출만 적고, 하루 끝에 현금을 세어 정산 마감해요. 미수금·월 결산도 여기서 봐요." },
+      { icon: "↩", title: "환불 · 취소", desc: "과목마다 들은 시간만큼 빼고 자동 계산해요. 단말기로 낸 과목은 카드 부분취소까지 돼요." },
+      { icon: "✅", title: "출석 관리", desc: "출석률·결석자를 보고, '🖥 교실 태블릿'으로 어르신이 이름만 누르면 출석되는 화면을 띄워요." },
+      { icon: "🪪", title: "회원 카드 · 🔐 개인정보", desc: "회원 사진·암호 엑셀 명부를 공용폴더에 보관해요. 개인정보 잠금 중에는 열쇠를 연 복지관 PC에서만 진짜 이름이 보이고, 다른 기기는 박*순처럼 가려져요." },
+      { icon: "📚", title: "과목 관리", desc: "과목 등록·수정, 개강일·종강일(일괄 변경 가능), 수강료 자동 계산을 해요." },
+      { icon: "🔑", title: "비밀번호", desc: "8자 이상 · 영어 대문자 + 소문자 + 숫자 + 특수문자 (예: Sky#2027park). 엑셀 암호는 10자 이상 같은 규칙이에요." },
+      { icon: "⚙", title: "환경설정 · 백업", desc: "기관명·접수 열기/닫기·QR·손글씨 보조 인식 설정, 백업과 작업 기록 확인을 해요." }
     ].map(function (s) {
       return '<div style="display:flex; gap:12px; margin-bottom:16px; align-items:flex-start;">' +
         '<div style="font-size:24px;">' + s.icon + '</div>' +
@@ -4029,7 +4182,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     return '<footer class="adm-status"><span class="sb-i"><span class="sb-dot ' + (on ? 'ok' : 'off') + '"></span>' + (on ? '실시간 연결됨' : '오프라인 — 인터넷 연결을 확인하세요') + '</span>' +
       '<span class="sb-i">마지막 동기화 ' + (state.lastSync ? hhmm(state.lastSync) : '-') + '</span>' +
       '<span class="sb-i ' + (locked ? 'lk' : '') + '">' + (locked ? '🔒 기록 잠김' : '🔓 기록 편집 가능') + '</span>' +
-      '<span class="sb-i">👥 접속 중 ' + online.map(function (n) { return '<b>' + esc(n) + '</b>'; }).join(', ') + '</span>' +
+      '<span class="sb-i">👥 접속 중 ' + online.map(function (n) { return '<b title="' + esc(n) + '">' + esc(staffLabel(n)) + '</b>'; }).join(', ') + '</span>' +
       '<span class="sb-r">' + esc(termName() || '학기 미정') + ' · 접수번호 ' + termCode() + '-#### · v' + esc(BUILD_VERSION) + '</span></footer>';
   }
 
@@ -4174,6 +4327,72 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
 
+  // =================== 🛡 보안: 로그인 잠금 · 자동 로그아웃 ===================
+  var SEC = { maxFail: 5, lockMin: 10, idleMin: 15, warnSec: 60 };
+  function secLoginFail() { try { return JSON.parse(localStorage.getItem("sgLoginFail") || "{}"); } catch (e) { return {}; } }
+  function secLoginFailSave(o) { try { localStorage.setItem("sgLoginFail", JSON.stringify(o)); } catch (e) {} }
+  var _secLast = Date.now(), _secWarned = false;
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) { document.addEventListener(ev, function () { _secLast = Date.now(); if (_secWarned) { _secWarned = false; var w = document.getElementById("secIdleWarn"); if (w) w.remove(); } }, { passive: true, capture: true }); });
+  setInterval(function () {
+    if (!(auth.currentUser && auth.currentUser.email) || window._instructorCourseId || window._checkinCourseId) return;
+    var idle = (Date.now() - _secLast) / 1000, lim = SEC.idleMin * 60;
+    if (idle >= lim) { _secWarned = false; App.staffLogout(true, "idle"); return; }
+    if (idle >= lim - SEC.warnSec && !_secWarned) {
+      _secWarned = true; var w = document.createElement("div"); w.id = "secIdleWarn"; w.className = "sec-warn";
+      w.innerHTML = "⏰ " + SEC.idleMin + "분 동안 사용하지 않아서 <b>1분 뒤 자동으로 로그아웃</b>돼요. 계속 쓰려면 화면을 아무 곳이나 눌러 주세요."; document.body.appendChild(w);
+    }
+  }, 5000);
+
+  // ----- 🔓 관리자 화면 맨 위: 이 기기에서 이름이 가려져 있으면 버튼 하나로 열기 -----
+  function pwWeakStripHtml() {
+    var w = state.pwWeak; if (w === undefined) { try { w = state.pwWeak = sessionStorage.getItem("pwWeak") === "1"; } catch (e) { w = false; } }
+    return w ? '<div class="pii-strip" style="background:#FEF3C7;color:#92400E;">🔑 내 비밀번호가 새 규칙(' + PW_RULE_TEXT + ')에 맞지 않아요. <button class="so-mini ok" onclick="App.setAdminTab(\'accounts\')">내 계정에서 바꾸기</button></div>' : '';
+  }
+  function piiStripHtml() {
+    if (!piiOn() || piiOpenHere()) return '';
+    return '<div class="pii-strip">🔒 개인정보 잠금 중 — 이 기기에서는 이름이 <b>박*순</b>처럼 가려져 보여요.' +
+      (fsSupported() ? ' <button class="so-mini ok" onclick="App.piiQuick()">🔓 이름 보기 (공용폴더 열쇠)</button> <span class="xl-muted">폴더 선택은 PC마다 처음 한 번 · 로그인할 때마다 엑셀 암호</span>' : ' <span class="xl-muted">이름은 공용폴더가 연결된 복지관 PC(크롬·엣지)에서 볼 수 있어요.</span>') + '</div>';
+  }
+  // ----- 🔐 개인정보 잠금 상자 (회원 카드 화면) -----
+  function piiPlainCount() { return (state.submissions || []).filter(function (x) { return !x.enc && (x.name || x.phone); }).length; }
+  function piiBoxHtml() {
+    var on = piiOn(), here = piiOpenHere(), M = isMaster(), plain = on ? piiPlainCount() : 0;
+    return '<div class="md-box pii-box"><span>🔐 개인정보 잠금</span><b class="' + (on ? 'ok' : 'no') + '">' + (on ? '켜짐' : '꺼짐') + '</b>' +
+      '<small>' + (on ? (here ? '🔓 이 PC: 열림 — 진짜 이름이 보여요' : '🔒 이 기기: 가려짐 (박*순 · 5678)') : 'Firebase에 이름·전화가 그대로 저장되고 있어요') + '</small>' +
+      (on && plain ? '<small class="ld-neg">아직 안 잠긴 예전 접수 ' + plain + '건</small>' : '') +
+      '<div class="pii-btns">' +
+        (!on && M ? '<button class="so-mini ok" onclick="App.piiSetup()">🔐 잠금 켜기 (열쇠 만들기)</button>' : '') +
+        (on && !here && fsSupported() ? '<button class="so-mini ok" onclick="App.piiUnlock()">🔓 이 PC에서 열기</button>' : '') +
+        (on && here ? '<button class="so-mini" onclick="App.piiLockHere()">🔒 이 PC 잠그기</button>' : '') +
+        (on && here && M && plain ? '<button class="so-mini warn" onclick="App.piiMigrate()">🔐 예전 접수 ' + plain + '건 잠그기</button>' : '') +
+        (on && here && M ? '<button class="so-mini" onclick="App.piiBackupKey()">💾 열쇠 백업</button>' : '') +
+      '</div></div>';
+  }
+  // ----- 회원 명부 엑셀 자동 저장 (열쇠를 연 PC + 공용폴더 연결 + 엑셀 암호를 이번에 입력한 경우) -----
+  var _mbAutoT = null, _mbAutoBusy = false;
+  function scheduleMemberAutoSave() { if (!piiOpenHere() || !state._xlsxPw) return; clearTimeout(_mbAutoT); _mbAutoT = setTimeout(memberAutoSave, 60000); }
+  async function memberAutoSave() {
+    if (_mbAutoBusy || !piiOpenHere() || !state._xlsxPw || !fsSupported()) return; _mbAutoBusy = true;
+    try {
+      var h = await dirReady(false); if (!h) return;
+      var list = memberList(); list.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
+      var buf = await buildMemberWorkbook(list);
+      await loadScriptOnce("https://cdn.jsdelivr.net/npm/xlsx-populate@1.21.0/browser/xlsx-populate.min.js", function () { return !!window.XlsxPopulate; });
+      var blob = await (await window.XlsxPopulate.fromDataAsync(buf)).outputAsync({ type: "blob", password: state._xlsxPw });
+      var d = new Date(), day = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+      for (var nm of ["회원명부_최신.xlsx", "회원명부_" + day + "_자동.xlsx"]) { var fh = await h.getFileHandle(nm, { create: true }), w = await fh.createWritable(); await w.write(blob); await w.close(); }
+      state._mbAutoAt = new Date().toISOString();
+    } catch (e) { console.warn("회원명부 자동 저장 실패", e); } finally { _mbAutoBusy = false; }
+  }
+  async function askXlsxPw(title) {
+    var pd = await getDoc(doc(db, "settings", "xlsxPass")), PM = pd.exists() ? (pd.data() || {}) : {};
+    if (!PM.hash) { alert("먼저 최고관리자가 '엑셀 암호'를 정해야 해요. (회원 카드 화면)"); return null; }
+    var pw = await askPassword(title || "엑셀 암호를 입력하세요", "회원 명부 엑셀 암호 — 개인정보 열쇠도 이 암호로 잠겨요"); if (pw === null) return null;
+    if ((await passHash(pw, PM.salt, PM.iter || 150000)) !== PM.hash) { alert("암호가 맞지 않아요."); return null; }
+    if (pwPolicyError(pw, XLSX_PW_MIN)) showToast("⚠ 엑셀 암호가 새 규칙(" + XLSX_PW_MIN + "자 이상 · 대문자+소문자+숫자+특수문자)보다 약해요 — 최고관리자가 '암호 바꾸기'로 바꿔주세요.");
+    return pw;
+  }
+
   // ======================= 🪪 회원 카드 · 암호 엑셀 명부 · 파기 =======================
   function mbKey(x) { return ((x.name || "").trim() + "_" + String(x.phone || "").replace(/\D/g, "")).replace(/[\/.#$\[\]]/g, "") || "unknown"; }
   // 📷 회원 사진은 Firebase에 올리지 않고, 공용폴더의 '회원사진' 폴더에만 저장해요
@@ -4203,10 +4422,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" }, key, 256);
     return btoa(String.fromCharCode.apply(null, new Uint8Array(bits)));
   }
-  function askPassword(title, sub) {
+  function askPassword(title, sub, ruleMin) {
     return new Promise(function (ok) {
       var el = document.createElement("div"); el.className = "pw-ov";
-      el.innerHTML = '<form class="pw-box"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '<input type="password" autocomplete="new-password" placeholder="암호"><div><button type="button" class="so-mini">취소</button><button type="submit" class="dk-btn dk-btn-gold">확인</button></div></form>';
+      el.innerHTML = '<form class="pw-box"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '<input type="password" autocomplete="new-password" placeholder="암호"' + (ruleMin ? ' oninput="pwLive(this)"' : '') + '>' + (ruleMin ? pwRulesHtml(ruleMin) : '') + '<div><button type="button" class="so-mini">취소</button><button type="submit" class="dk-btn dk-btn-gold">확인</button></div></form>';
       document.body.appendChild(el); var inp = el.querySelector("input"); setTimeout(function () { inp.focus(); }, 0);
       var done = function (v) { el.remove(); ok(v); };
       el.querySelector("form").onsubmit = function (e) { e.preventDefault(); done(inp.value); };
@@ -4296,6 +4515,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
           (M ? '<button class="so-mini" onclick="App.mbSetPass()">' + (state.xlsxPassSet ? '암호 바꾸기' : '암호 정하기') + '</button>' : '<small class="xl-muted">🔒 최고관리자만 바꿀 수 있어요</small>') + '</div>' +
         '<div class="md-box"><span>📁 공용폴더</span><b class="' + (state.shareDirName ? 'ok' : 'no') + '">' + (state.shareDirName ? esc(state.shareDirName) : (fsSupported() ? '연결 안 됨' : '이 브라우저는 지원 안 함')) + '</b><small>' + (fsSupported() ? '공용폴더(네트워크 드라이브)를 한 번 고르면 이 PC가 기억해요' : 'PC의 크롬·엣지에서 열면 폴더에 바로 저장돼요. 지금은 다운로드로 받아요') + '</small>' +
           (fsSupported() ? '<button class="so-mini" onclick="App.setAdminTab(\'settings\')">' + (state.shareDirName ? '환경설정에서 바꾸기 ›' : '환경설정에서 연결 ›') + '</button>' : '') + '</div>' +
+        piiBoxHtml() +
         '<div class="md-box md-go"><span>💾 지금 저장</span><b>' + memberList().length + '명</b><small>사진 · 과목 · 납부 · 출석률 포함</small><button class="dk-btn dk-btn-gold" ' + (state.xlsxPassSet ? '' : 'disabled') + ' onclick="App.mbExport()">🔐 암호 엑셀로 저장</button></div>' +
       '</div>' +
       '<div class="md-priv">🛡 회원 사진과 엑셀 명부는 <b>공용폴더에만</b> 저장되고 Firebase(인터넷 서버)에는 올라가지 않아요. 엑셀 암호도 서버에 저장하지 않아요.' + (state.shareDirName && !state.localPhotos ? ' <a class="mb-link" onclick="App.mbLoadPhotos()">사진 불러오기 (폴더 권한 허용)</a>' : '') + '</div>' +
@@ -5729,7 +5949,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   // 🔁 중복 접수: 이름 + 전화번호(없으면 생년월일)가 같으면 같은 분
-  function subDupKey(s) { var n = String(s.name || "").replace(/\s/g, ""), p = String(s.phone || "").replace(/\D/g, ""), b = String(s.birth || "").replace(/\D/g, ""); return n ? n + "|" + (p || ("b" + b)) : ""; }
+  function subDupKey(s) { if (s.dk) return "dk" + s.dk; if (s._masked) return ""; var n = String(s.name || "").replace(/\s/g, ""), p = String(s.phone || "").replace(/\D/g, ""), b = String(s.birth || "").replace(/\D/g, ""); return n ? n + "|" + (p || ("b" + b)) : ""; }
   function subDupMap() { var m = {}; state.submissions.forEach(function (s) { var k = subDupKey(s); if (k && !/\|b?$/.test(k)) m[k] = (m[k] || 0) + 1; }); return m; }
   function subDupGroups() { var m = {}; state.submissions.forEach(function (s) { var k = subDupKey(s); if (k && !/\|b?$/.test(k)) (m[k] = m[k] || []).push(s); }); return Object.keys(m).filter(function (k) { return m[k].length > 1; }).map(function (k) { return { k: k, subs: m[k].slice().sort(function (a, b) { return String(a.submittedAt || "").localeCompare(String(b.submittedAt || "")); }) }; }); }
   function renderDupPanel() {
@@ -5842,7 +6062,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<label class="ce-f"><span>강사</span>' + inp("instructor", v.instructor, "예: 김태숙") + '</label>' +
         '<label class="ce-f ce-narrow"><span>수강료(원) <small style="font-weight:600;color:#667085;">' + (feeAuto(v) ? '자동 ' + won(feeOf(v)) + ' (' + (courseSessions(v) || []).length + '회·' + hrs(courseHours(v)) + ' × ' + won(feeRate()) + ')' : (!courseSlotList(v).length ? '요일·시간을 넣으면 자동' : '개강·종강일(학기 기준)을 넣으면 자동')) + '</small></span>' + (feeAuto(v) ? '<input class="ce-input" value="' + won(feeOf(v)) + '" disabled style="font-weight:800;color:#1E4D3A;">' : inp("fee", v.fee, "자동 계산 전 임시 금액", ' inputmode="numeric"')) + '</label>' +
         '<label class="ce-f ce-narrow"><span>정원(명)</span>' + inp("capacity", v.capacity, "예: 20", ' inputmode="numeric"') + '</label>' +
-        '<label class="ce-f ce-narrow"><span>개강일</span><input class="ce-input" type="date" value="' + esc(startVal) + '" onchange="' + h("classStartDate") + '"></label>' +
+        '<label class="ce-f ce-narrow"><span>개강일' + (!v.classStartDate && (state.termCfg || {}).classStart ? ' <small style="font-weight:600;color:#667085;">비우면 학기 ' + esc(state.termCfg.classStart.slice(5).replace("-", "/")) + '</small>' : '') + '</span><input class="ce-input" type="date" value="' + esc(startVal) + '" onchange="' + h("classStartDate") + '"></label>' +
+        '<label class="ce-f ce-narrow"><span>종강일' + (!v.classEndDate && (state.termCfg || {}).classEnd ? ' <small style="font-weight:600;color:#667085;">비우면 학기 ' + esc(state.termCfg.classEnd.slice(5).replace("-", "/")) + '</small>' : '') + '</span><input class="ce-input" type="date" value="' + esc(v.classEndDate ? String(v.classEndDate).slice(0, 10) : "") + '" min="' + esc(startVal) + '" onchange="' + h("classEndDate") + '"></label>' +
       '</div>' +
       '<div class="ce-f"><span>수업 요일·시간 <small>주 2회 이상이면 2번째·3번째 칸에 추가로 적어주세요. 안 쓰는 칸은 "없음" 그대로 두세요.</small></span><div class="ce-slots">' + slots + '</div></div>' +
       '<label class="ce-f"><span>안내사항 <small>어르신 과목 선택 화면, 서명 전 확인, 접수증·시간표에 그대로 나와요 (강사·준비물·재료비 등)</small></span>' +
@@ -5857,7 +6078,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       '<div class="ce-head">' + (c.photo ? '<img class="ce-photo" src="' + c.photo + '">' : '') + '<span class="ce-title">📚 ' + esc(c.name || "(이름 없음)") + '</span>' +
         '<button class="so-mini" onclick="App.pickCoursePhoto(\'' + c.id + '\')">🖼️ ' + (c.photo ? '사진 바꾸기' : '사진 넣기') + '</button>' + (c.photo ? '<button class="so-mini" onclick="App.removeCoursePhoto(\'' + c.id + '\')">사진 빼기</button>' : '') +
         '<span class="ce-meta">' + esc(courseSlotsText(c)) + (c.location ? ' · ' + esc(c.location) : '') + '</span>' +
-        '<span class="ce-sum">' + (c.instructor ? '👤 ' + esc(c.instructor) + ' · ' : '') + '정원 ' + esc(c.capacity || '-') + (feeAuto(c) ? ' · 💰 ' + won(feeOf(c)) : '') + (c.classStartDate ? ' · 개강 ' + esc(c.classStartDate.slice(5).replace('-', '/')) : '') + '</span>' +
+        '<span class="ce-sum">' + (c.instructor ? '👤 ' + esc(c.instructor) + ' · ' : '') + '정원 ' + esc(c.capacity || '-') + (feeAuto(c) ? ' · 💰 ' + won(feeOf(c)) : '') + (function () { var T = state.termCfg || {}, a = c.classStartDate || T.classStart, z = c.classEndDate || T.classEnd, f = function (d) { return String(d).slice(5, 10).replace('-', '/'); }; return a || z ? ' · 📅 ' + (a ? f(a) : '?') + ' ~ ' + (z ? f(z) : '?') : ' · <span style="color:#B42318;">기간 없음</span>'; })() + '</span>' +
         '<button class="so-mini ce-tog" onclick="App.courseToggle(\'' + c.id + '\')">' + (open ? '접기 ▴' : '✏️ 수정 ▾') + '</button>' +
         '<button class="ce-del" onclick="App.deleteCourse(\'' + c.id + '\')" title="과목 삭제">🗑 삭제</button></div>' +
       (open ? courseEditorFields(c, h) : '') +
@@ -5867,31 +6088,34 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
 
   // 📅 개강일 일괄 변경
   function bulkStartRows() {
-    var B = state.bulkStart || {}, base = B.date ? new Date(B.date + "T00:00:00") : null;
+    var B = state.bulkStart || {}, base = B.date ? new Date(B.date + "T00:00:00") : null, isEnd = B.kind === "end", F = isEnd ? "classEndDate" : "classStartDate";
     return state.courses.filter(function (c) {
-      if (B.target === "empty") return !c.classStartDate;
+      if (B.target === "empty") return !c[F];
       if (B.target && B.target.indexOf("cat:") === 0) return (c.category || "") === B.target.slice(4);
       return true;
     }).map(function (c) {
-      var nd = base ? formatDateKey(B.snap === false ? base : snapToScheduledDay(base, c, "forward")) : "";
-      return { c: c, old: c.classStartDate || "", nd: nd, on: !(B.off || {})[c.id] };
+      var nd = base ? formatDateKey(B.snap === false ? base : snapToScheduledDay(base, c, isEnd ? "backward" : "forward")) : "";
+      if (nd && isEnd && c.classStartDate && nd < String(c.classStartDate).slice(0, 10)) nd = ""; // 개강일보다 앞이면 건너뜀
+      return { c: c, old: c[F] || "", nd: nd, on: !(B.off || {})[c.id] };
     });
   }
   function renderBulkStartCard() {
     var B = state.bulkStart || {}, rows = bulkStartRows(), cats = {};
     state.courses.forEach(function (c) { if (c.category) cats[c.category] = 1; });
     var W = ["일", "월", "화", "수", "목", "금", "토"], n = rows.filter(function (r) { return r.on && r.nd && r.nd !== r.old; }).length;
-    var body = '<div class="bs-row"><label>새 개강일 <input type="date" class="ce-input" value="' + esc(B.date || "") + '" onchange="App.bsSet(\'date\', this.value)"></label>' +
-      '<label>대상 <select class="ce-input" onchange="App.bsSet(\'target\', this.value)"><option value="">전체 과목 (' + state.courses.length + ')</option><option value="empty"' + (B.target === "empty" ? ' selected' : '') + '>개강일이 비어 있는 과목만</option>' +
+    var isEnd = B.kind === "end", KW = isEnd ? "종강일" : "개강일";
+    var body = '<div class="bs-kind"><button class="' + (!isEnd ? 'on' : '') + '" onclick="App.bsSet(\'kind\', \'start\')">📅 개강일</button><button class="' + (isEnd ? 'on' : '') + '" onclick="App.bsSet(\'kind\', \'end\')">🏁 종강일</button></div>' +
+      '<div class="bs-row"><label>새 ' + KW + ' <input type="date" class="ce-input" value="' + esc(B.date || "") + '" onchange="App.bsSet(\'date\', this.value)"></label>' +
+      '<label>대상 <select class="ce-input" onchange="App.bsSet(\'target\', this.value)"><option value="">전체 과목 (' + state.courses.length + ')</option><option value="empty"' + (B.target === "empty" ? ' selected' : '') + '>' + KW + '이 비어 있는 과목만</option>' +
         Object.keys(cats).sort().map(function (k) { return '<option value="cat:' + esc(k) + '"' + (B.target === "cat:" + k ? ' selected' : '') + '>분류: ' + esc(k) + '</option>'; }).join('') + '</select></label>' +
-      '<label class="bs-chk"><input type="checkbox"' + (B.snap === false ? '' : ' checked') + ' onchange="App.bsSet(\'snap\', this.checked)"> 과목 요일에 맞춰 <b>그 날 이후 첫 수업일</b>로</label></div>';
+      '<label class="bs-chk"><input type="checkbox"' + (B.snap === false ? '' : ' checked') + ' onchange="App.bsSet(\'snap\', this.checked)"> 과목 요일에 맞춰 <b>' + (isEnd ? '그 날 이전 마지막 수업일' : '그 날 이후 첫 수업일') + '</b>로</label></div>';
     if (B.date) {
-      body += '<div class="xl-table" style="max-height:340px;"><table><tr><th><input type="checkbox" ' + (rows.every(function (r) { return r.on; }) ? 'checked' : '') + ' onchange="App.bsAll(this.checked)"></th><th>과목</th><th>요일·시간</th><th>지금 개강일</th><th>바뀔 개강일</th></tr>' +
+      body += '<div class="xl-table" style="max-height:340px;"><table><tr><th><input type="checkbox" ' + (rows.every(function (r) { return r.on; }) ? 'checked' : '') + ' onchange="App.bsAll(this.checked)"></th><th>과목</th><th>요일·시간</th><th>지금 ' + KW + '</th><th>바뀔 ' + KW + '</th></tr>' +
         rows.map(function (r) { var d = r.nd ? new Date(r.nd + "T00:00:00") : null;
           return '<tr' + (r.on ? '' : ' style="opacity:.45"') + '><td><input type="checkbox" ' + (r.on ? 'checked' : '') + ' onchange="App.bsToggle(\'' + r.c.id + '\', this.checked)"></td><td><b>' + esc(r.c.name) + '</b>' + (r.c.category ? ' <span class="xl-muted">' + esc(r.c.category) + '</span>' : '') + '</td><td class="xl-muted">' + esc(courseSlotsText(r.c)) + '</td><td>' + (r.old ? esc(r.old) : '<span class="xl-muted">없음</span>') + '</td><td>' + (r.nd === r.old ? '<span class="xl-muted">그대로</span>' : '<b style="color:#1E4D3A">' + esc(r.nd) + (d ? ' (' + W[d.getDay()] + ')' : '') + '</b>') + '</td></tr>'; }).join('') + '</table></div>' +
-        '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;"><button class="dk-btn dk-btn-gold" ' + (n ? '' : 'disabled') + ' onclick="App.bsApply()">📅 ' + n + '개 과목 개강일 바꾸기</button><span class="xl-muted">바로 저장돼요 · 출석부·출석률·수료증 계산이 새 개강일부터 다시 잡혀요</span></div>';
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;"><button class="dk-btn dk-btn-gold" ' + (n ? '' : 'disabled') + ' onclick="App.bsApply()">' + (isEnd ? '🏁 ' : '📅 ') + n + '개 과목 ' + KW + ' 바꾸기</button><span class="xl-muted">바로 저장돼요 · ' + (isEnd ? '수강료(수업 시간)가 새 종강일까지로 다시 계산돼요' : '출석부·출석률·수료증·수강료 계산이 새 개강일부터 다시 잡혀요') + '</span></div>';
     }
-    return '<details class="ce-card bs-card"' + (B.open ? ' open' : '') + ' ontoggle="App.bsSet(\'open\', this.open, true)"><summary class="ce-title">📅 개강일 일괄 변경 <span class="xl-muted" style="font-weight:600;font-size:12.5px;">여러 과목의 개강일을 한 번에</span></summary><div style="margin-top:10px;">' + body + '</div></details>';
+    return '<details class="ce-card bs-card"' + (B.open ? ' open' : '') + ' ontoggle="App.bsSet(\'open\', this.open, true)"><summary class="ce-title">📅 개강일 · 종강일 일괄 변경 <span class="xl-muted" style="font-weight:600;font-size:12.5px;">여러 과목의 날짜를 한 번에</span></summary><div style="margin-top:10px;">' + body + '</div></details>';
   }
   function renderFeeCalcCard() {
     var T = state.termCfg || {}, open = state.feeCalcOpen, rows = state.courses.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "ko"); });
@@ -6574,7 +6798,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   function logAdminAction(actionType, detail) {
     var id = uid();
     setDoc(doc(db, "admin_logs", id), {
-      id: id, actionType: actionType, detail: detail || "",
+      id: id, actionType: actionType, detail: scrubPII(detail || ""),
       staffName: currentStaffName() || "(알수없음)", timestamp: new Date().toISOString()
     }).catch(function () {});
   }
@@ -7094,7 +7318,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       '</div>' +
       '<div class="xl-card">' +
         '<div class="xl-title">💳 수강료 납부 · 수급자증명서</div>' +
-        '<div class="xl-note">결제 방법 버튼을 누르면 바로 "납부 완료"로 바뀌어요. 무료회원은 증명서를 받으면 "제출 확인"을 눌러주세요 — 미제출이면 유료회원처럼 납부 대상에 들어가요.</div>' +
+        '<div class="xl-note">결제 버튼을 누르면 <b>남은 과목을 그 방법으로 과목마다</b> 기록해요. 과목별로 따로 받거나 카드 단말기를 쓰려면 <b>💰 회비 입금 관리</b>에서 하세요. 무료회원은 증명서를 받으면 "제출 확인"을 눌러주세요 — 미제출이면 유료회원처럼 납부 대상에 들어가요.</div>' +
         '<div class="so-tabs">' + tabs.map(function (t) { return '<button class="' + (u.filter === t[0] ? 'on' : '') + '" onclick="App.setPayFilter(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">' +
           '<input id="paySearch" value="' + esc(u.q || "") + '" placeholder="이름 또는 전화번호" onkeydown="if(event.key===\'Enter\')App.setPaySearch(this.value)" style="flex:1;min-width:160px;padding:9px 12px;border-radius:9px;border:1px solid #D1D5DB;font-size:14px;">' +
@@ -7191,7 +7415,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     return '<div style="padding:16px;">' +
       '<div class="xl-card"><div class="xl-title">✅ 과목별 출석률</div><div class="xl-note">개강일부터 오늘까지의 수업일을 기준으로 계산해요. 강사님 출석부·관리자 출석 체크가 모두 반영돼요.</div>' +
       '<div class="xl-btns" style="margin-bottom:8px;"><button class="dk-btn dk-btn-gold" onclick="App.printCheckinQr()">📱 전체 과목 QR 출석판 인쇄</button></div>' +
-      '<div class="xl-note"><b>🖥 교실 태블릿</b>을 누르면 그 반 이름 명단 화면이 열려요. 교실 앞 태블릿에 띄워두면 어르신은 <b>내 이름만 누르면</b> 출석돼요 (본인이 누른 출석은 강사 출석부에 🙋 표시). QR 출석판을 교실에 붙여두면 휴대폰으로도 같은 화면이 열려요. 강사님 출석부·이 화면에 자동으로 합쳐져요.</div>' +
+      '<div class="xl-note"><b>🖥 교실 태블릿</b>을 누르면 그 반 이름 명단 화면이 열려요. 교실 앞 태블릿에 띄워두면 어르신은 <b>내 이름만 누르면</b> 출석돼요 (본인이 누른 출석은 강사 출석부에 🙋 표시). QR 출석판을 교실에 붙여두면 휴대폰으로도 같은 화면이 열려요. 강사님 출석부·이 화면에 자동으로 합쳐져요.' + (piiOn() ? ' <b>개인정보 잠금 중</b>: 교실 태블릿·출석판·강사 링크는 열쇠를 연 복지관 PC에서 만들어야 진짜 이름이 보여요.' : '') + '</div>' +
       '<div class="xl-table" style="max-height:420px;"><table><tr><th>과목</th><th>수강생</th><th>지난 수업</th><th>평균 출석률</th><th>결석 ' + R.th + '회 이상</th><th>QR</th></tr>' + cRows + '</table></div></div>' +
       '<div class="xl-card"><div class="xl-title">🚨 자주 결석하는 분</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;">' +
@@ -7923,16 +8147,18 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       openSignup: function (on) { state.signupOpen = !!on; state.signupForm = {}; render(); },
       submitSignup: async function () {
         var g = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
-        var id = g("suId").trim(), pw = g("suPw"), pw2 = g("suPw2"), note = g("suNote").trim().slice(0, 40);
-        var F = state.signupForm = { id: id, note: note };
-        if (!id || /[@\s\/.#$\[\]]/.test(id) || id.length > 20) { F.err = "아이디는 띄어쓰기·특수문자 없이 이름으로 써주세요."; render(); return; }
+        var id = g("suId").trim(), pw = g("suPw"), pw2 = g("suPw2"), note = g("suNote").trim().slice(0, 40), nick = g("suNick").trim(), realName = g("suReal").trim();
+        var F = state.signupForm = { id: id, note: note, nick: nick, realName: realName };
+        var ne = nameFieldsErr(nick, realName); if (ne) { F.err = ne; render(); return; }
+        if (!STAFF_ID_RE.test(id)) { F.err = "아이디는 영어·숫자로 4~20자 (띄어쓰기·한글·특수문자 없이). 예: sky2027"; render(); return; }
+        if (id === realName || id === nick) { F.err = "아이디는 이름·닉네임과 다르게 정해주세요."; render(); return; }
         if (id === BOOTSTRAP_MASTER_ID) { F.err = "쓸 수 없는 아이디예요."; render(); return; }
         var pe = pwPolicyError(pw); if (pe) { F.err = pe; render(); return; }
         if (pw !== pw2) { F.err = "두 비밀번호가 달라요."; render(); return; }
         F.busy = true; render();
         try {
           var cred = await createUserWithEmailAndPassword(auth, id + "@gimpo.com", pw);
-          await setDoc(doc(db, "staff_requests", id), { id: id, uid: cred.user.uid, note: note, at: new Date().toISOString(), status: "pending" });
+          await setDoc(doc(db, "staff_requests", id), { id: id, uid: cred.user.uid, note: note, nick: nick, realName: realName, at: new Date().toISOString(), status: "pending" });
           try { await signOut(auth); } catch (e) {}
           state.signupForm = { done: true }; render();
         } catch (e) {
@@ -7948,7 +8174,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         var sel = document.getElementById("rqRole_" + id), role = sel ? sel.value : "staff";
         if (!confirm("[" + id + "]님을 '" + ROLE_LABELS[role] + "'(으)로 승인할까요?\n본인 확인을 하셨나요?" + (role === "master" ? "\n\n⚠️ 최고관리자는 계정 발급·권한 변경을 포함한 모든 기능을 써요." : ""))) return;
         try {
-          await setDoc(doc(db, "users", id), { role: role, status: "active", uid: q.uid, approvedBy: currentStaffName() || "", approvedAt: new Date().toISOString() });
+          await setDoc(doc(db, "users", id), { role: role, status: "active", uid: q.uid, nick: q.nick || "", realName: q.realName || "", approvedBy: currentStaffName() || "", approvedAt: new Date().toISOString() });
           await updateDoc(doc(db, "staff_requests", id), { status: "approved", role: role, decidedBy: currentStaffName() || "", decidedAt: new Date().toISOString() });
           pushWorkLog("직원 가입 승인: " + id + " (" + ROLE_LABELS[role] + ")", 1); showToast("✔ " + id + "님을 " + ROLE_LABELS[role] + "(으)로 승인했어요");
         } catch (e) { alert("❌ 승인 실패: " + e.message + "\n(Firebase 보안 규칙을 새로 올렸는지 확인해주세요)"); }
@@ -7994,17 +8220,99 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         img.onerror = function () { showToast("사진을 읽지 못했어요"); };
         img.src = url;
       },
+      piiSetup: async function () {
+        if (!isMaster()) return; if (!fsSupported()) { alert("공용폴더를 쓸 수 있는 PC 크롬(또는 엣지)에서 해주세요."); return; }
+        var h = await dirReady(true); if (!h) { alert("먼저 '공용폴더 연결'을 해주세요. 열쇠를 공용폴더에 보관해요."); return; }
+        if (!confirm("🔐 개인정보 잠금을 켤까요?\n\n• 앞으로 접수하는 이름·전화·생년월일·서명은 잠근 채로 Firebase에 저장돼요.\n• 여는 열쇠는 공용폴더 '" + h.name + "'에 '개인정보열쇠.json'으로 저장돼요 (엑셀 암호로 한 번 더 잠김).\n• 열쇠 파일과 엑셀 암호를 둘 다 잃어버리면 접수 개인정보를 다시 볼 수 없어요 → 만든 뒤 '열쇠 백업'을 꼭 해주세요.")) return;
+        var pw = await askXlsxPw("엑셀 암호를 입력하세요 (열쇠를 이 암호로 잠가요)"); if (!pw) return;
+        try {
+          var kp = await crypto.subtle.generateKey({ name: "RSA-OAEP", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["encrypt", "decrypt"]);
+          var kid = "k" + Date.now().toString(36), spki = b64e(await crypto.subtle.exportKey("spki", kp.publicKey)), pk8 = await crypto.subtle.exportKey("pkcs8", kp.privateKey);
+          var salt = b64e(crypto.getRandomValues(new Uint8Array(16))), iter = 200000, iv = crypto.getRandomValues(new Uint8Array(12));
+          var ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, await piiPassKey(pw, salt, iter), pk8);
+          var file = { what: "김포시북부노인복지관 수강신청 개인정보 열쇠 — 지우거나 옮기지 마세요", kid: kid, spki: spki, salt: salt, iter: iter, iv: b64e(iv), ct: b64e(ct), createdAt: new Date().toISOString(), by: currentStaffName() || "" };
+          var fh = await h.getFileHandle("개인정보열쇠.json", { create: true }), w = await fh.createWritable(); await w.write(JSON.stringify(file, null, 1)); await w.close();
+          var priv = await crypto.subtle.importKey("pkcs8", pk8, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"]);
+          _pii.priv = priv; _pii.privKid = kid; await piiSaveLocal(priv, kid); state._xlsxPw = pw;
+          await _fsSetDoc(doc(db, "settings", "piiKey"), { kid: kid, spki: spki, createdAt: file.createdAt, by: file.by });
+          logAdminAction("개인정보 잠금 켜기", "열쇠 " + kid + " → 공용폴더 '" + h.name + "'");
+          alert("✅ 개인정보 잠금을 켰어요.\n\n다음 할 일:\n1) '💾 열쇠 백업'으로 USB 등에 한 부 더 보관\n2) '🔐 예전 접수 잠그기'로 지금까지 접수도 잠그기");
+          render();
+        } catch (e) { alert("❌ 잠금을 켜지 못했어요: " + e.message + "\n(firestore.rules 최신본을 게시했는지 확인해주세요)"); }
+      },
+      piiQuick: async function () { // 폴더가 아직 없으면 고르게 하고, 바로 열쇠 열기
+        if (!(await dirReady(true))) {
+          try { var h0 = await window.showDirectoryPicker({ id: "sugang-share", mode: "readwrite" }); state.shareDir = h0; state.shareDirName = h0.name; await saveDirHandle(h0); logAdminAction("공용폴더 연결", h0.name); }
+          catch (e) { if (e && e.name !== "AbortError") alert("폴더를 연결하지 못했어요: " + e.message); return; }
+        }
+        return App.piiUnlock();
+      },
+      piiUnlock: async function () {
+        var h = await dirReady(true); if (!h) { alert("먼저 이 PC에 '공용폴더 연결'을 해주세요."); return; }
+        var f; try { f = JSON.parse(await (await (await h.getFileHandle("개인정보열쇠.json")).getFile()).text()); } catch (e) { alert("공용폴더 '" + h.name + "'에 '개인정보열쇠.json'이 없어요. 폴더가 맞는지 확인해주세요."); return; }
+        if (f.kid !== _pii.kid) { alert("공용폴더의 열쇠가 지금 쓰는 자물쇠와 달라요. (" + f.kid + " ≠ " + _pii.kid + ")"); return; }
+        var pw = await askXlsxPw("엑셀 암호를 입력하세요 (열쇠 열기)"); if (!pw) return;
+        try {
+          var pk8 = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(f.iv) }, await piiPassKey(pw, f.salt, f.iter), b64d(f.ct));
+          var priv = await crypto.subtle.importKey("pkcs8", pk8, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["decrypt"]);
+          _pii.priv = priv; _pii.privKid = f.kid; await piiSaveLocal(priv, f.kid); state._xlsxPw = pw;
+          logAdminAction("개인정보 열쇠 열기", "이 PC에서 열림");
+          showToast("🔓 이 PC에서 이름이 보여요. 회원 명부 엑셀도 공용폴더에 자동 저장돼요.");
+          piiOpenList(state.submissions, render); piiOpenList(state.correctionRequests, render); scheduleMemberAutoSave(); render();
+        } catch (e) { alert("열쇠를 열지 못했어요 (암호가 다르거나 파일이 손상됐어요)."); }
+      },
+      piiLockHere: async function () { if (!confirm("이 PC에서 열쇠를 지울까요? 다시 보려면 공용폴더 열쇠로 열어야 해요.")) return; await piiForgetLocal(); state._xlsxPw = null; logAdminAction("개인정보 열쇠 잠그기", "이 PC"); location.reload(); },
+      piiBackupKey: async function () {
+        var h = await dirReady(true); if (!h) return;
+        try { var t = await (await (await h.getFileHandle("개인정보열쇠.json")).getFile()).text(); var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "application/json" })); a._direct = true; a.download = "개인정보열쇠_백업_" + _pii.kid + ".json"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+          logAdminAction("개인정보 열쇠 백업", _pii.kid); alert("💾 열쇠 백업 파일을 받았어요.\nUSB 등 안전한 곳에 보관하세요. (엑셀 암호 없이는 열 수 없어요)"); } catch (e) { alert("❌ " + e.message); }
+      },
+      piiMigrate: async function () {
+        if (!isMaster() || !piiOpenHere()) return;
+        var L = state.submissions.filter(function (x) { return !x.enc && (x.name || x.phone); }), C = (state.correctionRequests || []).filter(function (x) { return !x.enc && (x.name || x.phone); });
+        if (!confirm("예전 접수 " + L.length + "건" + (C.length ? " · 수정 요청 " + C.length + "건" : "") + "을 잠글까요?\n\n먼저 회원 명부 엑셀을 공용폴더에 저장한 뒤, Firebase의 이름·전화·생년월일·서명을 암호문으로 바꿔요.\n(지난 학기 보관함도 함께 잠가요)")) return;
+        if (!state._xlsxPw) { var pw = await askXlsxPw(); if (!pw) return; state._xlsxPw = pw; }
+        showToast("💾 잠그기 전에 회원 명부 엑셀을 저장하는 중…"); await memberAutoSave();
+        if (!state._mbAutoAt) { if (!confirm("회원 명부 엑셀 저장을 확인하지 못했어요. 그래도 계속할까요?")) return; }
+        var ok = 0, fail = 0;
+        for (var i = 0; i < L.length; i++) { try { await setDoc(doc(db, "submissions", L[i].id), L[i]); ok++; } catch (e) { fail++; } if (i % 20 === 0) showToast("🔐 잠그는 중… " + (i + 1) + "/" + L.length); }
+        for (var j = 0; j < C.length; j++) { try { await setDoc(doc(db, "correction_requests", C[j].id), C[j]); } catch (e) {} }
+        var arcN = 0;
+        try { var arcs = await new Promise(function (res) { var un = onSnapshot(collection(db, "archives"), function (sn) { res(sn.docs.map(function (d) { return d.id; })); try { un(); } catch (e) {} }, function () { res([]); }); });
+          for (var a = 0; a < arcs.length; a++) { var subs = await new Promise(function (res) { var un = onSnapshot(collection(db, "archives", arcs[a], "subs"), function (sn) { res(sn.docs.map(function (d) { return d.data(); })); try { un(); } catch (e) {} }, function () { res([]); }); });
+            for (var b = 0; b < subs.length; b++) { if (subs[b].enc || !(subs[b].name || subs[b].phone)) continue; try { await setDoc(doc(db, "archives", arcs[a], "subs", subs[b].id), subs[b]); arcN++; } catch (e) {} } } } catch (e) {}
+        try { syncAllRosters(); } catch (e) {}
+        logAdminAction("예전 접수 개인정보 잠그기", "접수 " + ok + "건, 보관함 " + arcN + "건" + (fail ? ", 실패 " + fail : ""));
+        alert("🔐 잠갔어요: 접수 " + ok + "건" + (arcN ? ", 지난 학기 " + arcN + "건" : "") + (fail ? "\n⚠ 실패 " + fail + "건 — 다시 눌러 주세요" : "") + "\n\n이제 Firebase에는 이름·전화가 암호문으로만 남아요.");
+        render();
+      },
       mbSetPass: async function () {
         if (!isMaster()) { showToast("엑셀 암호는 최고관리자만 정할 수 있어요."); return; }
-        var a = await askPassword("회원 명부 엑셀 암호 정하기", "6자 이상. 서버에는 저장되지 않으니 꼭 따로 기록해 두세요."); if (a === null) return;
-        if (a.length < 6) { alert("6자 이상으로 정해주세요."); return; }
+        // 개인정보 열쇠가 이미 있으면, 지금 암호로 열쇠를 열어서 새 암호로 다시 잠가야 해요
+        var keyFile = null, pk8 = null, hdir = null;
+        if (piiOn()) {
+          hdir = await dirReady(true); if (!hdir) { alert("개인정보 잠금 중이라 공용폴더 열쇠도 새 암호로 다시 잠가야 해요. 먼저 공용폴더를 연결해주세요."); return; }
+          try { keyFile = JSON.parse(await (await (await hdir.getFileHandle("개인정보열쇠.json")).getFile()).text()); } catch (e) { alert("공용폴더에 '개인정보열쇠.json'이 없어요."); return; }
+          var oldPw = await askXlsxPw("지금 쓰는 엑셀 암호를 입력하세요 (열쇠를 새 암호로 옮겨요)"); if (!oldPw) return;
+          try { pk8 = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(keyFile.iv) }, await piiPassKey(oldPw, keyFile.salt, keyFile.iter), b64d(keyFile.ct)); } catch (e) { alert("열쇠를 열지 못했어요."); return; }
+        }
+        var a = await askPassword("회원 명부 엑셀 암호 정하기", "아래 5가지를 모두 넣어 주세요. 이 암호는 서버에 저장되지 않으니 꼭 따로 기록해 두세요 (잃어버리면 엑셀·개인정보 열쇠를 못 열어요).", XLSX_PW_MIN); if (a === null) return;
+        var pe = pwPolicyError(a, XLSX_PW_MIN, "엑셀 암호"); if (pe) { alert(pe); return; }
         var b = await askPassword("한 번 더 입력하세요"); if (b === null) return;
         if (a !== b) { alert("두 암호가 달라요. 다시 해주세요."); return; }
         try {
+          if (keyFile && pk8) { // 열쇠 파일을 새 암호로 다시 잠가서 저장
+            var ns = b64e(crypto.getRandomValues(new Uint8Array(16))), niv = crypto.getRandomValues(new Uint8Array(12));
+            var nct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: niv }, await piiPassKey(a, ns, keyFile.iter || 200000), pk8);
+            var nf = Object.assign({}, keyFile, { salt: ns, iv: b64e(niv), ct: b64e(nct), rewrappedAt: new Date().toISOString() });
+            var fh = await hdir.getFileHandle("개인정보열쇠.json", { create: true }), w = await fh.createWritable(); await w.write(JSON.stringify(nf, null, 1)); await w.close();
+            state._xlsxPw = a;
+          }
           var salt = btoa(String.fromCharCode.apply(null, crypto.getRandomValues(new Uint8Array(16)))), iter = 150000;
           var meta = { hash: await passHash(a, salt, iter), salt: salt, iter: iter, setBy: currentStaffName() || "", setAt: new Date().toISOString() };
           await _fsSetDoc(doc(db, "settings", "xlsxPass"), meta);
-          state.xlsxPassSet = true; state.xlsxPassMeta = meta; logAdminAction("엑셀 암호 변경", "회원 명부 암호를 새로 정함 (서버에는 확인용 값만 저장)"); showToast("🔐 엑셀 암호를 정했어요"); render();
+          state.xlsxPassSet = true; state.xlsxPassMeta = meta; logAdminAction("엑셀 암호 변경", "회원 명부 암호를 새로 정함 (서버에는 확인용 값만 저장)" + (keyFile ? " · 개인정보 열쇠도 새 암호로 다시 잠금" : "")); showToast("🔐 엑셀 암호를 정했어요"); render();
+          if (keyFile) alert("✅ 엑셀 암호를 바꾸고 공용폴더 열쇠도 새 암호로 다시 잠갔어요.\n\n⚠ 예전에 받아둔 '열쇠 백업' 파일은 예전 암호로 잠겨 있어요 → '💾 열쇠 백업'을 다시 받아주세요.");
         } catch (e) { alert("❌ 저장 실패: " + e.message + "\n(Firebase 보안 규칙을 새로 올렸는지 확인해주세요)"); }
       },
       mbPickDir: async function () {
@@ -8020,6 +8328,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
           if (!PM2.hash) { alert("엑셀 암호가 없어요. 최고관리자에게 요청해주세요."); return; }
           var pw = await askPassword("엑셀 암호를 입력하세요", "최고관리자가 정한 회원 명부 암호"); if (pw === null) return;
           if ((await passHash(pw, PM2.salt, PM2.iter || 150000)) !== PM2.hash) { alert("암호가 맞지 않아요."); logAdminAction("회원 명부 저장 실패", "암호 불일치"); return; }
+          if (piiOpenHere()) state._xlsxPw = pw;
           var list = memberList(); list.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
           if (fsSupported() && await dirReady(false)) { for (var pi = 0; pi < list.length; pi++) { list[pi].photoData = await photoDataUrl(list[pi].k); } }
           var buf = await buildMemberWorkbook(list);
@@ -8266,7 +8575,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<td><button class="so-mini" onclick="App.undoRefund(\'' + x.s.id + '\', ' + x.i + ')">되돌리기</button></td></tr>';
     }).join('');
     return '<div style="padding:16px;">' +
-      '<div class="xl-card"><div class="xl-title">💸 수강 취소·환불 처리</div><div class="xl-note">어르신을 찾아서 취소할 과목을 누르세요. 처리하면 그 과목이 접수에서 빠지고(빈자리는 대기자 화면에 표시) 기록이 남아요. 학기 마감 때 이 기록으로 다음 학기 환불명단이 자동으로 만들어져요.</div>' +
+      '<div class="xl-card"><div class="xl-title">💸 수강 취소·환불 처리</div><div class="xl-note">어르신을 찾아서 취소할 과목을 누르세요. <b>그 과목에 낸 돈 − 들은 시간 × 1시간당 단가</b>로 환불 금액이 자동으로 들어가요 (단말기로 낸 과목은 카드 부분취소까지). 처리하면 그 과목만 접수에서 빠지고(빈자리는 대기자 화면에 표시) 기록이 남아요. 학기 마감 때 이 기록으로 다음 학기 환불명단이 자동으로 만들어져요.</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="rfSearch" value="' + esc(q) + '" placeholder="이름 또는 전화번호 끝 4자리" onkeydown="if(event.key===\'Enter\')App.setRefundSearch(this.value)" style="flex:1;min-width:160px;padding:10px 12px;border-radius:9px;border:1px solid #D1D5DB;font-size:15px;">' +
         '<button class="dk-btn" style="background:#111827;color:#fff;" onclick="App.setRefundSearch(document.getElementById(\'rfSearch\').value)">찾기</button></div>' +
         (q.length >= 2 && !found.length ? '<div class="xl-muted" style="margin-top:8px;">찾은 분이 없어요</div>' : pick) + '</div>' +
@@ -8759,8 +9068,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   function outboxList() { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || "[]"); } catch (e) { return []; } }
   function outboxSave(list) { try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(list)); } catch (e) {} }
   function outboxAdd(record) {
-    var l = outboxList(); if (!l.some(function (x) { return x.id === record.id; })) l.push(record);
-    outboxSave(l); state.outboxCount = l.length;
+    var put = function (r) { var l = outboxList(); if (!l.some(function (x) { return x.id === r.id; })) l.push(r); outboxSave(l); state.outboxCount = l.length; };
+    if (piiOn()) piiSealFull(record, "submissions/" + record.id).then(function (sealed) { sealed.id = record.id; put(sealed); }, function () { put(record); }); // 태블릿에도 잠근 채로만 보관
+    else put(record);
   }
   function withTimeout(p, ms) {
     return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { var e = new Error("timeout"); e.code = "timeout"; rej(e); }, ms); })]);
@@ -8769,7 +9079,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     try {
       var inc = {}; (record.courseIds || []).forEach(function (id) { inc[id] = increment(1); }); (record.cancelCourses || []).forEach(function (x) { if (x.courseId && !inc[x.courseId]) inc[x.courseId] = increment(-1); });
       setDoc(doc(db, "settings", "courseCounts"), { counts: inc }, { merge: true }).catch(function () {});
-      var dk = await dupKeyFor(record.name, record.phone);
+      var dk = record.dk || await dupKeyFor(record.name, record.phone);
       if (dk) setDoc(doc(db, "dupkeys", dk), record.addOn ? { courseNames: record.allCourseNames || record.courseNames || [], addOnAt: record.submittedAt } : { submittedAt: record.submittedAt, courseNames: record.courseNames || [] }, { merge: true }).catch(function () {});
     } catch (e) {}
   }
@@ -8798,6 +9108,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   // 직원 화면이 열려 있을 때 접수 내역으로 '상태 문서'(dupkeys, 이름+전화번호 암호화 열쇠)를 최신으로 맞춰둬요.
   var _keyCache = {};
   async function subKey(s) {
+    if (s.dk) return s.dk; if (s._masked) return null;
     var ck = s.id + "|" + (s.name || "") + "|" + (s.phone || "");
     if (_keyCache[ck] === undefined) _keyCache[ck] = await dupKeyFor(s.name, s.phone);
     return _keyCache[ck];
@@ -8884,7 +9195,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   function renderCheckin() {
     var C = state.checkin, R = C.roster, today = formatDateKey(new Date());
     var c = state.courses.find(function (x) { return x.id === window._checkinCourseId; }) || {};
-    var head = '<div class="ci-head"><div class="ci-eyebrow">🙋 출석 체크</div><div class="ci-title">' + esc((R && R.courseName) || c.name || "") + '</div>' +
+    var oldLink = R && R.namesEnc && !R._revealed && !window._rosterNk;
+    var head = (oldLink ? '<div class="ci-old">이 화면 주소가 예전 것이라 이름이 가려져 보여요. 담당 직원에게 새 주소를 받아주세요.</div>' : '') + '<div class="ci-head"><div class="ci-eyebrow">🙋 출석 체크</div><div class="ci-title">' + esc((R && R.courseName) || c.name || "") + '</div>' +
       '<div class="ci-date">' + (new Date().getMonth() + 1) + '월 ' + new Date().getDate() + '일 (' + "일월화수목금토"[new Date().getDay()] + ')</div></div>';
     if (!window._checkinKey || C.missing) return '<div class="ci-wrap">' + head + '<div class="ci-msg">링크가 올바르지 않아요.<br>교실에 붙은 QR을 다시 찍어주세요.</div></div>';
     if (!R) return '<div class="ci-wrap">' + head + '<div class="ci-msg">불러오는 중이에요...</div></div>';
@@ -8928,7 +9240,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   function startCheckinListener() {
     if (!window._checkinCourseId || !window._checkinKey) return;
     onSnapshot(doc(db, "rosters", window._checkinCourseId + "_" + window._checkinKey), function (snap) {
-      state.checkin.roster = snap.exists() ? snap.data() : null; state.checkin.missing = !snap.exists(); render();
+      state.checkin.roster = snap.exists() ? snap.data() : null; state.checkin.missing = !snap.exists(); render(); rosterReveal(state.checkin.roster, render);
     }, function () { state.checkin.missing = true; render(); });
   }
 
@@ -9197,6 +9509,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         var c = courseById(cid); if (!c) return; var key;
         try { key = await ensureRosterKey(c.id); await syncRoster(c); } catch (e) { alert("❌ " + e.message); return; }
         var url = window.location.origin + window.location.pathname + "?checkin=" + c.id + "&k=" + key;
+        try { url += await rosterLinkSuffix(c.id); } catch (e) { alert("❌ " + e.message); return; }
         window.open(url, "_blank"); try { navigator.clipboard.writeText(url); showToast("🖥 교실 태블릿 주소를 복사했어요 — 태블릿 크롬에 붙여넣고 '홈 화면에 추가'하세요."); } catch (e) {}
       },
       checkinReset: function () { var C = state.checkin; C.digits = ""; C.matches = null; C.done = null; C.doneId = null; C.already = false; C.pick = null; C.cho = null; C.err = ""; C.byPhone = false; render(); },
@@ -9209,6 +9522,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
           var c = list[i], key;
           try { key = await ensureRosterKey(c.id); await syncRoster(c); } catch (e) { alert("❌ " + e.message); return; }
           var url = window.location.origin + window.location.pathname + "?checkin=" + c.id + "&k=" + key;
+          try { url += await rosterLinkSuffix(c.id); } catch (e) { alert("❌ " + e.message); return; }
           pages.push('<div class="pg qr"><div class="qt">📱 QR 출석 체크</div><div class="qn">' + esc(c.name) + '</div><div class="qs">' + esc(slotText(c)) + (c.location ? ' · ' + esc(c.location) : '') + '</div>' +
             '<img src="' + qrImg(url, 700) + '"><ol><li>휴대폰 <b>카메라</b>를 켜고 이 그림을 비춰요</li><li>뜨는 주소를 눌러요</li><li><b>내 이름</b>을 누르면 끝!</li></ol><div class="qf">' + esc(state.branding.name || "") + '</div></div>');
         }
@@ -9664,35 +9978,35 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     flow: ["로그인하면 처음 나오는 홈 화면이에요. 맨 위 공지사항(일반관리자 이상이 작성)을 확인하세요.", "중요·긴급 공지는 모든 화면 위 띠와 로그인 팝업으로도 떠요. '확인했어요'를 누르면 확인한 직원 목록에 이름이 남아요.", "한 학기 일을 순서대로 보여줘요. 상태 칸을 눌러 할 일·진행 중·완료로 직접 바꿀 수 있고, '자동'을 고르면 원래 계산으로 돌아가요.", "맨 위 '📌 내 업무'에 나에게 배정된 일이 기한순으로 모여요. 체크하면 완료돼요.", "단계마다 '＋ 할 일 추가'에 담당자·기한을 정해 업무를 배정해요. 일반관리자 이상은 단계 담당자도 정하고 '👥 전체 배정 현황'을 볼 수 있어요.", "단계마다 '＋ 할 일 추가'로 체크리스트를 만들어 체크해요. 일반관리자 이상은 '순서표 편집'으로 이름·순서·메모를 바꾸고 새 단계를 넣을 수 있어요.", "각 단계의 상태(할 일·진행 중·완료)는 접수 내역을 보고 자동으로 바뀌어요.", "단계 안의 버튼을 누르면 해당 메뉴로 바로 가요.", "맨 위 '전달사항'에 직원끼리 메모를 남기고 읽음 표시를 해요."],
     help: ["어르신이 접수 화면에서 '복지관 문의'를 누르면 여기로 들어와요 (소리·알림).", "'수락'을 누르면 어르신 화면을 보며 채팅·음성·레이저 포인터로 도와드릴 수 있어요.", "다 도와드린 뒤 '완료'를 누르고 어떤 도움이었는지 골라요."],
     dashboard: ["과목별 신청 인원과 정원을 한눈에 봐요. 맨 위 경고판에 정원 초과·폐강 예상·무료회원 20% 초과 과목이 떠요.", "마감 후 '🎲 정원 초과 추첨'을 누르면 무작위로 뽑고, 떨어진 분은 대기자 순번이 매겨져요.", "과목 카드의 '강사용 링크'로 강사님 출석부 주소를 복사해 카톡으로 보내요."],
-    submissions: ["들어온 접수를 검색·확인하고 처리 완료 체크를 해요.", "여러 명을 체크해서 한 번에 처리하거나 수강신청서를 한꺼번에 내려받아요.", "어르신이 보낸 수정·취소 요청도 여기 위쪽에 떠요."],
+    submissions: ["들어온 접수를 검색·확인하고 처리 완료 체크를 해요. 같은 분이 여러 번 접수했으면 '🔁 중복' 필터로 모아 합칠 수 있어요.", "'＋ 과목'으로 과목을 더해요. 같은 과목(다른 반)이나 단계만 다른 과목(초급·중급)은 '🔁 취소하고 바꾸기'로 처리돼요.", "키오스크에서 같은 분이 다시 접수하면 '➕ 추가 접수'로 들어오고, 이 화면을 열면 기존 접수에 자동으로 합쳐져요.", "개인정보 잠금 중에 이름이 박*순처럼 보이면, 열쇠를 연 복지관 PC에서 진짜 이름을 볼 수 있어요."],
     manual: ["현장에서 종이로 받은 신청서를 스캔한 PDF(또는 사진)를 올리면, 한 장씩 크게 보면서 옆 칸에 입력해 접수 내역에 '✍ 수기'로 합산해요.", "이름·과목을 넣고 [저장 후 다음](Ctrl+Enter)을 누르면 다음 장으로 넘어가요. 이미 접수한 분이면 알려줘요.", "스캔 파일은 이 화면에서만 보고 어디에도 저장하지 않아요. 원본 종이는 따로 보관하세요."],
     lottery: ["신청이 정원을 넘은 과목만 모아 보여줘요.", "'전체 추첨 시작'을 누르면 화면 가득 추첨 쇼가 펼쳐지고, 떨어진 분은 자동으로 대기자 순번이 매겨져요.", "과목 하나만 따로 추첨할 수도 있어요. 추첨 결과는 아래 '추첨 완료' 표와 대기자 메뉴에서 볼 수 있어요."],
     closing: ["충원율이 낮은 과목은 '폐강 확정'을 눌러요.", "접수 화면에서 과목이 사라지고, 신청하신 분은 '폐강'으로 기록돼요.", "아래 명단으로 연락한 뒤 '안내 완료'를 눌러요. '폐강 취소'로 되돌릴 수 있어요."],
     waitlist: ["추첨에서 떨어진 분이 순번대로 보여요.", "누가 취소해서 빈자리가 생기면 '📞 다음 차례'가 노랗게 표시돼요.", "연락 후 '등록 처리'를 누르면 그 과목이 접수에 다시 들어가요."],
-    announce: ["게시판용 명단(이름 가운데 * 처리)을 인쇄해요.", "문자 사이트에 붙여넣을 명단(이름·번호·문구)을 엑셀로 받아요.", "발표가 끝나면 '발표 완료로 표시'를 눌러요 — 어르신 '내 접수 확인'에 반영돼요.", "어르신 배포용 주간 시간표도 여기서 만들어요."],
-    ledger: ["입금·환불·입금취소는 저절로 장부에 올라가요. 강사비·재료 구입 같은 지출만 '✏️ 지출·수입 적기'로 적어 주세요.", "하루가 끝나면 '오늘 정산'에서 금고 현금을 세어 넣고 '마감'을 누르세요. 차이가 나면 알림이 떠요.", "미수금 탭에서 안 낸 분·더 받을 돈·돌려드릴 돈을 한 번에 보고 안내 문자 문구를 복사할 수 있어요."],
-    fees: ["이름·회원번호·생년월일·전화번호 중 아무거나 치면 그분이 접수한 과목과 낼 금액이 바로 계산돼요.", "입금 방법 버튼을 누르면 납부 완료로 저장돼요 (납부·서류 화면과 같은 기록).", "수강료 = 수업 시간 × 시간당 1,000원 (재료비 없음). 환불은 그날까지 진행된 시간만큼 빼고 돌려드려요."],
-    payment: ["결제 방법 버튼(현금·김포페이·카드)을 누르면 바로 납부 완료가 돼요.", "낼 금액은 과목 관리의 수강료·재료비로 자동 계산돼요.", "납부한 분은 '🧾 영수증'으로 두 장(어르신용·복지관용)을 인쇄해요.", "무료회원은 수급자증명서를 받으면 '제출 확인'을 눌러요."],
-    attendstats: ["과목별 출석률과 자주 결석하는 분을 보여줘요.", "'📱 출석판'을 인쇄해 교실에 붙이면 어르신이 휴대폰으로 QR을 찍고 전화번호 뒷자리만 눌러 출석해요.", "출석률은 개강일부터 오늘까지, 휴관일·휴강일을 빼고 계산해요."],
+    announce: ["게시판용 명단(이름 가운데 * 처리)을 인쇄해요.", "문자 사이트에 붙여넣을 명단(이름·번호·문구)을 엑셀로 받아요. 개인정보 잠금 중에는 열쇠를 연 복지관 PC에서 받아야 진짜 번호가 나와요.", "발표가 끝나면 '발표 완료로 표시'를 눌러요 — 어르신 '내 접수 확인'에 반영돼요.", "어르신 배포용 주간 시간표도 여기서 만들어요."],
+    ledger: ["입금·환불·결제 취소는 저절로 장부에 올라가요. 강사비·재료 구입 같은 지출만 '✏️ 지출·수입 적기'로 적어 주세요 (이름·전화 같은 개인정보는 적지 마세요).", "하루가 끝나면 '📅 오늘 정산'에서 금고 현금을 세어 넣고 '🔒 마감'을 눌러요. 차이가 나면 사유를 적고, 알림센터에도 떠요.", "'📮 미수금'에서 안 낸 분·더 받을 돈·돌려드릴 돈을 보고, 안내 문자 문구를 복사하거나 엑셀로 받아요.", "'📊 월 결산'과 '📒 장부'는 엑셀로 내려받을 수 있어요."],
+    fees: ["이름·회원번호·생년월일(6/8자리)·전화번호(뒤 4자리) 중 아무거나 치면 그분의 과목과 수강료가 바로 나와요.", "결제는 과목마다 따로 해요. 과목 줄의 [현금][김포페이][카드] (단말기를 켜면 [현금][💳 단말기])를 누르세요. 받은 돈을 넣으면 거스름돈도 계산해 줘요.", "수강료 = 수업 시간 × 1시간당 단가(기본 1,000원). 재료비는 받지 않아요. 맨 위 '📐 수강료 기준'에서 단가·학기 개강일·종강일·환불 기준을 정해요.", "낸 과목의 '환불·취소'를 누르면 그 과목만 들은 시간만큼 빼고 환불돼요. 잘못 누른 결제는 '결제 취소'를 눌러요.", "카드 단말기: 이 PC에서 '🧪 시험 모드'로 미리 연습할 수 있어요. 시험 결제는 🧪 표시가 붙고 '🧹 시험 기록 지우기'로 지워요."],
+    payment: ["납부 대상·미납·납부 완료·무료회원 서류를 한눈에 봐요.", "이 화면의 결제 버튼은 남은 과목을 그 방법으로 '과목마다' 기록해요. 과목별로 따로 받거나 카드 단말기를 쓰려면 '💰 회비 입금 관리'에서 하세요.", "수강료는 수업 시간 × 1시간당 단가로 자동 계산돼요 (재료비 없음).", "낸 분은 '🧾 영수증'으로 낸 과목만 두 장(어르신용·복지관용) 인쇄해요.", "무료회원은 수급자증명서를 받으면 '제출 확인'을 눌러요 — 확인 전에는 유료로 계산돼요."],
+    attendstats: ["과목별 출석률과 자주 결석하는 분을 보여줘요.", "'🖥 교실 태블릿'을 누르면 그 반 이름 명단 화면이 열려요. 교실 앞 태블릿에 띄워두면 어르신은 내 이름만 누르면 출석돼요 (12명이 넘으면 ㄱㄴㄷ 버튼으로 줄여요).", "'📱 출석판'을 인쇄해 교실에 붙이면 휴대폰으로도 같은 화면이 열려요.", "어르신이 직접 누른 출석은 강사 출석부에 '🙋 본인 체크'로 표시돼요. 강사님이 수업 끝에 한 번 확인해 주세요.", "개인정보 잠금 중에는 교실 태블릿·출석판·강사 링크를 '열쇠를 연 복지관 PC'에서 만들어야 진짜 이름이 보여요. 잠금을 켠 뒤에는 출석판을 다시 인쇄하고 강사 링크를 다시 보내 주세요."],
     holidays: ["'2027년 공휴일 한 번에 넣기'로 공휴일을 넣고, 소독일 같은 휴관일은 직접 추가해요.", "한 과목만 쉬면 '휴강'으로 등록하고, 보강일이 있으면 같이 넣어요.", "'문자 명단'으로 수강생에게 보낼 안내를 엑셀로 받아요."],
     care: ["연속으로 결석하신 분을 자동으로 모아줘요.", "전화 드린 뒤 결과 버튼을 누르고 메모를 남겨요.", "연락한 지 1주가 지나면 다시 '연락 필요'에 올라와요."],
-    refunds: ["어르신을 찾아 취소할 과목을 누르고 구분·금액·사유를 적어 처리해요.", "처리하면 그 과목이 접수에서 빠지고 기록이 남아요. 빈자리는 대기자 화면에 떠요.", "학기 마감 때 이 기록으로 다음 학기 환불명단이 자동으로 만들어져요."],
-    members: ["회원 한 분 한 분을 사진이 있는 카드로 볼 수 있어요. 카드의 📷 버튼으로 사진을 찍거나 올려요.", "위의 '회원 명부 DB'에서 공용폴더를 한 번 연결해두면, 버튼 하나로 암호가 걸린 엑셀이 그 폴더에 저장돼요. 저장된 파일은 목록에서 바로 파기할 수 있어요.", "엑셀 암호는 최고관리자만 정할 수 있어요. 회원 파기는 관리자만 할 수 있고, 모든 작업은 기록에 남아요."],
+    refunds: ["어르신을 찾아 취소할 과목을 누르면 환불 금액이 자동으로 계산돼요: 그 과목에 낸 돈 − (들은 시간 × 1시간당 단가).", "날짜를 바꾸면 그날까지의 시간으로 다시 계산돼요. 기준(진행된 수업 시간 / 본인이 출석한 시간)은 회비 입금 관리의 '📐 수강료 기준'에서 정해요.", "단말기(카드·김포페이)로 낸 과목은 그 과목 승인번호로 부분취소까지 같이 돼요.", "처리하면 그 과목만 접수에서 빠지고 기록이 남아요. 빈자리는 대기자 화면에 떠요. 학기 마감 때 이 기록으로 다음 학기 환불명단이 만들어져요."],
+    members: ["회원 한 분 한 분을 사진이 있는 카드로 볼 수 있어요. 카드의 📷 버튼으로 사진을 찍거나 올려요 (사진은 공용폴더에만 저장).", "'회원 명부 DB'에서 공용폴더를 연결하면 암호가 걸린 엑셀이 그 폴더에 저장돼요. 개인정보 열쇠를 연 PC에서는 '회원명부_최신.xlsx'가 자동으로 저장돼요.", "🔐 개인정보 잠금: 최고관리자가 '잠금 켜기'를 하면 이름·전화·생년월일·서명은 잠긴 채로만 Firebase에 저장돼요. 열쇠는 공용폴더의 '개인정보열쇠.json'이고 엑셀 암호로 한 번 더 잠겨 있어요.", "다른 복지관 PC는 '🔓 이 PC에서 열기'(또는 맨 위 '🔓 이름 보기')로 폴더를 고르고 엑셀 암호를 넣으면 열려요. 보안을 위해 로그아웃(자동 로그아웃 포함)하면 다시 잠겨요. 휴대폰·태블릿은 박*순처럼 가려져 보여요.", "엑셀 암호는 최고관리자만 정해요 (10자 이상 · 영어 대문자+소문자+숫자+특수문자). 암호를 바꾸면 열쇠도 새 암호로 다시 잠기니 '💾 열쇠 백업'을 다시 받아 주세요."],
     history: ["이름이나 전화번호 끝 4자리로 이번 학기와 보관된 지난 학기 기록을 함께 찾아요.", "환불명단 해당 여부, 납부, 출석률도 같이 보여요."],
     term: ["학기가 끝나면 위에서부터: ① 백업 받기 ② 보관하기 ③ 다음 학기 환불명단 만들기 ④ 비우기.", "④는 ②를 해야 눌리고, '비우기'라고 직접 적어야 진행돼요.", "아래 '개인정보 파기'에서 보유기간이 지난 학기를 파기하고 파기 대장을 인쇄해요."],
     stats: ["참여자 성별·연령대·회원구분과 과목별 충원율·출석률·수료·만족도를 보여줘요.", "'보고서용 인쇄'로 총평가보고서에 붙일 표를 뽑아요.", "만족도 조사를 열고 닫거나 질문을 바꾸는 것도 여기서 해요."],
     certs: ["출석률 기준(기본 80%) 이상인 분을 자동으로 골라 수료증을 일괄 인쇄해요.", "문구·발급자·번호를 바꾸고 직인 이미지를 올릴 수 있어요 (영수증에도 같이 쓰여요)."],
     instructors: ["월을 고르면 강사별 수업일·출석 기록·연인원이 나와요.", "강사 이름은 과목 관리의 '강사' 칸에서 가져와요.", "'엑셀 (정산용)'으로 강사비 정산 자료를 받아요."],
     demand: ["후보 수업을 적고 '조사 열기'를 누르면 접수 첫 화면에 버튼이 생겨요.", "결과는 순위와 희망 시간대로 보여줘요. 다음 학기 과목을 정할 때 써요."],
-    courses: ["과목을 추가·수정해요. 요일·시간, 장소, 강사, 정원, 개강일, 안내사항을 적어요. 수강료는 수업 시간 × 1시간당 단가로 자동 계산돼요 (맨 위 📐 수강료 자동 계산).", "'🖼️ 사진'으로 과목 사진을 넣으면 어르신 과목 고르는 화면에 크게 나와요.", "엑셀로 한꺼번에 넣으려면 '엑셀 연동' 메뉴를 써요."],
+    courses: ["과목을 추가·수정해요. 요일·시간, 장소, 강사, 정원, 개강일·종강일, 안내사항을 적어요. 개강일·종강일을 비우면 학기 날짜를 써요.", "수강료는 자동 계산이에요: 개강일~종강일 수업 날짜(휴관일·휴강 빼고 보강 더함) × 그날 수업 시간 × 1시간당 단가. 맨 위 '📐 수강료 자동 계산'에서 확인하고 '💾 과목에 저장'을 누르면 데스크톱 프로그램에도 같은 금액이 보여요.", "'📅 개강일 · 종강일 일괄 변경'으로 여러 과목 날짜를 한 번에 바꿔요 (과목 요일에 맞춰 자동 조정).", "'🖼️ 사진'으로 과목 사진을 넣으면 어르신 과목 고르는 화면에 크게 나와요. 고친 뒤에는 '💾 수정 내용 저장'을 눌러요."],
     calendar: ["월별 수업 달력을 보고 이미지로 내려받아요.", "'어르신 배포용 주간 시간표'로 큰 글씨 시간표를 만들어 인쇄해요."],
-    exclusion: ["같이 신청하면 안 되는 과목들(같은 과목 초급·중급 등)을 묶어둬요.", "묶인 과목은 어르신 화면에서 하나를 고르면 나머지가 막혀요."],
+    exclusion: ["같이 신청하면 안 되는 과목들을 묶어둬요. 같은 과목(다른 반)이나 단계만 다른 과목(초급·중급, 1·2)은 자동으로 막히니 따로 안 묶어도 돼요.", "묶인 과목은 어르신 화면에서 하나를 고르면 나머지가 막혀요. 이미 접수한 분이 추가 접수하면 '취소하고 바꿀까요?'라고 물어봐요."],
     formfields: ["접수 1단계에서 받을 항목(생년월일, 회원번호 등)을 켜고 끄거나 이름을 바꿔요."],
     privacy: ["어르신이 처음에 보는 개인정보 수집·이용 동의 문구를 고쳐요."],
     notice: ["접수 전에 꼭 읽어야 하는 필독 안내 문구를 고쳐요. 어르신이 체크해야 넘어가요."],
     receipt: ["접수증·시간표에 나오는 제목·안내 문구(발표일, 납부 기간 등)를 고쳐요."],
     excel: ["PC의 엑셀 파일로 과목 가져오기·내보내기, 신규 회원 찾기, 환불명단 불러오기를 해요."],
-    accounts: ["누구나: 내 비밀번호 변경.", "최고관리자: 직원 계정 발급·정지·삭제, 역할 변경, 메뉴 권한(역할별·사람별) 설정."],
+    accounts: ["보안: 비밀번호를 5번 틀리면 그 기기에서 10분 잠겨요. 15분 동안 안 쓰면 자동 로그아웃(1분 전 경고), 브라우저를 닫아도 로그아웃돼요. 로그아웃하면 개인정보 열쇠도 그 PC에서 지워져서 다음에 엑셀 암호로 다시 열어야 해요.", "누구나: 내 비밀번호 변경. 비밀번호는 8자 이상 · 영어 대문자 + 소문자 + 숫자 + 특수문자를 모두 넣어야 해요 (예: Sky#2027park). 칸 아래 체크리스트가 다 ✔이 되면 돼요.", "예전 규칙 비밀번호로 로그인하면 화면 맨 위에 '비밀번호를 바꿔주세요' 안내가 떠요.", "최고관리자: 직원 계정 발급(초기 비밀번호도 같은 규칙)·정지·삭제, 역할 변경, 메뉴 권한 설정."],
     settings: ["기관명·색상, 접수 가능/불가, 자동 열기·닫기 예약, 접수 화면 QR을 설정해요."],
     backup: ["전체 백업 파일을 받거나 백업 파일로 되돌려요.", "직원 작업 기록(누가 무엇을 내려받았는지)을 확인해요."]
   };
@@ -9995,7 +10309,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
             '<input id="globalSearchInput" value="' + esc(state.globalSearchQuery) + '" oninput="App.setGlobalSearchQuery(this.value)" onkeydown="if(event.key===\'Enter\') App.runGlobalSearch()" placeholder="이름으로 통합검색">' +
             '<button onclick="App.runGlobalSearch()">검색</button>' +
           '</div></div>' +
-        '</header>' + renderNoticeBar() +
+        '</header>' + renderNoticeBar() + pwWeakStripHtml() + piiStripHtml() +
         '<div class="adm-mobile-actions">' + regChip.replace('adm-chip', 'adm-chip light') +
           '<button class="dk-btn" style="background:#fff;border:1px solid #E5E7EB;color:#111827;" onclick="App.backToRegister()">👵 어르신 화면</button>' +
           '<button class="dk-btn" style="background:#fff;border:1px solid #E5E7EB;color:#111827;" onclick="App.showStaffGuide()">❓ 직원 안내</button>' +
@@ -10056,8 +10370,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     return '<div class="adm-login"><div class="adm-login-card">' +
       '<div class="adm-login-badge">＋</div><div class="adm-login-eyebrow">STAFF SIGN-UP</div><div class="adm-login-title">직원 가입 신청</div>' +
       '<div class="adm-login-sub">' + esc(b.name || "") + ' · 최고관리자 승인 후 사용할 수 있어요</div>' +
-      '<label class="adm-login-label" for="suId">아이디 (이름만)</label><input type="text" id="suId" class="adm-login-input" autocomplete="username" placeholder="예: 홍길동" value="' + esc(F.id || "") + '">' +
-      '<label class="adm-login-label" for="suPw">비밀번호 (8자 이상 · 영문+숫자)</label><input type="password" id="suPw" class="adm-login-input" autocomplete="new-password" placeholder="비밀번호">' +
+      '<label class="adm-login-label" for="suNick">닉네임 (화면에 보이는 이름 · 2~10자)</label><input type="text" id="suNick" class="adm-login-input" maxlength="10" placeholder="예: 햇살쌤" value="' + esc(F.nick || "") + '">' +
+      '<label class="adm-login-label" for="suReal">이름 (실명 — 도움 요청 때 \'닉네임 (이름)\'으로 보여요)</label><input type="text" id="suReal" class="adm-login-input" maxlength="10" placeholder="예: 홍길동" value="' + esc(F.realName || "") + '">' +
+      '<label class="adm-login-label" for="suId">아이디 (로그인용 · 영어/숫자 4~20자 · 이름과 다르게)</label><input type="text" id="suId" class="adm-login-input" autocomplete="username" autocapitalize="off" placeholder="예: sky2027" value="' + esc(F.id || "") + '">' +
+      '<label class="adm-login-label" for="suPw">비밀번호 (' + PW_RULE_TEXT + ')</label><input type="password" id="suPw" class="adm-login-input" autocomplete="new-password" placeholder="예: Sky#2027park" oninput="pwLive(this)">' + pwRulesHtml(8) +
       '<label class="adm-login-label" for="suPw2">비밀번호 확인</label><input type="password" id="suPw2" class="adm-login-input" autocomplete="new-password" placeholder="한 번 더">' +
       '<label class="adm-login-label" for="suNote">소속 · 하는 일 (선택)</label><input type="text" id="suNote" class="adm-login-input" maxlength="40" placeholder="예: 평생교육팀 사회복지사" value="' + esc(F.note || "") + '">' +
       (F.err ? '<div class="adm-login-err">' + esc(F.err) + '</div>' : '') +
@@ -10870,8 +11186,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var doWrite = function () {
       if (!state.helpRequestId) return;
       var payload = {
-        name: state.form.name || "", phone: state.form.phone || "",
-        birth: state.form.birth || "", userNum: state.form.userNum || "",
+        name: piiOn() ? maskName(state.form.name || "") : (state.form.name || ""), phone: piiOn() ? (state.form.phone ? "****-" + String(state.form.phone).replace(/\D/g, "").slice(-4) : "") : (state.form.phone || ""),
+        birth: piiOn() ? "" : (state.form.birth || ""), userNum: piiOn() ? "" : (state.form.userNum || ""),
         gender: state.form.gender || "", memberType: state.form.memberType || "", memo: state.form.memo || "",
         step: state.step, courseIds: state.selectedIds.slice(),
         hasSignature: state.signatureStrokes.length > 0,
@@ -10932,7 +11248,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     if (!d) return;
     if (d.status === "accepted") {
       state.helpStatus = "accepted";
-      state.helpStaffName = d.acceptedBy || null;
+      state.helpStaffName = d.acceptedByLabel || d.acceptedBy || null;
     } else if (d.status === "resolved" || d.status === "cancelled") {
       teardownHelp();
     }
@@ -10951,7 +11267,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var wasAccepted = state.helpStatus === "accepted";
       applyHelpSnapshot(d);
       if (d.status === "accepted" && !wasAccepted) {
-        var staffMsg = d.acceptedBy ? (d.acceptedBy + " 복지사님이 연결되었어요.") : "복지사님이 연결되었어요.";
+        var staffMsg = (d.acceptedByLabel || d.acceptedBy) ? ((d.acceptedByLabel || d.acceptedBy) + " 복지사님이 연결되었어요.") : "복지사님이 연결되었어요.";
         showToast(staffMsg);
         speakText(staffMsg + " 곧 도와드릴게요.");
       }
@@ -11221,6 +11537,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         if (cc) await syncRoster(cc);
       } catch (e) { alert("❌ 강사용 링크를 만들지 못했어요: " + e.message); return; }
       var url = window.location.origin + window.location.pathname + "?instructor=" + courseId + "&k=" + key;
+      try { url += await rosterLinkSuffix(courseId); } catch (e) { alert("❌ " + e.message); return; }
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(url);
@@ -11369,22 +11686,23 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         catch (er) { alert("❌ 추가하지 못했어요: " + er.message); }
       });
     },
-    bsSet: function (k, v, quiet) { state.bulkStart = state.bulkStart || {}; state.bulkStart[k] = v; if (k === "target") state.bulkStart.off = {}; if (!quiet) render(); },
+    bsSet: function (k, v, quiet) { state.bulkStart = state.bulkStart || {}; state.bulkStart[k] = v; if (k === "target") state.bulkStart.off = {}; if (k === "kind") { state.bulkStart.off = {}; state.bulkStart.date = ""; state.bulkStart.target = ""; } if (!quiet) render(); },
     bsToggle: function (id, on) { var B = state.bulkStart = state.bulkStart || {}; B.off = B.off || {}; if (on) delete B.off[id]; else B.off[id] = 1; render(); },
     bsAll: function (on) { var B = state.bulkStart = state.bulkStart || {}; B.off = {}; if (!on) bulkStartRows().forEach(function (r) { B.off[r.c.id] = 1; }); render(); },
     bsApply: async function () {
       var list = bulkStartRows().filter(function (r) { return r.on && r.nd && r.nd !== r.old; });
       if (!list.length) return;
-      if (!confirm(list.length + "개 과목의 개강일을 바꿀까요?\n\n" + list.slice(0, 8).map(function (r) { return "• " + r.c.name + ": " + (r.old || "없음") + " → " + r.nd; }).join("\n") + (list.length > 8 ? "\n… 외 " + (list.length - 8) + "개" : ""))) return;
+      var isEnd = (state.bulkStart || {}).kind === "end", F = isEnd ? "classEndDate" : "classStartDate", KW = isEnd ? "종강일" : "개강일";
+      if (!confirm(list.length + "개 과목의 " + KW + "을 바꿀까요?\n\n" + list.slice(0, 8).map(function (r) { return "• " + r.c.name + ": " + (r.old || "없음") + " → " + r.nd; }).join("\n") + (list.length > 8 ? "\n… 외 " + (list.length - 8) + "개" : ""))) return;
       var ok = 0, fail = [];
       for (var i = 0; i < list.length; i++) {
-        try { await updateDoc(doc(db, "courses", list[i].c.id), { classStartDate: list[i].nd }); list[i].c.classStartDate = list[i].nd; ok++; }
+        try { var up = {}; up[F] = list[i].nd; await updateDoc(doc(db, "courses", list[i].c.id), up); list[i].c[F] = list[i].nd; ok++; }
         catch (e) { fail.push(list[i].c.name); }
       }
-      pushWorkLog("개강일 일괄 변경 " + ok + "개 → " + (state.bulkStart || {}).date, ok);
-      state.bulkStart = { open: true };
+      pushWorkLog(KW + " 일괄 변경 " + ok + "개 → " + (state.bulkStart || {}).date, ok);
+      state.bulkStart = { open: true, kind: isEnd ? "end" : "start" };
       render();
-      if (fail.length) alert("일부 과목을 바꾸지 못했어요: " + fail.join(", ")); else showToast("📅 " + ok + "개 과목 개강일을 바꿨어요");
+      if (fail.length) alert("일부 과목을 바꾸지 못했어요: " + fail.join(", ")); else showToast((isEnd ? "🏁 " : "📅 ") + ok + "개 과목 " + KW + "을 바꿨어요");
     },
     setCourseAttendanceStart: async function (courseId, dateStr) {
       var c = state.courses.find(function (x) { return x.id === courseId; });
@@ -11954,8 +12272,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var id = uid();
       var record = {
         id: id,
-        name: state.form.name || "", phone: state.form.phone || "",
-        birth: state.form.birth || "", userNum: state.form.userNum || "",
+        name: piiOn() ? maskName(state.form.name || "") : (state.form.name || ""), phone: piiOn() ? (state.form.phone ? "****-" + String(state.form.phone).replace(/\D/g, "").slice(-4) : "") : (state.form.phone || ""),
+        birth: piiOn() ? "" : (state.form.birth || ""), userNum: piiOn() ? "" : (state.form.userNum || ""),
         gender: state.form.gender || "", memberType: state.form.memberType || "", memo: state.form.memo || "",
         step: state.step, courseIds: state.selectedIds.slice(), hasSignature: state.signatureStrokes.length > 0,
         status: "pending", requestedAt: new Date().toISOString(),
@@ -12346,9 +12664,14 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       }
 
       var secretEmail = userName + "@gimpo.com"; 
+      var LF = secLoginFail();
+      if (LF.until > Date.now()) { var mins = Math.ceil((LF.until - Date.now()) / 60000); state.pinError = true; state.pinInput = ""; render(); alert("🔒 비밀번호를 " + SEC.maxFail + "번 틀려서 이 기기에서 로그인이 잠겼어요.\n" + mins + "분 뒤에 다시 해주세요."); return; }
 
       try {
+        try { await setPersistence(auth, browserSessionPersistence); } catch (e) {} // 브라우저(창)를 닫으면 자동 로그아웃
         await signInWithEmailAndPassword(auth, secretEmail, password);
+        secLoginFailSave({ n: 0, until: 0 });
+        state.pwWeak = !!pwPolicyError(password); try { sessionStorage.setItem("pwWeak", state.pwWeak ? "1" : ""); } catch (e) {}
         // 직원 명부에 없는 계정이면: 가입 신청 상태를 알려주고 들어가지 못하게 해요
         if (userName !== BOOTSTRAP_MASTER_ID) {
           var ud = null; try { ud = await getDoc(doc(db, "users", userName)); } catch (e) {}
@@ -12374,7 +12697,11 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         render();
         requestNotificationPermission();
       } catch (error) {
-        state.pinError = true; 
+        state.pinError = true; state.pinInput = "";
+        var F2 = secLoginFail(); F2.n = (F2.n || 0) + 1;
+        if (F2.n >= SEC.maxFail) { F2 = { n: 0, until: Date.now() + SEC.lockMin * 60000 }; alert("🔒 비밀번호를 " + SEC.maxFail + "번 틀렸어요. 이 기기에서 " + SEC.lockMin + "분 동안 로그인할 수 없어요."); }
+        else showToast("아이디 또는 비밀번호가 맞지 않아요. (" + F2.n + "/" + SEC.maxFail + "회 — " + SEC.maxFail + "번 틀리면 " + SEC.lockMin + "분 잠금)");
+        secLoginFailSave(F2);
         render();
       }
     },
@@ -13430,12 +13757,12 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
 
 
     acceptHelp: async function (id) {
-      var staffName = auth.currentUser && auth.currentUser.email ? auth.currentUser.email.split("@")[0] : "직원";
-      updateLocalHelpRequest(id, { status: "accepted", acceptedBy: staffName });
+      var staffName = auth.currentUser && auth.currentUser.email ? auth.currentUser.email.split("@")[0] : "직원", staffShown = staffFull(staffName);
+      updateLocalHelpRequest(id, { status: "accepted", acceptedBy: staffName, acceptedByLabel: staffShown });
       try {
         await updateDoc(doc(db, "help_requests", id), {
           status: "accepted",
-          acceptedBy: staffName,
+          acceptedBy: staffName, acceptedByLabel: staffShown,
           acceptedAt: new Date().toISOString()
         });
         clearHelpNotification(id);
@@ -13508,10 +13835,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     transferHelp: async function (id) {
       if (!window.confirm("이 요청을 다시 대기 상태로 돌려서 다른 직원이 받을 수 있게 할까요?")) return;
       var mine = currentStaffName();
-      updateLocalHelpRequest(id, { status: "pending", acceptedBy: null });
+      updateLocalHelpRequest(id, { status: "pending", acceptedBy: null, acceptedByLabel: null });
       try {
         await updateDoc(doc(db, "help_requests", id), {
-          status: "pending", acceptedBy: null,
+          status: "pending", acceptedBy: null, acceptedByLabel: null,
           staffNote: ((state.helpRequests.find(function (r) { return r.id === id; }) || {}).staffNote || "") +
             (mine ? "\n[" + mine + "님이 다른 직원에게 넘김]" : "")
         });
@@ -14130,6 +14457,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         App.staffLogout(true);
         return;
       }
+      state.myProfile = { _id: id, nick: d.nick || "", realName: d.realName || "" }; try { ensureUsersListener(); } catch (e) {}
       var r = d.role;
       if (r !== "master" && r !== "admin" && r !== "staff") r = d.isAdmin ? "admin" : "staff";
       state.staffRole = r;
@@ -14146,7 +14474,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var pad = function (n) { return (n < 10 ? "0" : "") + n; };
       var ts = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + "T" + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
       setDoc(doc(db, "download_logs", id), {
-        timestamp: ts, userId: (auth.currentUser && auth.currentUser.email) || myStaffId(), action: action, count: count || 0, source: "web"
+        timestamp: ts, userId: (auth.currentUser && auth.currentUser.email) || myStaffId(), action: scrubPII(action), count: count || 0, source: "web"
       }).catch(function () {});
     } catch (e) {}
   }
@@ -14221,7 +14549,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var header = (rows[0] || []).map(function (h) { return xlStr(h); });
     var col = function (names) { for (var i = 0; i < names.length; i++) { var k = header.indexOf(names[i]); if (k !== -1) return k; } return -1; };
     var c = {
-      name: col(["과목명", "프로그램명", "강좌명"]), cat: col(["분류"]), cap: col(["정원"]), start: col(["개강일", "개강일자", "시작일"]),
+      name: col(["과목명", "프로그램명", "강좌명"]), cat: col(["분류"]), cap: col(["정원"]), start: col(["개강일", "개강일자", "시작일"]), end: col(["종강일", "종강일자", "종료일", "마감일"]),
       loc: col(["장소", "강의실"]), desc: col(["안내사항", "설명", "비고"]), sem: col(["학기"]), video: col(["소개영상", "영상"])
     };
     if (c.name === -1) throw new Error("첫 줄에 '과목명' 칸이 없어요. 프로그램목록 시트(첫 줄: 과목명·분류·정원·요일1·시간1…)를 올려주세요.");
@@ -14239,6 +14567,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       put("category", c.cat); put("location", c.loc); put("description", c.desc); put("semester", c.sem); put("videoUrl", c.video);
       put("capacity", c.cap, function (v) { var s = xlStr(v); if (!s) return ""; var num = parseInt(parseFloat(s), 10); return isNaN(num) ? "" : String(num); });
       put("classStartDate", c.start, function (v) { return ymd(parseDateLoose(v)); });
+      if (c.end !== undefined && c.end !== -1) put("classEndDate", c.end, function (v) { return ymd(parseDateLoose(v)); });
       slotCols.forEach(function (sc) {
         if (sc[0] === -1 || sc[1] === -1) return;
         var d = xlStr(row[sc[0]]).replace(/요일$/, ""), t = xlStr(row[sc[1]]);
@@ -14257,7 +14586,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var ex = existingByKey[key];
       var base = ex ? Object.assign({}, ex) : { id: uid(), name: p.name, category: "", capacity: "", description: "", location: "", videoUrl: "" };
       var changed = [];
-      ["category", "capacity", "location", "description", "classStartDate", "semester", "videoUrl"].forEach(function (f) {
+      ["category", "capacity", "location", "description", "classStartDate", "classEndDate", "semester", "videoUrl"].forEach(function (f) {
         if (p.has[f] && String(base[f] || "") !== String(p[f])) { base[f] = p[f]; changed.push(f); }
       });
       if (p.slots.length) {
@@ -14424,13 +14753,24 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     '</div></div>';
   }
 
+  // ---------- 👤 직원 표시 이름: 아이디(로그인)와 닉네임(화면 표시)을 따로 ----------
+  var STAFF_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{3,19}$/;
+  function staffInfo(id) { var u = (state.staffUsers || []).find(function (x) { return x._id === id; }); if (!u && id === myStaffId()) u = state.myProfile || null; return u || {}; }
+  function staffLabel(id) { var u = staffInfo(id); return u.nick || id || ""; }
+  function staffFull(id) { var u = staffInfo(id); return (u.nick || id || "") + (u.realName ? " (" + u.realName + ")" : ""); }
+  function nameFieldsErr(nick, real) {
+    if (!nick || nick.length < 2 || nick.length > 10) return "닉네임은 2~10자로 적어주세요. (예: 햇살쌤)";
+    if (!real || real.length < 2 || real.length > 10 || /[0-9@]/.test(real)) return "이름(실명)을 확인해주세요.";
+    return "";
+  }
+
   // ---------- 화면: 👥 직원 계정 ----------
   var _usersUnsub = null;
   function ensureUsersListener() {
-    if (_usersUnsub || !myStaffId()) return;
+    if (_usersUnsub || !myStaffId()) return; // 직원이면 누구나 (닉네임 표시용)
     _usersUnsub = onSnapshot(collection(db, "users"), function (snap) {
       state.staffUsers = snap.docs.map(function (d) { var x = d.data() || {}; x._id = d.id; return x; });
-      if (state.mode === "admin" && state.adminTab === "accounts") render();
+      if (state.mode === "admin") render();
     }, function () {});
   }
   var _reqUnsub = null;
@@ -14461,13 +14801,30 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '직원이 한 번씩 로그인하면 계정 고유번호(UID)가 자동으로 연결돼요. ' + (unbound.length ? '아직 연결 안 된 직원: <b>' + unbound.map(function (u) { return esc(u._id); }).join(', ') + '</b> — 로그인을 부탁하거나, 안 쓰는 계정이면 삭제하세요. ' : '<b>모든 직원이 연결됐어요.</b> ') + '다 연결되면 <b>연결 마감</b>을 눌러주세요.') + '</div>' +
       (S.lockUid ? '<button class="so-mini" onclick="App.setUidLock(false)">마감 풀기</button>' : '<button class="dk-btn dk-btn-gold" onclick="App.setUidLock(true)">🔒 연결 마감 (권장)</button>') + '</div>';
   }
-  function pwPolicyError(pw) {
-    pw = String(pw || "");
-    if (pw.length < 8) return "비밀번호는 8자 이상이어야 해요.";
-    if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return "비밀번호에 영문과 숫자를 함께 넣어주세요.";
-    if (/^(.)\1+$/.test(pw) || /(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|password|gimpo)/i.test(pw) && pw.length < 10) return "너무 쉬운 비밀번호예요. 다른 조합으로 정해주세요.";
+  // 🔑 비밀번호 규칙: 영어 대문자 + 소문자 + 숫자 + 특수문자 모두, 관리자 8자 이상 · 엑셀 10자 이상
+  function pwPolicyError(pw, minLen, what) {
+    pw = String(pw || ""); minLen = minLen || 8; what = what || "비밀번호";
+    var miss = [];
+    if (!/[A-Z]/.test(pw)) miss.push("영어 대문자"); if (!/[a-z]/.test(pw)) miss.push("영어 소문자"); if (!/[0-9]/.test(pw)) miss.push("숫자"); if (!/[^A-Za-z0-9\s]/.test(pw)) miss.push("특수문자(!@#$ 등)");
+    if (/\s/.test(pw)) return what + "에 띄어쓰기는 쓸 수 없어요.";
+    if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(pw)) return what + "에 한글은 쓸 수 없어요. (한/영 키를 확인하세요)";
+    if (pw.length < minLen) return what + "는 " + minLen + "자 이상이어야 해요." + (miss.length ? " (" + miss.join(", ") + " 필요)" : "");
+    if (miss.length) return what + "에 " + miss.join(", ") + "를 넣어주세요.";
+    if (/(.)\1\1\1/.test(pw) || /(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf|password|gimpo)/i.test(pw) && pw.length < 12) return "너무 쉬운 " + what + "예요. 다른 조합으로 정해주세요.";
     return "";
   }
+  var PW_RULE_TEXT = "8자 이상 · 영어 대문자+소문자+숫자+특수문자", XLSX_PW_MIN = 10;
+  // 비밀번호 칸 아래 체크리스트 (치는 동안 ✔로 바뀜)
+  function pwRulesHtml(minLen) {
+    minLen = minLen || 8;
+    return '<div class="pw-rules" data-min="' + minLen + '">' + [["len", minLen + "자 이상"], ["up", "영어 대문자 (A~Z)"], ["lo", "영어 소문자 (a~z)"], ["num", "숫자 (0~9)"], ["sp", "특수문자 (! @ # $ % ^ & * 등)"]].map(function (r) { return '<span data-r="' + r[0] + '">○ ' + r[1] + '</span>'; }).join("") +
+      '<small>예: <b>' + (minLen >= 10 ? "Bok#9271zqx" : "Sky#2027park") + '</b> · 띄어쓰기·한글은 안 돼요 · 1234, qwer 같은 쉬운 조합은 피해주세요</small></div>';
+  }
+  window.pwLive = function (inp) {
+    var box = inp && inp.parentNode && inp.parentNode.querySelector(".pw-rules"); if (!box) { var n = inp && inp.nextElementSibling; while (n && !(n.classList && n.classList.contains("pw-rules"))) n = n.nextElementSibling; box = n; } if (!box) return;
+    var v = inp.value || "", min = +box.dataset.min || 8, ok = { len: v.length >= min, up: /[A-Z]/.test(v), lo: /[a-z]/.test(v), num: /[0-9]/.test(v), sp: /[^A-Za-z0-9\s]/.test(v) };
+    box.querySelectorAll("[data-r]").forEach(function (sp) { var k = sp.dataset.r, t = sp.textContent.slice(2); sp.textContent = (ok[k] ? "✔ " : "○ ") + t; sp.className = ok[k] ? "ok" : ""; });
+  };
   function renderAccountsTab() {
     if (!isMaster()) return '<div class="panel"><div class="admin-section"><div class="empty" style="padding:20px;">🔒 직원 계정 관리는 <b>최고관리자</b>만 쓸 수 있어요.</div>' + renderMyPasswordSection() + '</div></div>';
     ensureUsersListener();
@@ -14478,7 +14835,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var row = function (id, role, status, locked, menus) {
       var roleOpts = ["master", "admin", "staff"].map(function (r) { return '<option value="' + r + '"' + (r === role ? ' selected' : '') + '>' + ROLE_LABELS[r] + '</option>'; }).join('');
       return '<tr class="' + (status === "suspended" ? "is-suspended" : "") + '">' +
-        '<td><b>' + esc(id) + '</b>' + (id === myStaffId() ? ' <span class="xl-muted">(나)</span>' : '') + '</td>' +
+        '<td><b>' + esc(staffLabel(id)) + '</b>' + (staffInfo(id).realName ? ' <span class="xl-muted">(' + esc(staffInfo(id).realName) + ')</span>' : '') + (id === myStaffId() ? ' <span class="xl-muted">· 나</span>' : '') + '<div class="xl-muted" style="font-size:12px;">아이디 ' + esc(id) + ' <a href="#" onclick="App.setStaffNames(\'' + esc(id) + '\'); return false;">✎ 닉네임·이름</a></div></td>' +
         '<td>' + (locked ? '<span class="acc-badge master">최고관리자 (고정)</span>' : '<select class="filter-select" onchange="App.changeStaffRole(\'' + esc(id) + '\', this.value)">' + roleOpts + '</select>') + '</td>' +
         '<td>' + (status === "suspended" ? '<span class="acc-badge off">정지됨</span>' : '<span class="acc-badge on">정상</span>') + (locked ? ' <span class="acc-badge on" title="UID로 고정됨">🔐 UID</span>' : uidOf(id) ? ' <span class="acc-badge on" title="' + esc(uidOf(id)) + '">🔐 UID</span>' : ' <span class="acc-badge off" title="이 직원이 한 번 로그인하면 자동으로 연결돼요">UID 미연결</span>') + '</td>' +
         '<td>' + (locked || role === "master" ? '<span class="xl-muted">전체</span>' : '<button class="so-mini' + (menus ? ' warn' : '') + '" onclick="App.toggleUserMenuEditor(\'' + esc(id) + '\')">' + (menus ? '개별 설정' : '역할 기본') + ' ✎</button>') + '</td>' +
@@ -14501,8 +14858,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         }).join('') + '</table></div>' +
       '<h4 style="margin-top:22px;">➕ 새 직원 계정 발급</h4>' +
       '<div class="acc-form">' +
-        '<label class="rc-f"><span>아이디 (이름만)</span><input id="accNewId" class="ce-input" placeholder="예: 홍길동" value="' + esc(A.id || "") + '"></label>' +
-        '<label class="rc-f"><span>초기 비밀번호 (8자 이상 · 영문+숫자)</span><input id="accNewPw" class="ce-input" placeholder="예: Sky2027park" value="' + esc(A.pw || "") + '"></label>' +
+        '<label class="rc-f"><span>아이디 (로그인용 · 영어/숫자 4~20자)</span><input id="accNewId" class="ce-input" autocapitalize="off" placeholder="예: sky2027" value="' + esc(A.id || "") + '"></label>' +
+        '<label class="rc-f"><span>닉네임 (화면 표시)</span><input id="accNewNick" class="ce-input" maxlength="10" placeholder="예: 햇살쌤" value="' + esc(A.nick || "") + '"></label>' +
+        '<label class="rc-f"><span>이름 (실명)</span><input id="accNewReal" class="ce-input" maxlength="10" placeholder="예: 홍길동" value="' + esc(A.realName || "") + '"></label>' +
+        '<label class="rc-f"><span>초기 비밀번호 (' + PW_RULE_TEXT + ')</span><input id="accNewPw" class="ce-input" placeholder="예: Sky#2027park" value="' + esc(A.pw || "") + '" oninput="pwLive(this)">' + pwRulesHtml(8) + '</label>' +
         '<label class="rc-f"><span>권한</span><select id="accNewRole" class="ce-input"><option value="staff">일반직원</option><option value="admin">일반관리자</option><option value="master">최고관리자</option></select></label>' +
       '</div>' +
       '<button class="dk-btn dk-btn-gold" onclick="App.createStaffAccount()">직원 계정 발급</button>' +
@@ -14626,9 +14985,14 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     } catch (e) { alert("❌ PDF로 만들지 못했어요: " + e.message); }
   }
   function renderMyPasswordSection() {
-    return '<h4 style="margin-top:22px;">🔑 내 비밀번호 변경</h4>' +
+    var me = state.myProfile || {};
+    return '<h4 style="margin-top:22px;">👤 내 정보</h4><div class="acc-form"><label class="rc-f"><span>아이디 (로그인용 · 바꿀 수 없어요)</span><input class="ce-input" value="' + esc(myStaffId() || "") + '" disabled></label>' +
+      '<label class="rc-f"><span>닉네임 (화면에 보이는 이름)</span><input id="accMyNick" class="ce-input" maxlength="10" value="' + esc(me.nick || "") + '" placeholder="예: 햇살쌤"></label>' +
+      '<label class="rc-f"><span>이름 (실명 · 최고관리자만 바꿔요)</span><input class="ce-input" value="' + esc(me.realName || "") + '" disabled></label></div>' +
+      '<button class="dk-btn" style="background:#111827;color:#fff;" onclick="App.saveMyNick()">닉네임 저장</button> <span class="xl-muted">도움 요청 때 어르신 화면에는 <b>' + esc(staffFull(myStaffId())) + '</b>으로 보여요</span>' +
+      '<h4 style="margin-top:22px;">🔑 내 비밀번호 변경</h4>' +
       '<div class="xl-note">왼쪽 메뉴 <b>내 계정</b>에서 누구나 자기 비밀번호를 바꿀 수 있어요. 비밀번호를 잊었다면 최고관리자에게 말해주세요.</div>' +
-      '<div class="acc-form"><label class="rc-f"><span>새 비밀번호 (8자 이상 · 영문+숫자)</span><input id="accMyPw" type="password" class="ce-input" placeholder="예: Sky2027park"></label>' +
+      '<div class="acc-form"><label class="rc-f"><span>새 비밀번호 (' + PW_RULE_TEXT + ')</span><input id="accMyPw" type="password" class="ce-input" placeholder="예: Sky#2027park" oninput="pwLive(this)">' + pwRulesHtml(8) + '</label>' +
       '<label class="rc-f"><span>새 비밀번호 한 번 더</span><input id="accMyPw2" type="password" class="ce-input" placeholder="******"></label></div>' +
       '<button class="dk-btn" style="background:#111827;color:#fff;" onclick="App.changeMyPassword()">비밀번호 변경</button>' +
       '<div class="xl-muted" style="margin-top:18px;">📦 앱 버전: v' + esc(BUILD_VERSION) + '</div>';
@@ -14672,7 +15036,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
 
   // ---------- 동작 ----------
   Object.assign(App, {
-    staffLogout: async function (silent) {
+    staffLogout: async function (silent, why) {
+      try { await piiForgetLocal(); } catch (e) {} // 개인정보 열쇠도 이 PC에서 지워요 (다음 로그인 때 엑셀 암호로 다시 열기)
+      try { if (why === "idle") sessionStorage.setItem("secIdleOut", "1"); } catch (e) {}
       try { if (typeof signOut === "function") await signOut(auth); } catch (e) {}
       state.staffRole = null; state.mode = "register"; state.staffViewRegister = false;
       if (_myUserDocUnsub) { try { _myUserDocUnsub(); } catch (e) {} _myUserDocUnsub = null; }
@@ -14801,13 +15167,29 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       catch (e) { alert("❌ " + e.message); }
     },
 
+    saveMyNick: async function () {
+      var id = myStaffId(), nick = ((document.getElementById("accMyNick") || {}).value || "").trim(); if (!id) return;
+      if (nick.length < 2 || nick.length > 10) { alert("닉네임은 2~10자로 적어주세요."); return; }
+      try { await _fsUpdateDoc(doc(db, "users", id), { nick: nick }); state.myProfile = Object.assign({}, state.myProfile, { nick: nick }); (state.staffUsers || []).forEach(function (u) { if (u._id === id) u.nick = nick; }); showToast("닉네임을 '" + nick + "'(으)로 바꿨어요."); render(); }
+      catch (e) { alert("❌ 저장 실패: " + e.message + "\n(firestore.rules 최신본 게시 필요)"); }
+    },
+    setStaffNames: async function (id) {
+      if (!isMaster()) return; var u = staffInfo(id);
+      var nick = window.prompt("[" + id + "] 닉네임 (화면 표시)", u.nick || ""); if (nick === null) return;
+      var real = window.prompt("[" + id + "] 이름 (실명)", u.realName || ""); if (real === null) return;
+      var e0 = nameFieldsErr(nick.trim(), real.trim()); if (e0) { alert(e0); return; }
+      try { await updateDoc(doc(db, "users", id), { nick: nick.trim(), realName: real.trim() }); pushWorkLog("직원 이름 정보 변경: " + id, 1); showToast("저장했어요."); } catch (e) { alert("❌ " + e.message); }
+    },
     createStaffAccount: async function () {
       if (!isMaster()) return;
       var id = (document.getElementById("accNewId").value || "").trim();
       var pw = (document.getElementById("accNewPw").value || "").trim();
       var role = document.getElementById("accNewRole").value || "staff";
-      state.accountForm = { id: id, pw: pw };
-      if (!id || id.indexOf("@") !== -1) { alert("아이디(이름만)를 확인해주세요."); return; }
+      var nick = ((document.getElementById("accNewNick") || {}).value || "").trim(), realName = ((document.getElementById("accNewReal") || {}).value || "").trim();
+      state.accountForm = { id: id, pw: pw, nick: nick, realName: realName };
+      if (!STAFF_ID_RE.test(id)) { alert("아이디는 영어·숫자로 4~20자로 정해주세요. (예: sky2027)"); return; }
+      if (id === realName || id === nick) { alert("아이디는 이름·닉네임과 다르게 정해주세요."); return; }
+      var neA = nameFieldsErr(nick, realName); if (neA) { alert(neA); return; }
       var pwErr = pwPolicyError(pw); if (pwErr) { alert(pwErr); return; }
       if (id === BOOTSTRAP_MASTER_ID) { alert("고정된 최고관리자 아이디와 겹쳐요. 다른 아이디를 써주세요."); return; }
       if (role === "master" && !confirm("[" + id + "]에게 최고관리자 권한으로 발급할까요?\n최고관리자는 계정 발급·정지·권한 변경을 포함한 모든 기능을 쓸 수 있어요.")) return;
@@ -14824,12 +15206,12 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
           var vr = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + firebaseConfig.apiKey, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: id + "@gimpo.com", password: opw, returnSecureToken: false }) });
           var vd = await vr.json();
           if (!vr.ok || !vd.localId) { alert("비밀번호가 맞지 않아 등록하지 않았어요.\n본인이 만든 계정이 아니라면 다른 아이디를 쓰세요."); pushWorkLog("기존 계정 등록 거부(비밀번호 불일치): " + id, 1); state.accountForm.busy = false; render(); return; }
-          await setDoc(doc(db, "users", id), { role: role, status: "active", uid: vd.localId });
+          await setDoc(doc(db, "users", id), { role: role, status: "active", uid: vd.localId, nick: nick, realName: realName });
           pushWorkLog("기존 직원 계정 등록: " + id + " (" + ROLE_LABELS[role] + ")", 1);
           state.accountForm = {}; showToast("기존 계정을 직원 목록에 등록했어요."); render(); return;
         }
         if (!res.ok) throw new Error((data.error && data.error.message) === "EMAIL_EXISTS" ? "이미 있는 아이디예요." : ((data.error && data.error.message) || res.status));
-        await setDoc(doc(db, "users", id), { role: role, status: "active", uid: data.localId || "" });
+        await setDoc(doc(db, "users", id), { role: role, status: "active", uid: data.localId || "", nick: nick, realName: realName });
         pushWorkLog("직원 계정 발급: " + id + " (" + ROLE_LABELS[role] + ")", 1);
         state.accountForm = {};
         showToast(id + " 계정을 발급했어요.");
@@ -14866,7 +15248,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var pwErr2 = pwPolicyError(pw); if (pwErr2) { alert(pwErr2); return; }
       var pw2El = document.getElementById("accMyPw2");
       if (pw2El && pw2El.value.trim() !== pw) { alert("두 칸에 적은 비밀번호가 서로 달라요. 다시 확인해주세요."); return; }
-      try { await updatePassword(auth.currentUser, pw); document.getElementById("accMyPw").value = ""; if (pw2El) pw2El.value = ""; showToast("비밀번호를 바꿨어요."); pushWorkLog("내 비밀번호 변경", 0); }
+      try { await updatePassword(auth.currentUser, pw); state.pwWeak = false; try { sessionStorage.removeItem("pwWeak"); } catch (e) {} document.getElementById("accMyPw").value = ""; if (pw2El) pw2El.value = ""; showToast("비밀번호를 바꿨어요."); pushWorkLog("내 비밀번호 변경", 0); }
       catch (e) {
         if (String(e.code || e.message).indexOf("requires-recent-login") !== -1) alert("보안을 위해 다시 로그인한 뒤 바꿔주세요. (오른쪽 아래 로그아웃 → 다시 로그인)");
         else alert("❌ 변경 실패: " + (e.message || e));
@@ -14979,7 +15361,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     onSnapshot(doc(db, "rosters", window._instructorCourseId + "_" + window._instructorKey), function (snap) {
       state.instructorRoster = snap.exists() ? snap.data() : null;
       state.instructorRosterMissing = !snap.exists();
-      render();
+      render(); rosterReveal(state.instructorRoster, render);
     }, function () { state.instructorRosterMissing = true; render(); });
   }
 
