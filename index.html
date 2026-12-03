@@ -2196,7 +2196,7 @@ tr.ld-man td { background: #FFFBEB; }
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-03-namecheck"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-03-namecheck2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -7276,7 +7276,7 @@ tr.ld-man td { background: #FFFBEB; }
       },
       feeCfgSave: async function () {
         var r = parseInt(((document.getElementById("feeRateIn") || {}).value || "").replace(/[^0-9]/g, ""), 10) || 1000, e = (document.getElementById("feeEndIn") || {}).value || "";
-        try { await saveTerm({ hourRate: r, classEnd: e || null }); state.termCfg = Object.assign({}, state.termCfg, { hourRate: r, classEnd: e || null }); pushWorkLog("수강료 기준: 시간당 " + r + "원, 종강 " + (e || "-"), 1); showToast("수강료 기준을 저장했어요."); render(); }
+        try { await setDoc(doc(db, "settings", "term"), { hourRate: r, classEnd: e || null }, { merge: true }); state.termCfg = Object.assign({}, state.termCfg, { hourRate: r, classEnd: e || null }); pushWorkLog("수강료 기준: 시간당 " + r + "원, 종강 " + (e || "-"), 1); showToast("수강료 기준을 저장했어요."); render(); }
         catch (er) { alert("❌ " + er.message); }
       },
       termMode: function (m) { CardTerm.setMode(m); render(); showToast(m === "sim" ? "🧪 시험 모드를 켰어요 (이 PC만)" : "단말기를 껐어요"); },
