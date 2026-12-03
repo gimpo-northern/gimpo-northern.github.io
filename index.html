@@ -1858,6 +1858,10 @@
   .sf-sec .sf-dl { font-size: 12.5px; color: #475467; margin-bottom: 8px; padding: 8px 10px; background: #F8F9FB; border-radius: 9px; }
 
   .adm2 .mn-f.guess input { background: #FFEFE3 !important; border-color: #F4A261 !important; } .adm2 .mn-f.guess span i { background: #F4A261 !important; color: #fff !important; }
+
+  .bs-card summary { cursor: pointer; list-style: none; } .bs-card summary::-webkit-details-marker { display: none; } .bs-card summary::before { content: "▸ "; } .bs-card[open] summary::before { content: "▾ "; }
+  .bs-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; } .bs-row label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 700; color: #475467; }
+  .bs-row label.bs-chk { flex-direction: row; align-items: center; font-weight: 600; padding-bottom: 8px; } .bs-card td input, .bs-card th input { width: 16px; height: 16px; }
 </style>
 </head>
 <body>
@@ -2065,7 +2069,7 @@
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-03-clova"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-03-start"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -4383,7 +4387,7 @@
       var cands = await mnReadCell(w, cv, R.c[i], V4);
       if (!cands.length || !cands.join("").replace(/[^가-힣]/g, "")) { lines.push(null); continue; }
       var rk = mnRank(cands, state.courses, function (c) { return c.name; }), top = rk[0] || { s: 0 }, gap = top.s - ((rk[1] || {}).s || 0);
-      lines.push({ raw: cands, sugg: rk.slice(0, 3).map(function (z) { return z.x.id; }), auto: top.s >= 0.4 && gap >= 0.08 ? top.x.id : "" });
+      lines.push({ raw: cands, sugg: rk.slice(0, 3).map(function (z) { return z.x.id; }), auto: top.s >= 0.5 && gap >= 0.12 ? top.x.id : "" });
     }
     var names = await mnReadCell(w, cv, R.name, V3), we = await mnTess("eng");
     var phones = await mnReadCell(we, cv, R.phone, V3, "0123456789-"), memnos = await mnReadCell(we, cv, R.memno, V3, "0123456789-.");
@@ -4457,27 +4461,32 @@
   }
   async function mnCloudAssist(form) {
     var hw = form.hw; if (!hw || hw.person || !form.crops) return;
-    if (!state.ocrCloud) { state._ocrCloudLoaded = true; try { var od = await getDoc(doc(db, "settings", "ocrCloud")); state.ocrCloud = od.exists() ? od.data() : {}; } catch (e) { state.ocrCloud = {}; } }
+    // 다른 기기(폰)에서 켜고 끈 것도 바로 반영되게, 30초마다 설정을 다시 읽어요
+    if (!state.ocrCloud || Date.now() - (state._ocrCloudAt || 0) > 30000) { state._ocrCloudLoaded = true; try { var od = await getDoc(doc(db, "settings", "ocrCloud")); state.ocrCloud = od.exists() ? od.data() : {}; state._ocrCloudAt = Date.now(); } catch (e) { state.ocrCloud = state.ocrCloud || {}; } }
     if (!ocrCloudOn()) return;   // 기존 회원으로 다 채워졌으면 안 보내요
+    // 네이버는 '한 번 보내기 = 1회'라 칸 수와 상관없이 값이 같아요 → 과목 4줄·이름·전화·번호 칸을 모두 같이 보내 더 정확하게
     var jobs = [];
-    hw.lines.forEach(function (l, i) { if (l && !l.auto) jobs.push({ k: "c", i: i, img: form.crops.c[i] }); });
-    jobs.push({ k: "name", img: form.crops.name });                       // 이름은 손글씨라 늘 어려워요
-    if (!hw.phone) jobs.push({ k: "phone", img: form.crops.phone });
-    if (!hw.birth && !hw.userNum) jobs.push({ k: "memno", img: form.crops.memno });
+    for (var ci = 0; ci < 4; ci++) if (form.crops.c[ci] && (state.ocrCloud.clovaUrl || (hw.lines[ci] && !hw.lines[ci].auto))) jobs.push({ k: "c", i: ci, img: form.crops.c[ci] });
+    jobs.push({ k: "name", img: form.crops.name });
+    if (state.ocrCloud.clovaUrl || !hw.phone) jobs.push({ k: "phone", img: form.crops.phone });
+    if (state.ocrCloud.clovaUrl || (!hw.birth && !hw.userNum)) jobs.push({ k: "memno", img: form.crops.memno });
     jobs = jobs.filter(function (j) { return j.img; }); if (!jobs.length) return;
     var texts = await ocrCloudCall(jobs.map(function (j) { return j.img; }));
     hw.cloudUsed = jobs.length;
     jobs.forEach(function (j, n) {
       var t = (texts[n] || "").replace(/\n/g, " ").trim(); if (!t) return;
       if (j.k === "c") {
-        var l = hw.lines[j.i], rk = mnRank([t], state.courses, function (c) { return c.name; }), top = rk[0] || { s: 0 }, gap = top.s - ((rk[1] || {}).s || 0);
-        l.sugg = rk.slice(0, 3).map(function (z) { return z.x.id; }); if (top.s >= 0.55 && gap >= 0.1) { l.auto = top.x.id; l.cloud = 1; }
+        if (!t.replace(/[^가-힣a-zA-Z]/g, "")) return;
+        var l = hw.lines[j.i] || (hw.lines[j.i] = { raw: [], sugg: [], auto: "" }), rk = mnRank([t], state.courses, function (c) { return c.name; }), top = rk[0] || { s: 0 }, gap = top.s - ((rk[1] || {}).s || 0);
+        l.raw = [t].concat(l.raw || []); l.sugg = rk.slice(0, 3).map(function (z) { return z.x.id; });
+        // 네이버가 읽은 글자가 더 믿을 만해요: 확실하면 그걸로 고르고, 애매하면 컴퓨터가 고른 것도 지우고 후보 버튼으로
+        if (top.s >= 0.55 && gap >= 0.1) { l.auto = top.x.id; l.cloud = 1; } else { l.auto = ""; }
       } else if (j.k === "name") {
         var nm = (t.replace(/\s+/g, "").match(/[가-힣]{2,4}/) || [])[0];
         if (nm) { hw.nameGuess = nm; hw.nameCloud = 1; }
       } else if (j.k === "phone") {
         var d = t.replace(/\D/g, ""); if (/^\d{8}$/.test(d)) d = "010" + d;
-        if (/^010\d{8}$/.test(d)) hw.phone = d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+        if (/^010\d{8}$/.test(d)) hw.phone = d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);   // 네이버 결과를 우선
       } else {
         var m = t.replace(/[^\d]/g, ""), dm = m.length === 8 ? m.slice(4) : m.length === 6 ? m.slice(2) : "", mo = +dm.slice(0, 2), dd = +dm.slice(2);
         if (dm && mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31 && (m.length === 6 || /^19|^20/.test(m))) hw.birth = m;
@@ -4602,7 +4611,7 @@
         var P = b.pages || {}, sv = 0, sk = 0, who = {}; Object.keys(P).forEach(function (k) { if (P[k].status === "saved") sv++; else if (P[k].status === "skipped") sk++; if (P[k].by) who[P[k].by] = 1; });
         var left = (b.n || 0) - sv - sk;
         var canOpen = b.sharedFile && left > 0;
-        return '<tr><td>📄 ' + esc(b.file || "") + (b.sharedFile ? ' <span class="mn-sh">📁 공유 중</span>' : b.shredAt ? ' <span class="mn-sh x">파기됨</span>' : '') + '</td><td>' + (b.n || 0) + '장</td><td><div class="mn-bar"><i style="width:' + (b.n ? Math.round((sv + sk) / b.n * 100) : 0) + '%"></i></div>' + sv + '건 저장 · ' + (left > 0 ? '<b>남음 ' + left + '</b>' : '✔ 완료') + '</td><td>' + esc(Object.keys(who).join(", ") || "-") + '</td><td>' + (b.updatedAt ? timeAgo(b.updatedAt) : '') + '</td><td>' + (canOpen ? '<button class="dk-btn dk-btn-gold" onclick="App.mnOpenShared(\'' + b._id + '\')">열기</button>' : '') + '</td></tr>';
+        return '<tr><td>📄 ' + esc(b.file || "") + (b.sharedFile ? ' <span class="mn-sh">📁 공유 중</span>' : b.shredAt ? ' <span class="mn-sh x">파기됨</span>' : '') + '</td><td>' + (b.n || 0) + '장</td><td><div class="mn-bar"><i style="width:' + (b.n ? Math.round((sv + sk) / b.n * 100) : 0) + '%"></i></div>' + sv + '건 저장 · ' + (left > 0 ? '<b>남음 ' + left + '</b>' : '✔ 완료') + '</td><td>' + esc(Object.keys(who).join(", ") || "-") + '</td><td>' + (b.updatedAt ? timeAgo(b.updatedAt) : '') + '</td><td>' + (canOpen ? '<button class="dk-btn dk-btn-gold" onclick="App.mnOpenShared(\'' + b._id + '\')">열기</button> ' : '') + '<button class="so-mini md-danger" title="이 작업 기록 지우기" onclick="App.mnDeleteBatch(\'' + b._id + '\')">🗑 삭제</button></td></tr>';
       }).join('');
       return '<div style="padding:16px;"><label class="mn-drop" for="mnFile"><span class="tl t0 big">' + navIcon("manual", "") + '</span><b>스캔한 신청서 올리기</b><small>PDF 한 파일(몇 장이든) 또는 사진 여러 장 · 한 장 = 한 분</small><span class="dk-btn dk-btn-gold">📄 파일 고르기</span>' +
         (M.loading ? '<em>불러오는 중… ' + esc(M.loading) + '</em>' : '') + '</label><input type="file" id="mnFile" accept="application/pdf,.pdf,image/*" multiple style="display:none" onchange="App.mnOpen(this.files)">' +
@@ -5662,6 +5671,34 @@
   }
 
 
+  // 📅 개강일 일괄 변경
+  function bulkStartRows() {
+    var B = state.bulkStart || {}, base = B.date ? new Date(B.date + "T00:00:00") : null;
+    return state.courses.filter(function (c) {
+      if (B.target === "empty") return !c.classStartDate;
+      if (B.target && B.target.indexOf("cat:") === 0) return (c.category || "") === B.target.slice(4);
+      return true;
+    }).map(function (c) {
+      var nd = base ? formatDateKey(B.snap === false ? base : snapToScheduledDay(base, c, "forward")) : "";
+      return { c: c, old: c.classStartDate || "", nd: nd, on: !(B.off || {})[c.id] };
+    });
+  }
+  function renderBulkStartCard() {
+    var B = state.bulkStart || {}, rows = bulkStartRows(), cats = {};
+    state.courses.forEach(function (c) { if (c.category) cats[c.category] = 1; });
+    var W = ["일", "월", "화", "수", "목", "금", "토"], n = rows.filter(function (r) { return r.on && r.nd && r.nd !== r.old; }).length;
+    var body = '<div class="bs-row"><label>새 개강일 <input type="date" class="ce-input" value="' + esc(B.date || "") + '" onchange="App.bsSet(\'date\', this.value)"></label>' +
+      '<label>대상 <select class="ce-input" onchange="App.bsSet(\'target\', this.value)"><option value="">전체 과목 (' + state.courses.length + ')</option><option value="empty"' + (B.target === "empty" ? ' selected' : '') + '>개강일이 비어 있는 과목만</option>' +
+        Object.keys(cats).sort().map(function (k) { return '<option value="cat:' + esc(k) + '"' + (B.target === "cat:" + k ? ' selected' : '') + '>분류: ' + esc(k) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="bs-chk"><input type="checkbox"' + (B.snap === false ? '' : ' checked') + ' onchange="App.bsSet(\'snap\', this.checked)"> 과목 요일에 맞춰 <b>그 날 이후 첫 수업일</b>로</label></div>';
+    if (B.date) {
+      body += '<div class="xl-table" style="max-height:340px;"><table><tr><th><input type="checkbox" ' + (rows.every(function (r) { return r.on; }) ? 'checked' : '') + ' onchange="App.bsAll(this.checked)"></th><th>과목</th><th>요일·시간</th><th>지금 개강일</th><th>바뀔 개강일</th></tr>' +
+        rows.map(function (r) { var d = r.nd ? new Date(r.nd + "T00:00:00") : null;
+          return '<tr' + (r.on ? '' : ' style="opacity:.45"') + '><td><input type="checkbox" ' + (r.on ? 'checked' : '') + ' onchange="App.bsToggle(\'' + r.c.id + '\', this.checked)"></td><td><b>' + esc(r.c.name) + '</b>' + (r.c.category ? ' <span class="xl-muted">' + esc(r.c.category) + '</span>' : '') + '</td><td class="xl-muted">' + esc(courseSlotsText(r.c)) + '</td><td>' + (r.old ? esc(r.old) : '<span class="xl-muted">없음</span>') + '</td><td>' + (r.nd === r.old ? '<span class="xl-muted">그대로</span>' : '<b style="color:#1E4D3A">' + esc(r.nd) + (d ? ' (' + W[d.getDay()] + ')' : '') + '</b>') + '</td></tr>'; }).join('') + '</table></div>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;"><button class="dk-btn dk-btn-gold" ' + (n ? '' : 'disabled') + ' onclick="App.bsApply()">📅 ' + n + '개 과목 개강일 바꾸기</button><span class="xl-muted">바로 저장돼요 · 출석부·출석률·수료증 계산이 새 개강일부터 다시 잡혀요</span></div>';
+    }
+    return '<details class="ce-card bs-card"' + (B.open ? ' open' : '') + ' ontoggle="App.bsSet(\'open\', this.open, true)"><summary class="ce-title">📅 개강일 일괄 변경 <span class="xl-muted" style="font-weight:600;font-size:12.5px;">여러 과목의 개강일을 한 번에</span></summary><div style="margin-top:10px;">' + body + '</div></details>';
+  }
   function renderCoursesTab() {
     var kw = (state.courseSearchQuery || "").trim().toLowerCase();
     var filteredCourses = kw
@@ -5677,6 +5714,7 @@
       '<div class="admin-note">💡 데스크톱 프로그램과 <b>양방향 실시간 연동</b> 중입니다. 정원을 숫자로 입력해두면 가득 찼을 때 어르신 화면에서 자동으로 "추첨 예정"으로 안내됩니다. 요일/시간은 한 과목당 주 최대 5일까지 등록할 수 있어요.</div>' +
       '<div style="margin-bottom:14px;"><input id="courseSearchInput" class="c-name" style="width:100%;" value="' + esc(state.courseSearchQuery || "") + '" oninput="App.setCourseSearchQuery(this.value)" placeholder="🔍 과목명·분류·장소로 검색"></div>' +
       (kw ? '<div style="font-size:12.5px; color:var(--dk-muted); margin-bottom:10px;">검색 결과 ' + filteredCourses.length + '건 / 전체 ' + state.courses.length + '건</div>' : '') +
+      (state.courses.length ? renderBulkStartCard() : '') +
       '<div>' + (rows || (kw ? '<div class="empty" style="padding:10px;">검색 결과가 없어요.</div>' : '<div class="empty" style="padding:10px;">등록된 과목이 없습니다. 데스크톱에서 동기화해주세요.</div>')) + '</div>' +
       '<div class="ce-savebar"><span>✏️ 고친 내용은 <b>저장</b>을 눌러야 어르신 화면에 반영돼요.</span>' +
         '<button class="dk-btn dk-btn-gold" onclick="App.saveCoursesNow()" ' + (state.courses.length ? '' : 'disabled') + '>💾 수정 내용 저장</button></div>' +
@@ -7141,7 +7179,18 @@
       sfGrant: async function () { await dirReady(true); state.shareDirPerm = "granted"; render(); },
       sfUnlink: async function () { if (!confirm("이 PC의 공용폴더 연결을 해제할까요? (폴더의 파일은 지워지지 않아요)")) return; try { await idbReq((await idbStore("readwrite")).delete("shareDir")); } catch (e) {} state.shareDir = null; state.shareDirName = ""; state.shareFiles = null; state.localPhotos = null; render(); },
       mnZoom: function () { var M = mnS(); M.zoom = !M.zoom; render(); },
-      ocrCloudClova: async function () {
+      mnDeleteBatch: async function (bid) {
+      var b = (state.mnList || []).filter(function (x) { return x._id === bid; })[0] || {};
+      var sv = Object.keys(b.pages || {}).filter(function (k) { return (b.pages[k] || {}).status === "saved"; }).length;
+      if (!confirm("'" + (b.file || "작업") + "' 작업 기록을 지울까요?\n\n• 어느 쪽을 누가 했는지 진행 기록만 지워져요" + (sv ? "\n• 이미 저장한 접수 " + sv + "건은 접수 내역에 그대로 남아요" : "") + "\n• 같은 PDF를 다시 올리면 처음부터 새로 시작해요")) return;
+      try {
+        if (b.sharedFile) await mnShareRemove(b.sharedFile);
+        await deleteDoc(doc(db, "manual_batches", bid));
+        try { Object.keys(_mnOcr || {}).forEach(function (k) { delete _mnOcr[k]; }); } catch (e) {}
+        pushWorkLog("수기 접수 작업 기록 삭제: " + (b.file || bid), 1); showToast("🗑 작업 기록을 지웠어요"); render();
+      } catch (e) { alert("❌ 지우지 못했어요: " + e.message); }
+    },
+    ocrCloudClova: async function () {
       if (!isMaster()) return; var u = ((document.getElementById("ocrClova") || {}).value || "").trim();
       if (u && !/^https:\/\/[\w.-]+\/?$/.test(u)) { alert("중계 주소는 https://…workers.dev 같은 모양이에요."); return; }
       try { var C1 = Object.assign({}, state.ocrCloud || {}, { clovaUrl: u.replace(/\/$/, ""), clovaBy: currentStaffName() || "", clovaAt: new Date().toISOString() }); await _fsSetDoc(doc(db, "settings", "ocrCloud"), C1); state.ocrCloud = C1; pushWorkLog("손글씨 보조 인식 주소 저장", 1); showToast(u ? "🔗 네이버 CLOVA 주소를 저장했어요" : "주소를 지웠어요"); render(); }
@@ -10402,6 +10451,23 @@
       showToast("전체 출석 처리했어요.");
     },
 
+    bsSet: function (k, v, quiet) { state.bulkStart = state.bulkStart || {}; state.bulkStart[k] = v; if (k === "target") state.bulkStart.off = {}; if (!quiet) render(); },
+    bsToggle: function (id, on) { var B = state.bulkStart = state.bulkStart || {}; B.off = B.off || {}; if (on) delete B.off[id]; else B.off[id] = 1; render(); },
+    bsAll: function (on) { var B = state.bulkStart = state.bulkStart || {}; B.off = {}; if (!on) bulkStartRows().forEach(function (r) { B.off[r.c.id] = 1; }); render(); },
+    bsApply: async function () {
+      var list = bulkStartRows().filter(function (r) { return r.on && r.nd && r.nd !== r.old; });
+      if (!list.length) return;
+      if (!confirm(list.length + "개 과목의 개강일을 바꿀까요?\n\n" + list.slice(0, 8).map(function (r) { return "• " + r.c.name + ": " + (r.old || "없음") + " → " + r.nd; }).join("\n") + (list.length > 8 ? "\n… 외 " + (list.length - 8) + "개" : ""))) return;
+      var ok = 0, fail = [];
+      for (var i = 0; i < list.length; i++) {
+        try { await updateDoc(doc(db, "courses", list[i].c.id), { classStartDate: list[i].nd }); list[i].c.classStartDate = list[i].nd; ok++; }
+        catch (e) { fail.push(list[i].c.name); }
+      }
+      pushWorkLog("개강일 일괄 변경 " + ok + "개 → " + (state.bulkStart || {}).date, ok);
+      state.bulkStart = { open: true };
+      render();
+      if (fail.length) alert("일부 과목을 바꾸지 못했어요: " + fail.join(", ")); else showToast("📅 " + ok + "개 과목 개강일을 바꿨어요");
+    },
     setCourseAttendanceStart: async function (courseId, dateStr) {
       var c = state.courses.find(function (x) { return x.id === courseId; });
       if (!c) return;
