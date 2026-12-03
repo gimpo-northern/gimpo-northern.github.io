@@ -1989,6 +1989,12 @@ tr.ld-man td { background: #FFFBEB; }
 .ci-yn button { flex: 1; padding: 26px 10px; font-size: 28px; font-weight: 900; border-radius: 18px; cursor: pointer; }
 .ci-no { background: #fff; border: 2px solid #D0D5DD; color: #344054; } .ci-yes { background: #1E4D3A; border: 2px solid #1E4D3A; color: #fff; }
 .ci-big { font-size: 40px; }
+
+/* 과목별 결제 */
+.fe-act { min-width: 170px; } .fe-ok { color: #05603A; font-weight: 800; font-size: 13.5px; } .fe-ap { display: block; font-size: 11.5px; color: #667085; }
+.fe-rowbtn { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; } .fe-pay.sm { flex: 1; min-width: 58px; padding: 7px 6px; font-size: 13.5px; }
+tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text-decoration: none; background: #F9FAFB; font-size: 13.5px; }
+.fe-left { color: #B42318; font-size: 18px; } .fr-sep { margin-left: 6px; }
 </style>
 </head>
 <body>
@@ -2196,7 +2202,7 @@ tr.ld-man td { background: #FFFBEB; }
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-03-namecheck4"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-03-perCourse2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -5834,7 +5840,7 @@ tr.ld-man td { background: #FFFBEB; }
         '<label class="ce-f"><span>분류</span>' + inp("category", v.category, "예: 음악, 문화, 정보화") + '</label>' +
         '<label class="ce-f"><span>장소</span>' + inp("location", v.location, "예: 해늘누리") + '</label>' +
         '<label class="ce-f"><span>강사</span>' + inp("instructor", v.instructor, "예: 김태숙") + '</label>' +
-        '<label class="ce-f ce-narrow"><span>수강료(원) <small style="font-weight:600;color:#667085;">' + (feeAuto(v) ? '자동 ' + won(feeOf(v)) + ' (' + (courseSessions(v) || []).length + '회·' + hrs(courseHours(v)) + ')' : '기간 없으면만 직접') + '</small></span>' + inp("fee", v.fee, feeAuto(v) ? "자동 계산돼요" : "개강·종강일 없을 때만", ' inputmode="numeric"' + (feeAuto(v) ? ' disabled' : '')) + '</label>' +
+        '<label class="ce-f ce-narrow"><span>수강료(원) <small style="font-weight:600;color:#667085;">' + (feeAuto(v) ? '자동 ' + won(feeOf(v)) + ' (' + (courseSessions(v) || []).length + '회·' + hrs(courseHours(v)) + ' × ' + won(feeRate()) + ')' : (!courseSlotList(v).length ? '요일·시간을 넣으면 자동' : '개강·종강일(학기 기준)을 넣으면 자동')) + '</small></span>' + (feeAuto(v) ? '<input class="ce-input" value="' + won(feeOf(v)) + '" disabled style="font-weight:800;color:#1E4D3A;">' : inp("fee", v.fee, "자동 계산 전 임시 금액", ' inputmode="numeric"')) + '</label>' +
         '<label class="ce-f ce-narrow"><span>정원(명)</span>' + inp("capacity", v.capacity, "예: 20", ' inputmode="numeric"') + '</label>' +
         '<label class="ce-f ce-narrow"><span>개강일</span><input class="ce-input" type="date" value="' + esc(startVal) + '" onchange="' + h("classStartDate") + '"></label>' +
       '</div>' +
@@ -5851,7 +5857,7 @@ tr.ld-man td { background: #FFFBEB; }
       '<div class="ce-head">' + (c.photo ? '<img class="ce-photo" src="' + c.photo + '">' : '') + '<span class="ce-title">📚 ' + esc(c.name || "(이름 없음)") + '</span>' +
         '<button class="so-mini" onclick="App.pickCoursePhoto(\'' + c.id + '\')">🖼️ ' + (c.photo ? '사진 바꾸기' : '사진 넣기') + '</button>' + (c.photo ? '<button class="so-mini" onclick="App.removeCoursePhoto(\'' + c.id + '\')">사진 빼기</button>' : '') +
         '<span class="ce-meta">' + esc(courseSlotsText(c)) + (c.location ? ' · ' + esc(c.location) : '') + '</span>' +
-        '<span class="ce-sum">' + (c.instructor ? '👤 ' + esc(c.instructor) + ' · ' : '') + '정원 ' + esc(c.capacity || '-') + (c.classStartDate ? ' · 개강 ' + esc(c.classStartDate.slice(5).replace('-', '/')) : '') + '</span>' +
+        '<span class="ce-sum">' + (c.instructor ? '👤 ' + esc(c.instructor) + ' · ' : '') + '정원 ' + esc(c.capacity || '-') + (feeAuto(c) ? ' · 💰 ' + won(feeOf(c)) : '') + (c.classStartDate ? ' · 개강 ' + esc(c.classStartDate.slice(5).replace('-', '/')) : '') + '</span>' +
         '<button class="so-mini ce-tog" onclick="App.courseToggle(\'' + c.id + '\')">' + (open ? '접기 ▴' : '✏️ 수정 ▾') + '</button>' +
         '<button class="ce-del" onclick="App.deleteCourse(\'' + c.id + '\')" title="과목 삭제">🗑 삭제</button></div>' +
       (open ? courseEditorFields(c, h) : '') +
@@ -5887,6 +5893,18 @@ tr.ld-man td { background: #FFFBEB; }
     }
     return '<details class="ce-card bs-card"' + (B.open ? ' open' : '') + ' ontoggle="App.bsSet(\'open\', this.open, true)"><summary class="ce-title">📅 개강일 일괄 변경 <span class="xl-muted" style="font-weight:600;font-size:12.5px;">여러 과목의 개강일을 한 번에</span></summary><div style="margin-top:10px;">' + body + '</div></details>';
   }
+  function renderFeeCalcCard() {
+    var T = state.termCfg || {}, open = state.feeCalcOpen, rows = state.courses.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "ko"); });
+    var ok = rows.filter(feeAuto), diff = ok.filter(function (c) { return String(feeOf(c)) !== String(c.fee || "").replace(/[^0-9]/g, ""); });
+    var head = '<div class="ce-card fc-card"><div class="ce-head" style="cursor:pointer;" onclick="App.feeCalcToggle()"><span class="ce-title">📐 수강료 자동 계산 — 수업 1시간당 ' + won(feeRate()) + '</span><span class="xl-muted">' + ok.length + '/' + rows.length + '개 계산됨 ' + (open ? '▲' : '▼') + '</span></div>';
+    if (!open) return head + '</div>';
+    var tbl = rows.map(function (c) { var S = courseSessions(c), h = courseHours(c), cur = String(c.fee || "").replace(/[^0-9]/g, "");
+      return '<tr><td>' + esc(c.name) + '</td><td>' + esc(courseSlotsText(c)) + '</td><td class="n">' + (S ? S.length + '회' : '-') + '</td><td class="n">' + (h != null ? hrs(h) : '-') + '</td><td class="n"><b>' + (S ? won(feeOf(c)) : '<span class="ld-neg">' + (!courseSlotList(c).length ? '요일·시간 없음' : '기간 없음') + '</span>') + '</b></td><td class="n xl-muted">' + (cur ? won(+cur) : '-') + '</td></tr>'; }).join("");
+    return head + '<div class="xl-note">과목마다 <b>개강일 ~ 종강일</b> 수업 날짜(휴관일·휴강 빼고 보강 더함)를 세서 <b>수업 시간 × ' + won(feeRate()) + '</b>으로 계산해요. 과목에 개강일이 없으면 학기 개강일, 종강일이 없으면 학기 종강일을 써요.</div>' +
+      '<div class="tm-bar" style="margin:8px 0;">수업 1시간당 <input id="feeRateIn" class="fr-in" inputmode="numeric" value="' + feeRate() + '">원 · 학기 개강일 <input id="feeStartIn" type="date" class="fr-in" value="' + esc(T.classStart || "") + '"> ~ 종강일 <input id="feeEndIn" type="date" class="fr-in" value="' + esc(T.classEnd || "") + '"> <input id="feeBasisIn" type="hidden" value="' + refundBasis() + '"><button class="so-mini ok" onclick="App.feeCfgSave()">기준 저장</button></div>' +
+      '<div class="xl-table" style="max-height:420px;"><table><tr><th>과목</th><th>요일·시간</th><th class="n">회차</th><th class="n">수업 시간</th><th class="n">자동 수강료</th><th class="n">지금 적힌 값</th></tr>' + tbl + '</table></div>' +
+      '<button class="dk-btn dk-btn-gold" style="margin-top:10px;" onclick="App.saveAllFees()"' + (diff.length ? '' : ' disabled') + '>💾 자동 수강료 ' + diff.length + '개 과목에 저장</button> <span class="xl-muted">저장하면 데스크톱 프로그램·엑셀에도 같은 금액이 보여요</span></div>';
+  }
   function renderCoursesTab() {
     var kw = (state.courseSearchQuery || "").trim().toLowerCase();
     var filteredCourses = kw
@@ -5902,6 +5920,7 @@ tr.ld-man td { background: #FFFBEB; }
       '<div class="admin-note">💡 데스크톱 프로그램과 <b>양방향 실시간 연동</b> 중입니다. 정원을 숫자로 입력해두면 가득 찼을 때 어르신 화면에서 자동으로 "추첨 예정"으로 안내됩니다. 요일/시간은 한 과목당 주 최대 5일까지 등록할 수 있어요.</div>' +
       '<div style="margin-bottom:14px;"><input id="courseSearchInput" class="c-name" style="width:100%;" value="' + esc(state.courseSearchQuery || "") + '" oninput="App.setCourseSearchQuery(this.value)" placeholder="🔍 과목명·분류·장소로 검색"></div>' +
       (kw ? '<div style="font-size:12.5px; color:var(--dk-muted); margin-bottom:10px;">검색 결과 ' + filteredCourses.length + '건 / 전체 ' + state.courses.length + '건</div>' : '') +
+      (state.courses.length ? renderFeeCalcCard() : '') +
       (state.courses.length ? renderBulkStartCard() : '') +
       '<div>' + (rows || (kw ? '<div class="empty" style="padding:10px;">검색 결과가 없어요.</div>' : '<div class="empty" style="padding:10px;">등록된 과목이 없습니다. 데스크톱에서 동기화해주세요.</div>')) + '</div>' +
       '<div class="ce-savebar"><span>✏️ 고친 내용은 <b>저장</b>을 눌러야 어르신 화면에 반영돼요.</span>' +
@@ -6697,7 +6716,22 @@ tr.ld-man td { background: #FFFBEB; }
   function isFreeMember(s) { return memberType(s).indexOf("무료") !== -1; }
   function wantsToPay(s) { return /수강료\s*납부/.test((s.customData || {})["비고"] || ""); }
   function hasCert(s) { return !!s.certSubmittedAt; }
-  function isPaid(s) { return !!(s.payment && s.payment.paidAt); }
+  function isPaid(s) { return !!(s.payment && s.payment.paidAt); } // 과목별 결제에서는 '모든 유료 과목을 냈을 때' 요약(perCourse)이 들어가요
+  // ----- 과목별 결제: s.coursePay[과목id] = { amount, method, paidAt, by, via, approvalNo, issuer, test, refund } -----
+  function isLegacyPay(s) { return !!(s.payment && s.payment.paidAt && !s.payment.perCourse); }
+  function feeFor(s, c) { return isFreeMember(s) && hasCert(s) && !wantsToPay(s) ? 0 : feeOf(c); }
+  function cpOf(s, cid) { var cp = (s.coursePay || {})[cid]; if (cp && !cp.refund) return cp; if (isLegacyPay(s)) return { legacy: true, method: s.payment.method, paidAt: s.payment.paidAt, by: s.payment.by, amount: feeFor(s, courseById(cid) || {}) }; return null; }
+  function unpaidDue(s) { return (s.courseIds || []).reduce(function (t, id) { var c = courseById(id); return t + (c && !cpOf(s, id) ? feeFor(s, c) : 0); }, 0); }
+  function paySummary(s, cp, ids) { // 유료 과목을 모두 냈으면 요약 결제(다른 화면·통계·영수증이 그대로 쓰도록), 아니면 null
+    var fee = ids.filter(function (id) { var c = courseById(id); return c && feeFor(s, c) > 0; }); if (!fee.length) return null;
+    if (!fee.every(function (id) { return cp[id] && !cp[id].refund; })) return null;
+    var E = fee.map(function (id) { return cp[id]; }), last = E.slice().sort(function (a, b) { return String(b.paidAt).localeCompare(String(a.paidAt)); })[0];
+    var o = { perCourse: true, method: E.map(function (e) { return e.method; }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join("·"), paidAt: last.paidAt, by: last.by || "", amount: E.reduce(function (t, e) { return t + (e.amount || 0); }, 0) };
+    if (E.some(function (e) { return e.test; })) o.test = true; return o;
+  }
+  function cpPatch(s, cp, ids) { return { coursePay: cp, payment: paySummary(s, cp, ids || s.courseIds || []) }; }
+  // 과목마다 낸 돈 ≠ 지금 수강료 (수업 기간이 바뀐 경우 등)
+  function courseDiffs(s) { if (isLegacyPay(s)) return []; return (s.courseIds || []).map(function (id) { var cp = (s.coursePay || {})[id], c = courseById(id); if (!cp || cp.refund || !c) return null; var g = feeFor(s, c) - (cp.amount || 0); return g ? { c: c, cp: cp, gap: g } : null; }).filter(Boolean); }
   function activeCourses(s) { return (s.courseIds || []).length || (s.courseNames || []).length; }
   // 납부 대상: 유료회원 + 납부 희망 무료회원 + 서류 미제출 무료회원 (미제출 시 유료로 인정)
   function isPayTarget(s) {
@@ -6842,8 +6876,13 @@ tr.ld-man td { background: #FFFBEB; }
         if (voidInfo) { var tot = (p.amount || 0) + (p.extras || []).reduce(function (t, e) { return t + (e.amount || 0); }, 0) - (p.cancels || []).reduce(function (t, c) { return t + (c.amount || 0); }, 0);
           L.push({ at: p.voidAt, kind: "지출", cat: "입금 취소", item: tg + s.name + " 입금 취소", amount: tot, method: p.method || "", by: p.voidBy || "", auto: true, sid: s.id, memo: (p.voidCancelNos || []).length ? "취소 " + p.voidCancelNos.join(", ") : "" }); }
       };
-      if (s.payment && s.payment.paidAt) payToLines(s.payment, false);
-      (s.payVoids || []).forEach(function (v) { if (v.paidAt) payToLines(v, true); });
+      if (isLegacyPay(s)) payToLines(s.payment, false);
+      Object.keys(s.coursePay || {}).forEach(function (id) { var cp = s.coursePay[id], nm = cp.courseName || (courseById(id) || {}).name || "";
+        L.push({ at: cp.paidAt, kind: "수입", cat: "회비", item: (cp.test ? "🧪 " : "") + s.name + " 회비 — " + nm, amount: cp.amount || 0, method: cp.method || "", by: cp.by || "", auto: true, sid: s.id, memo: cp.approvalNo ? "승인 " + cp.approvalNo + (cp.issuer ? " · " + cp.issuer : "") : "" }); });
+      (s.payVoids || []).forEach(function (v) { if (!v.paidAt) return; if (v.courseId) { var nm = v.courseName || (courseById(v.courseId) || {}).name || "";
+          L.push({ at: v.paidAt, kind: "수입", cat: "회비", item: (v.test ? "🧪 " : "") + s.name + " 회비 — " + nm + " (나중에 되돌림)", amount: v.amount || 0, method: v.method || "", by: v.by || "", auto: true, sid: s.id, memo: v.approvalNo ? "승인 " + v.approvalNo : "" });
+          L.push({ at: v.voidAt, kind: "지출", cat: "결제 되돌림", item: (v.test ? "🧪 " : "") + s.name + " 결제 되돌림 — " + nm, amount: v.amount || 0, method: v.method || "", by: v.voidBy || "", auto: true, sid: s.id, memo: (v.voidCancelNos || []).length ? "취소 " + v.voidCancelNos.join(", ") : "" }); }
+        else payToLines(v, true); });
       (s.refunds || []).forEach(function (r) { if ((r.amount || 0) > 0) L.push({ at: r.at, kind: "지출", cat: "환불", memo: (r.cancelNos || []).length ? "카드 취소 " + r.cancelNos.join(", ") : "", item: (r.test ? "🧪 " : "") + s.name + " 환불 — " + (r.courseName || "") + (r.reason ? " (" + r.reason + ")" : ""), amount: r.amount, method: r.method || "현금", by: r.by || "", auto: true, sid: s.id }); });
     });
     (state.ledger || []).forEach(function (x) { if (x.kind !== "수입" && x.kind !== "지출") return; L.push({ at: x.at || (x.date + "T12:00:00"), day: x.date, kind: x.kind, cat: x.cat || "", item: x.item || "", amount: parseInt(x.amount, 10) || 0, method: x.method || "", by: x.by || "", id: x.id, memo: x.memo || "" }); });
@@ -6862,8 +6901,9 @@ tr.ld-man td { background: #FFFBEB; }
     return { day: day, lines: lines, inSum: ldSum(lines, "수입"), outSum: ldSum(lines, "지출"), byM: LD_METHODS.map(function (m) { return [m, ldSum(lines, "수입", m), ldSum(lines, "지출", m)]; }),
       carry: carry, prevDate: prev ? prev.date : "", cashIn: cashIn, cashOut: cashOut, cashExpected: carry + cashIn - cashOut, close: ldCloseOf(day) };
   }
-  function ldDiffs() { return state.submissions.filter(function (s) { return isPaid(s) && s.payment.amount && payNet(s) !== amountDue(s); }); }
-  function ldUnpaid() { return state.submissions.filter(function (s) { return isPayTarget(s) && !isPaid(s) && amountDue(s) > 0; }); }
+  function ldDiffs() { return state.submissions.filter(function (s) { return isLegacyPay(s) ? (s.payment.amount && payNet(s) !== amountDue(s)) : courseDiffs(s).length > 0; }); }
+  function ldGap(s) { return isLegacyPay(s) ? amountDue(s) - payNet(s) : courseDiffs(s).reduce(function (t, d) { return t + d.gap; }, 0); }
+  function ldUnpaid() { return state.submissions.filter(function (s) { return isPayTarget(s) && unpaidDue(s) > 0; }); }
   function ledgerAlerts() {
     var out = [], today = formatDateKey(new Date()), L = ledgerLines(), days = {};
     L.forEach(function (l) { if (l.day < today) days[l.day] = 1; });
@@ -6914,10 +6954,10 @@ tr.ld-man td { background: #FFFBEB; }
         '<div class="xl-title" style="font-size:15px;margin-top:12px;">날짜별</div><table class="fe-t"><tr><th>날짜</th><th class="n">수입</th><th class="n">지출</th><th class="n">차이</th><th>마감</th></tr>' + Object.keys(days).sort().map(function (d) { var v = days[d], c = ldCloseOf(d); return '<tr><td><a class="mb-link" onclick="App.ldGoDay(\'' + d + '\')">' + d.slice(5).replace("-", "/") + '</a></td><td class="n">' + ldWonCell(v[0]) + '</td><td class="n">' + ldWonCell(v[1], true) + '</td><td class="n"><b>' + won(v[0] - v[1]) + '</b></td><td>' + (c ? '✅' : (d < formatDateKey(new Date()) ? '<span class="ld-neg">안 함</span>' : '오늘')) + '</td></tr>'; }).join("") + '</table></div>';
     } else if (U.tab === "due") {
       var un = ldUnpaid(), df = ldDiffs();
-      body = '<div class="xl-card"><div class="ld-row"><div class="xl-title">📮 미수금 — 아직 안 내신 분 ' + un.length + '명 · ' + won(un.reduce(function (t, s) { return t + amountDue(s); }, 0)) + '</div><button class="dk-btn" style="background:#111827;color:#fff;" onclick="App.ldCopyMsg()">📋 안내 문자 복사</button><button class="dk-btn dk-btn-gold" onclick="App.ldExportDue()">📥 엑셀</button></div>' +
-        '<div class="xl-table" style="max-height:420px;"><table><tr><th>이름</th><th>연락처</th><th>회원구분</th><th>과목</th><th class="n">낼 금액</th><th></th></tr>' + (un.map(function (s) { return '<tr><td><b>' + esc(s.name) + '</b></td><td>' + telLink(s.phone) + '</td><td>' + memberBadge(s) + '</td><td>' + esc((s.courseNames || []).join(", ")) + '</td><td class="n"><b>' + won(amountDue(s)) + '</b></td><td><button class="so-mini pay" onclick="App.ldGoFee(\'' + esc(s.name) + '\')">💰 입금 받기</button></td></tr>'; }).join("") || '<tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:16px;">모두 냈어요 🎉</td></tr>') + '</table></div></div>' +
+      body = '<div class="xl-card"><div class="ld-row"><div class="xl-title">📮 미수금 — 아직 안 내신 분 ' + un.length + '명 · ' + won(un.reduce(function (t, s) { return t + unpaidDue(s); }, 0)) + '</div><button class="dk-btn" style="background:#111827;color:#fff;" onclick="App.ldCopyMsg()">📋 안내 문자 복사</button><button class="dk-btn dk-btn-gold" onclick="App.ldExportDue()">📥 엑셀</button></div>' +
+        '<div class="xl-table" style="max-height:420px;"><table><tr><th>이름</th><th>연락처</th><th>회원구분</th><th>과목</th><th class="n">낼 금액</th><th></th></tr>' + (un.map(function (s) { return '<tr><td><b>' + esc(s.name) + '</b></td><td>' + telLink(s.phone) + '</td><td>' + memberBadge(s) + '</td><td>' + esc((s.courseNames || []).join(", ")) + '</td><td class="n"><b>' + won(unpaidDue(s)) + '</b></td><td><button class="so-mini pay" onclick="App.ldGoFee(\'' + esc(s.name) + '\')">💰 입금 받기</button></td></tr>'; }).join("") || '<tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:16px;">모두 냈어요 🎉</td></tr>') + '</table></div></div>' +
         '<div class="xl-card"><div class="xl-title">🔁 입금 후 금액이 바뀐 분 ' + df.length + '명</div><div class="xl-note">입금한 뒤 과목이 추가·변경·취소돼서 낸 돈과 지금 금액이 달라요.</div><div class="xl-table"><table><tr><th>이름</th><th>연락처</th><th class="n">낸 돈</th><th class="n">지금 금액</th><th class="n">차액</th></tr>' +
-        (df.map(function (s) { var g = amountDue(s) - payNet(s); return '<tr><td><b>' + esc(s.name) + '</b></td><td>' + telLink(s.phone) + '</td><td class="n">' + won(payNet(s)) + '</td><td class="n">' + won(amountDue(s)) + '</td><td class="n"><b class="' + (g > 0 ? 'ld-neg' : 'ld-okc') + '">' + (g > 0 ? '더 받을 돈 ' + won(g) : '돌려드릴 돈 ' + won(-g)) + '</b></td></tr>'; }).join("") || '<tr><td colspan="5" style="text-align:center;color:#9CA3AF;padding:16px;">없어요</td></tr>') + '</table></div></div>';
+        (df.map(function (s) { var g = ldGap(s); return '<tr><td><b>' + esc(s.name) + '</b></td><td>' + telLink(s.phone) + '</td><td class="n">' + won(amountDue(s) - g) + '</td><td class="n">' + won(amountDue(s)) + '</td><td class="n"><b class="' + (g > 0 ? 'ld-neg' : 'ld-okc') + '">' + (g > 0 ? '더 받을 돈 ' + won(g) : '돌려드릴 돈 ' + won(-g)) + '</b></td></tr>'; }).join("") || '<tr><td colspan="5" style="text-align:center;color:#9CA3AF;padding:16px;">없어요</td></tr>') + '</table></div></div>';
     } else {
       var f = U.form || {};
       body = '<div class="xl-card"><div class="xl-title">✏️ 지출·수입 적기</div><div class="xl-note">회비 입금·환불은 자동으로 들어가니 적지 마세요. 강사비, 재료 구입, 통장 입금처럼 <b>회비 말고</b> 오간 돈만 적어요. 이름·전화 같은 개인정보는 적지 마세요.</div>' +
@@ -6950,14 +6990,29 @@ tr.ld-man td { background: #FFFBEB; }
   function fmtBirth(b) { var d = String(b || "").replace(/\D/g, ""); return d.length === 8 ? d.slice(0, 4) + "." + d.slice(4, 6) + "." + d.slice(6) : d.length === 6 ? d.slice(0, 2) + "." + d.slice(2, 4) + "." + d.slice(4) : (b || ""); }
   function renderFeeCard(s) {
     var lines = payLines(s), due = amountDue(s), free = isFreeMember(s) && !wantsToPay(s), freeOk = free && hasCert(s), sumFee = 0, sumMat = 0;
-    var rows = lines.map(function (l, k) { sumFee += l.fee; sumMat += l.mat; var c = courseById((s.courseIds || [])[k]), S = c ? courseSessions(c) : null, h = c ? courseHours(c) : null;
-      return '<tr><td>' + esc(l.name) + '</td><td class="n">' + (S ? S.length + '회 · ' + hrs(h) : '<span class="ld-neg">기간 없음</span>') + '</td><td class="n"><b>' + won(l.fee + l.mat) + '</b></td></tr>'; }).join("");
+    var legacy = isLegacyPay(s), tOn = CardTerm.on();
+    var rows = lines.map(function (l, k) { sumFee += l.fee; sumMat += l.mat; var cid = (s.courseIds || [])[k], c = courseById(cid), S = c ? courseSessions(c) : null, h = c ? courseHours(c) : null, cp = legacy ? null : (s.coursePay || {})[cid], act;
+      if (legacy) act = '<span class="xl-muted">전체 결제</span>';
+      else if (cp && !cp.refund) act = '<span class="fe-ok">✅ ' + esc(cp.method || "") + ' ' + shortDate(cp.paidAt) + (cp.test ? ' 🧪' : '') + '</span>' + (cp.approvalNo ? '<small class="fe-ap">승인 ' + esc(cp.approvalNo) + '</small>' : '') + (cp.amount !== l.fee ? '<small class="fe-ap ld-neg">낸 돈 ' + won(cp.amount) + '</small>' : '') +
+        '<div class="fe-rowbtn"><button class="so-mini warn" onclick="App.cpRefund(\'' + s.id + '\', \'' + cid + '\')">환불·취소</button><button class="so-mini" onclick="App.cpVoid(\'' + s.id + '\', \'' + cid + '\')" title="잘못 누른 결제 되돌리기">결제 취소</button></div>';
+      else if (!l.fee) act = '<span class="xl-muted">낼 돈 없음</span>';
+      else act = '<div class="fe-rowbtn">' + (tOn ? '<button class="fe-pay sm" onclick="App.cpPay(\'' + s.id + '\', \'' + cid + '\', \'현금\')">현금</button><button class="fe-pay sm fe-term" onclick="App.cpTerm(\'' + s.id + '\', \'' + cid + '\')">💳 단말기</button>'
+        : FEE_METHODS.map(function (m) { return '<button class="fe-pay sm" onclick="App.cpPay(\'' + s.id + '\', \'' + cid + '\', \'' + m + '\')">' + m + '</button>'; }).join("")) + '</div>';
+      return '<tr' + (cp && !cp.refund ? ' class="fe-paidrow"' : '') + '><td>' + esc(l.name) + '</td><td class="n">' + (S ? S.length + '회 · ' + hrs(h) : '<span class="ld-neg">기간 없음</span>') + '</td><td class="n"><b>' + won(l.fee + l.mat) + '</b></td><td class="fe-act">' + act + '</td></tr>'; }).join("");
+    var refRows = Object.keys(s.coursePay || {}).filter(function (id) { return s.coursePay[id].refund; }).map(function (id) { var cp = s.coursePay[id], c = courseById(id) || {}, r = cp.refund;
+      return '<tr class="fe-refrow"><td>' + esc(c.name || id) + '</td><td class="n">' + (r.hours != null ? hrs(r.hours) + (r.basis === "attended" ? ' 출석' : ' 진행') : '-') + '</td><td class="n">' + won(cp.amount) + '</td><td class="fe-act">↩ 환불 ' + won(r.amount) + ' · ' + shortDate(r.at) + (r.cancelNo ? '<small class="fe-ap">카드취소 ' + esc(r.cancelNo) + '</small>' : '') + '</td></tr>'; }).join("");
     var note = freeOk ? '<div class="fe-note ok">무료회원 · 서류 확인됨 → 수강료 면제</div>'
       : free ? '<div class="fe-note warn">무료회원인데 수급자 서류가 아직 없어요 → 유료로 계산했어요 <button class="so-mini ok" onclick="App.toggleCert(\'' + s.id + '\')">📄 서류 제출 확인</button></div>'
       : (wantsToPay(s) && isFreeMember(s) ? '<div class="fe-note">무료회원이지만 "수강료 납부 희망" → 유료로 계산</div>' : '');
     if (lines.some(function (l, k) { var c = courseById((s.courseIds || [])[k]); return c && !feeAuto(c); })) note += '<div class="fe-note warn">개강일·종강일이 없는 과목이 있어 시간 계산을 못 했어요 — 과목 관리에서 개강일을, 위 \'수강료 기준\'에서 학기 종강일을 넣어 주세요</div>';
-    var pay;
-    if (isPaid(s)) {
+    var pay, left = unpaidDue(s);
+    if (!legacy) {
+      var paidN = (s.courseIds || []).filter(function (id) { return (s.coursePay || {})[id] && !(s.coursePay || {})[id].refund; }).length, D = courseDiffs(s);
+      pay = (D.length ? '<div class="fe-note warn">⚠ 낸 뒤 수강료가 바뀐 과목: ' + D.map(function (d) { return esc(d.c.name) + ' ' + (d.gap > 0 ? '더 받을 돈 ' + won(d.gap) : '돌려드릴 돈 ' + won(-d.gap)); }).join(", ") + '</div>' : '') +
+        (left ? '<div class="fe-change">남은 돈 <b class="fe-left">' + won(left) + '</b> · 받은 돈 <input inputmode="numeric" placeholder="예: 10000" oninput="var v=parseInt(this.value.replace(/[^0-9]/g,\'\'),10)||0,o=this.nextElementSibling;o.textContent=v?(v>=' + left + '?\'거스름돈 \'+(v-' + left + ').toLocaleString(\'ko-KR\')+\'원\':\'모자라요 \'+(' + left + '-v).toLocaleString(\'ko-KR\')+\'원\'):\'\';o.className=v&&v<' + left + '?\'bad\':\'\'"><b></b></div>'
+          : (due ? '<div class="fe-paid">✅ 모든 과목 입금 완료</div>' : '<div class="fe-paid gray">낼 금액이 없어요</div>')) +
+        (paidN ? '<div class="fe-acts"><button class="so-mini ok" onclick="App.printReceiptFor(\'' + s.id + '\')">🧾 영수증</button></div>' : '');
+    } else if (isPaid(s)) {
       var P = s.payment, paidAmt = P.amount ? payNet(s) : 0, diff = due - paidAmt, viaT = P.via === "단말기", tOn = CardTerm.on();
       pay = '<div class="fe-paid">✅ 입금 완료 · ' + esc(P.method || "") + ' · ' + shortDate(P.paidAt) + (paidAmt ? ' · ' + won(paidAmt) : '') + (P.by ? ' <span class="xl-muted">(' + esc(P.by) + ')</span>' : '') + (P.test ? ' <span class="tm-test">🧪 시험 결제</span>' : '') + '</div>' +
         (viaT ? '<div class="fe-appr">💳 단말기 · ' + payApprovals(P).map(function (a) { return esc(a.issuer || "") + ' 승인 ' + esc(a.approvalNo) + ' (' + won(a.amount) + ')'; }).join(" / ") + ((P.cancels || []).length ? ' · 취소 ' + (P.cancels || []).map(function (c) { return won(c.amount); }).join(", ") : '') + '</div>' : '') +
@@ -6969,25 +7024,25 @@ tr.ld-man td { background: #FFFBEB; }
     else pay = '<div class="fe-change">받은 돈 <input inputmode="numeric" placeholder="예: 50000" oninput="var v=parseInt(this.value.replace(/[^0-9]/g,\'\'),10)||0,o=this.nextElementSibling;o.textContent=v?(v>=' + due + '?\'거스름돈 \'+(v-' + due + ').toLocaleString(\'ko-KR\')+\'원\':\'모자라요 \'+(' + due + '-v).toLocaleString(\'ko-KR\')+\'원\'):\'\';o.className=v&&v<' + due + '?\'bad\':\'\'"><b></b></div>' +
       '<div class="fe-acts">' + (CardTerm.on() ? '<button class="fe-pay" onclick="App.feePay(\'' + s.id + '\', \'현금\')">현금</button><button class="fe-pay fe-term" onclick="App.termPay(\'' + s.id + '\')">💳 카드 · 김포페이 (단말기)</button>'
         : FEE_METHODS.map(function (m) { return '<button class="fe-pay" onclick="App.feePay(\'' + s.id + '\', \'' + m + '\')">' + m + '</button>'; }).join("")) + '</div>';
-    return '<div class="fe-card' + (isPaid(s) ? ' paid' : '') + '"><div class="fe-head"><div><b class="fe-name">' + esc(s.name) + '</b> ' + memberBadge(s) + '</div><div class="fe-total"><small>낼 금액</small>' + won(due) + '</div></div>' +
+    return '<div class="fe-card' + (isPaid(s) ? ' paid' : '') + '"><div class="fe-head"><div><b class="fe-name">' + esc(s.name) + '</b> ' + memberBadge(s) + '</div><div class="fe-total"><small>' + (legacy || !left || left === due ? '낼 금액' : '남은 돈 / 전체 ' + won(due)) + '</small>' + won(legacy ? due : (left || due)) + '</div></div>' +
       '<div class="fe-info">' + [s.userNum ? '회원번호 <b>' + esc(s.userNum) + '</b>' : '', s.birth ? '생년월일 ' + esc(fmtBirth(s.birth)) : '', s.phone ? telLink(s.phone) : '', s.rno ? '접수번호 ' + esc(s.rno) : ''].filter(Boolean).join(' · ') + '</div>' +
-      '<table class="fe-t"><tr><th>과목</th><th class="n">수업 시간</th><th class="n">수강료</th></tr>' + rows +
-      '<tr class="sum"><td>합계 (' + lines.length + '과목)</td><td class="n">시간당 ' + won(feeRate()) + '</td><td class="n">' + won(due) + '</td></tr></table>' + note + pay + '</div>';
+      '<table class="fe-t"><tr><th>과목</th><th class="n">수업 시간</th><th class="n">수강료</th><th>결제</th></tr>' + rows + refRows +
+      '<tr class="sum"><td>합계 (' + lines.length + '과목)</td><td class="n">시간당 ' + won(feeRate()) + '</td><td class="n">' + won(due) + '</td><td>' + (legacy ? '' : (left ? '남은 돈 ' + won(left) : '완료')) + '</td></tr></table>' + note + pay + '</div>';
   }
   function renderFeeTab() {
     var u = state.feeUi = state.feeUi || { q: "" }, q = u.q || "";
-    var today = formatDateKey(new Date()), tp = state.submissions.filter(function (s) { return isPaid(s) && formatDateKey(new Date(s.payment.paidAt)) === today; });
-    var tsum = tp.reduce(function (t, s) { return t + (s.payment.amount || amountDue(s)); }, 0), byM = {};
-    tp.forEach(function (s) { var m = s.payment.method || "기타"; byM[m] = (byM[m] || 0) + (s.payment.amount || amountDue(s)); });
-    var target = state.submissions.filter(isPayTarget), unpaid = target.filter(function (s) { return !isPaid(s); });
+    var today = formatDateKey(new Date()), tp = ledgerLines().filter(function (l) { return l.day === today && l.kind === "수입" && (l.cat === "회비" || l.cat === "회비(차액)"); });
+    var tsum = tp.reduce(function (t, l) { return t + l.amount; }, 0), byM = {};
+    tp.forEach(function (l) { var m = l.method || "기타"; byM[m] = (byM[m] || 0) + l.amount; });
+    var target = state.submissions.filter(isPayTarget), unpaid = target.filter(function (s) { return unpaidDue(s) > 0; });
     return '<div style="padding:16px;">' +
       '<div class="so-stats"><div class="ok"><b>' + tp.length + '</b><span>오늘 입금 · ' + won(tsum) + '</span></div>' +
         '<div><b>' + Object.keys(byM).length + '</b><span>' + (Object.keys(byM).map(function (m) { return m + ' ' + won(byM[m]); }).join(' · ') || '오늘 입금 방법') + '</span></div>' +
-        '<div class="bad"><b>' + unpaid.length + '</b><span>미납 · ' + won(unpaid.reduce(function (t, s) { return t + amountDue(s); }, 0)) + '</span></div></div>' +
-      (function () { var m = CardTerm.mode(), ob = cardObGet().length, tests = state.submissions.filter(function (x) { return (x.payment && x.payment.test) || (x.payVoids || []).some(function (v) { return v.test; }) || (x.refunds || []).some(function (r) { return r.test; }); }).length;
+        '<div class="bad"><b>' + unpaid.length + '</b><span>미납 · ' + won(unpaid.reduce(function (t, s) { return t + unpaidDue(s); }, 0)) + '</span></div></div>' +
+      (function () { var m = CardTerm.mode(), ob = cardObGet().length, tests = state.submissions.filter(function (x) { return (x.payment && x.payment.test) || Object.keys(x.coursePay || {}).some(function (k) { return x.coursePay[k].test; }) || (x.payVoids || []).some(function (v) { return v.test; }) || (x.refunds || []).some(function (r) { return r.test; }); }).length;
         return '<div class="tm-bar"><b>💳 카드 단말기 (이 PC)</b><div class="tm-seg">' + [["off", "끄기"], ["sim", "🧪 시험 모드"]].map(function (o) { return '<button class="' + (m === o[0] ? 'on' : '') + '" onclick="App.termMode(\'' + o[0] + '\')">' + o[1] + '</button>'; }).join("") + '<button disabled title="단말기 정보를 받으면 추가돼요">진짜 단말기 (준비 중)</button></div>' +
           (m === "sim" ? '<span class="tm-warn">시험 모드: 결제 기록에 🧪 표시가 붙어요. 실제 회원에게 시험하면 끝나고 꼭 지워 주세요.</span>' : '') + (tests ? '<button class="so-mini" onclick="App.termClearTests()">🧹 시험 기록 ' + tests + '명 지우기</button>' : '') + (ob ? '<span class="tm-warn">⏳ 저장 대기 ' + ob + '건 <button class="so-mini" onclick="App.termFlush()">다시 보내기</button></span>' : '') + '</div>'; })() +
-      '<div class="tm-bar"><b>📐 수강료 기준</b> 수업 1시간당 <input id="feeRateIn" class="fr-in" inputmode="numeric" value="' + feeRate() + '">원 · 학기 종강일 <input id="feeEndIn" type="date" class="fr-in" value="' + esc((state.termCfg || {}).classEnd || "") + '"> <button class="so-mini ok" onclick="App.feeCfgSave()">저장</button>' +
+      '<div class="tm-bar"><b>📐 수강료 기준</b> 수업 1시간당 <input id="feeRateIn" class="fr-in" inputmode="numeric" value="' + feeRate() + '">원 · 학기 개강일 <input id="feeStartIn" type="date" class="fr-in" value="' + esc((state.termCfg || {}).classStart || "") + '"> ~ 종강일 <input id="feeEndIn" type="date" class="fr-in" value="' + esc((state.termCfg || {}).classEnd || "") + '"> <span class="fr-sep">· 환불 기준</span><select id="feeBasisIn" class="fr-in" style="width:auto;"><option value="held"' + (refundBasis() === "held" ? ' selected' : '') + '>진행된 수업 시간</option><option value="attended"' + (refundBasis() === "attended" ? ' selected' : '') + '>본인이 출석한 시간</option></select> <button class="so-mini ok" onclick="App.feeCfgSave()">저장</button>' +
         '<span class="xl-muted">재료비는 받지 않아요 · 과목별 개강일 ~ 종강일 수업(휴관일·휴강 빼고 보강 더함) × 시간</span></div>' +
       '<div class="xl-card"><div class="xl-title">💰 회비 입금 관리</div>' +
         '<div class="xl-note">이름 · 회원번호 · 생년월일(6자리/8자리) · 전화번호(뒤 4자리도 돼요) 중 아무거나 치세요. 접수한 과목의 수업 시간으로 수강료를 바로 계산해요.</div>' +
@@ -7034,7 +7089,7 @@ tr.ld-man td { background: #FFFBEB; }
       '<div class="so-stats">' +
         '<div><b>' + target.length + '</b><span>납부 대상</span></div>' +
         '<div class="ok"><b>' + paid.length + '</b><span>납부 완료 · ' + won(paid.reduce(function (t, s) { return t + amountDue(s); }, 0)) + '</span></div>' +
-        '<div class="bad"><b>' + (target.length - paid.length) + '</b><span>미납 · ' + won(target.filter(function (s) { return !isPaid(s); }).reduce(function (t, s) { return t + amountDue(s); }, 0)) + '</span></div>' +
+        '<div class="bad"><b>' + (target.length - paid.length) + '</b><span>미납 · ' + won(target.filter(function (s) { return !isPaid(s); }).reduce(function (t, s) { return t + unpaidDue(s); }, 0)) + '</span></div>' +
         '<div class="warn"><b>' + noCert.length + '</b><span>수급자 서류 미제출</span></div>' +
       '</div>' +
       '<div class="xl-card">' +
@@ -7270,18 +7325,61 @@ tr.ld-man td { background: #FFFBEB; }
       ldExport: function () { var m = state.ldUi.month, bal = 0; return exportRows("장부_" + m, ["날짜", "구분", "항목", "내용", "방법", "수입", "지출", "누계", "처리자", "메모"], ledgerLines().filter(function (l) { return l.day.slice(0, 7) === m; }).map(function (l) { bal += l.kind === "수입" ? l.amount : -l.amount; return [l.day, l.kind, l.cat, l.item, l.method, l.kind === "수입" ? l.amount : "", l.kind === "지출" ? l.amount : "", bal, l.by, l.memo || (l.auto ? "자동" : "")]; })); },
       ldExportMonth: function () { var m = state.ldUi.month, days = {}; ledgerLines().forEach(function (l) { if (l.day.slice(0, 7) !== m) return; var d = days[l.day] = days[l.day] || [0, 0]; d[l.kind === "수입" ? 0 : 1] += l.amount; });
         return exportRows("월결산_" + m, ["날짜", "수입", "지출", "차이", "마감", "센 현금", "시재 차이"], Object.keys(days).sort().map(function (d) { var v = days[d], c = ldCloseOf(d); return [d, v[0], v[1], v[0] - v[1], c ? "마감" : "안 함", c ? c.cashCounted : "", c ? c.cashCounted - c.cashExpected : ""]; })); },
-      ldExportDue: function () { return exportRows("미수금", ["이름", "전화번호", "회원구분", "과목", "낼 금액"], ldUnpaid().map(function (s) { return [s.name, s.phone || "", memberType(s), (s.courseNames || []).join(", "), amountDue(s)]; })); },
+      ldExportDue: function () { return exportRows("미수금", ["이름", "전화번호", "회원구분", "과목", "낼 금액"], ldUnpaid().map(function (s) { return [s.name, s.phone || "", memberType(s), (s.courseNames || []).join(", "), unpaidDue(s)]; })); },
       ldCopyMsg: function () {
         var un = ldUnpaid(); if (!un.length) { showToast("안 내신 분이 없어요."); return; }
         var inst = (state.branding && state.branding.name) || DEFAULT_INSTITUTION_NAME;
-        var txt = un.map(function (s) { return (s.phone || "") + "\t[" + inst + "] " + s.name + "님, 수강료 " + won(amountDue(s)) + "(" + (s.courseNames || []).join(", ") + ")이 아직 납부되지 않았어요. 복지관 1층 사무실에서 납부 부탁드립니다."; }).join("\n");
+        var txt = un.map(function (s) { return (s.phone || "") + "\t[" + inst + "] " + s.name + "님, 수강료 " + won(unpaidDue(s)) + "(" + (s.courseIds || []).filter(function (id) { return !cpOf(s, id); }).map(function (id) { return (courseById(id) || {}).name; }).join(", ") + ")이 아직 납부되지 않았어요. 복지관 1층 사무실에서 납부 부탁드립니다."; }).join("\n");
         (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { showToast("📋 " + un.length + "명 안내 문구를 복사했어요 (전화번호 · 문구)"); }, function () { prompt("아래 내용을 복사하세요", txt); });
       },
+      feeCalcToggle: function () { state.feeCalcOpen = !state.feeCalcOpen; render(); },
+      saveAllFees: async function () {
+        var L = state.courses.filter(function (c) { return feeAuto(c) && String(feeOf(c)) !== String(c.fee || "").replace(/[^0-9]/g, ""); });
+        if (!L.length || !confirm(L.length + "개 과목의 수강료를 자동 계산값으로 저장할까요?\n\n" + L.slice(0, 10).map(function (c) { return "• " + c.name + ": " + won(feeOf(c)); }).join("\n") + (L.length > 10 ? "\n… 외 " + (L.length - 10) + "개" : ""))) return;
+        var ok = 0; for (var i = 0; i < L.length; i++) { var v = String(feeOf(L[i])); try { await updateDoc(doc(db, "courses", L[i].id), { fee: v }); L[i].fee = v; ok++; } catch (e) {} }
+        pushWorkLog("수강료 자동 계산 저장 " + ok + "개 과목", ok); showToast("💾 " + ok + "개 과목 수강료를 저장했어요."); render();
+      },
       feeCfgSave: async function () {
-        var r = parseInt(((document.getElementById("feeRateIn") || {}).value || "").replace(/[^0-9]/g, ""), 10) || 1000, e = (document.getElementById("feeEndIn") || {}).value || "";
-        try { await setDoc(doc(db, "settings", "term"), { hourRate: r, classEnd: e || null }, { merge: true }); state.termCfg = Object.assign({}, state.termCfg, { hourRate: r, classEnd: e || null }); pushWorkLog("수강료 기준: 시간당 " + r + "원, 종강 " + (e || "-"), 1); showToast("수강료 기준을 저장했어요."); render(); }
+        var r = parseInt(((document.getElementById("feeRateIn") || {}).value || "").replace(/[^0-9]/g, ""), 10) || 1000, e = (document.getElementById("feeEndIn") || {}).value || "", st0 = (document.getElementById("feeStartIn") || {}).value || "", bs = ((document.getElementById("feeBasisIn") || {}).value) === "attended" ? "attended" : "held";
+        try { await setDoc(doc(db, "settings", "term"), { hourRate: r, classStart: st0 || null, classEnd: e || null, refundBasis: bs }, { merge: true }); state.termCfg = Object.assign({}, state.termCfg, { hourRate: r, classStart: st0 || null, classEnd: e || null, refundBasis: bs }); pushWorkLog("수강료 기준: 시간당 " + r + "원, 종강 " + (e || "-"), 1); showToast("수강료 기준을 저장했어요."); render(); }
         catch (er) { alert("❌ " + er.message); }
       },
+      cpPay: async function (sid, cid, method) {
+        var s = state.submissions.find(function (x) { return x.id === sid; }), c = courseById(cid); if (!s || !c) return;
+        if ((method === "카드" || method === "김포페이") && CardTerm.on()) return App.cpTerm(sid, cid);
+        var amt = feeFor(s, c); if (!confirm(s.name + "님 [" + c.name + "] " + won(amt) + "을 " + method + "(으)로 받았나요?")) return;
+        var cp = JSON.parse(JSON.stringify(s.coursePay || {})); cp[cid] = { amount: amt, method: method, paidAt: new Date().toISOString(), by: currentStaffName() || "", courseName: c.name };
+        pushWorkLog("회비 입금: " + s.name + " [" + c.name + "] " + won(amt) + " (" + method + ")", 1);
+        await cardSave(sid, cpPatch(s, cp), "✅ " + c.name + " " + won(amt) + " " + method + " 입금");
+      },
+      cpTerm: async function (sid, cid) {
+        var s = state.submissions.find(function (x) { return x.id === sid; }), c = courseById(cid); if (!s || !c) return;
+        if (window._termBusy) return; window._termBusy = true;
+        try {
+          var amt = feeFor(s, c); if (!amt) return;
+          var r = await CardTerm.approve({ amount: amt, name: s.name + " · " + c.name });
+          if (!r.ok) { alert("💳 결제가 안 됐어요\n\n" + r.msg); return; }
+          var cp = JSON.parse(JSON.stringify(s.coursePay || {})); cp[cid] = { amount: amt, method: r.method, paidAt: r.approvedAt, approvedAt: r.approvedAt, approvalNo: r.approvalNo, issuer: r.issuer || "", tid: r.tid || "", by: currentStaffName() || "", via: "단말기", courseName: c.name }; if (r.test) cp[cid].test = true;
+          pushWorkLog("단말기 결제: " + s.name + " [" + c.name + "] " + won(amt) + " (" + r.method + " · 승인 " + r.approvalNo + ")" + (r.test ? " [시험]" : ""), 1);
+          await cardSave(sid, cpPatch(s, cp), "💳 " + c.name + " " + won(amt) + " " + r.method + " 결제됐어요 (승인 " + r.approvalNo + ")");
+        } finally { window._termBusy = false; }
+      },
+      cpVoid: async function (sid, cid) { // 잘못 누른 결제 되돌리기 (환불이 아니라 결제 자체를 없던 일로)
+        var s = state.submissions.find(function (x) { return x.id === sid; }), c = courseById(cid) || {}, cp0 = ((s || {}).coursePay || {})[cid]; if (!s || !cp0) return;
+        if (!confirm("[" + (c.name || "") + "] " + won(cp0.amount) + " " + (cp0.method || "") + " 결제를 되돌릴까요?\n(잘못 누른 결제일 때만 — 수업을 듣다 그만두시면 '환불·취소'를 눌러 주세요)")) return;
+        var nos = [];
+        if (cp0.via === "단말기" && cp0.approvalNo) {
+          if (!CardTerm.on()) { alert("단말기로 낸 결제예요. 단말기를 켜고(시험/진짜) 다시 눌러 주세요."); return; }
+          var r = await CardTerm.cancel({ amount: cp0.amount, approvalNo: cp0.approvalNo, approvedAt: cp0.approvedAt, partial: false, name: s.name });
+          if (!r.ok) { alert("💳 취소가 안 됐어요\n\n" + r.msg); return; } nos.push(r.cancelNo);
+        }
+        var cp = JSON.parse(JSON.stringify(s.coursePay || {})); delete cp[cid];
+        var v = Object.assign({}, cp0, { courseId: cid, voidAt: new Date().toISOString(), voidBy: currentStaffName() || "", voidCancelNos: nos });
+        var patch = cpPatch(s, cp); patch.payVoids = (s.payVoids || []).concat([v]);
+        pushWorkLog("결제 되돌리기: " + s.name + " [" + (c.name || "") + "] " + won(cp0.amount), 1);
+        await cardSave(sid, patch, "↩ " + (c.name || "") + " 결제를 되돌렸어요.");
+      },
+      cpRefund: function (sid, cid) { state.refundUi = state.refundUi || {}; state.refundUi.form = { subId: sid, courseId: cid }; state.adminTab = "refunds"; render(); try { window.scrollTo(0, 0); } catch (e) {} },
       termMode: function (m) { CardTerm.setMode(m); render(); showToast(m === "sim" ? "🧪 시험 모드를 켰어요 (이 PC만)" : "단말기를 껐어요"); },
       termFlush: function () { flushCardOutbox().then(render); },
       // 단말기 결제: extraAmt가 있으면 '차액 추가 결제'
@@ -7316,10 +7414,11 @@ tr.ld-man td { background: #FFFBEB; }
         await cardSave(id, { payment: null, payVoids: (s.payVoids || []).concat([v]) }, "💳 결제를 취소했어요.");
       },
       termClearTests: async function () {
-        var L = state.submissions.filter(function (x) { return (x.payment && x.payment.test) || (x.payVoids || []).some(function (v) { return v.test; }) || (x.refunds || []).some(function (r) { return r.test; }); });
+        var L = state.submissions.filter(function (x) { return (x.payment && x.payment.test) || Object.keys(x.coursePay || {}).some(function (k) { return x.coursePay[k].test; }) || (x.payVoids || []).some(function (v) { return v.test; }) || (x.refunds || []).some(function (r) { return r.test; }); });
         if (!L.length || !confirm("🧪 시험 결제·취소 기록 " + L.length + "명분을 지울까요?\n(실제 결제 기록은 그대로예요 · 시험 환불로 뺀 과목은 되돌리지 않아요)")) return;
         for (var i = 0; i < L.length; i++) { var x = L[i], patch = {};
-          if (x.payment && x.payment.test) patch.payment = null;
+          if (x.payment && x.payment.test && !x.payment.perCourse) patch.payment = null;
+          if (Object.keys(x.coursePay || {}).some(function (k) { return x.coursePay[k].test; })) { var cpT = {}; Object.keys(x.coursePay).forEach(function (k) { if (!x.coursePay[k].test) cpT[k] = x.coursePay[k]; }); Object.assign(patch, cpPatch(x, cpT)); }
           if ((x.payVoids || []).some(function (v) { return v.test; })) patch.payVoids = x.payVoids.filter(function (v) { return !v.test; });
           if ((x.refunds || []).some(function (r) { return r.test; })) patch.refunds = x.refunds.map(function (r) { if (!r.test) return r; var c = Object.assign({}, r); delete c.test; delete c.cancelNos; c.amount = 0; c.reason = (c.reason || "") + " (시험 카드취소 기록 지움)"; return c; });
           try { await updateDoc(doc(db, "submissions", x.id), patch); Object.assign(x, patch); } catch (e) {} }
@@ -7335,6 +7434,14 @@ tr.ld-man td { background: #FFFBEB; }
       },
       setPaid: function (id, method) {
         var me = currentStaffName() || "", s0 = state.submissions.find(function (x) { return x.id === id; });
+        if (s0 && !isLegacyPay(s0)) { // 과목별 결제
+          if (!method || ((method === "카드" || method === "김포페이") && CardTerm.on())) { state.feeUi = { q: s0.name }; state.adminTab = "fees"; render(); showToast(method ? "💳 회비 입금 화면에서 과목마다 단말기 결제해 주세요." : "회비 입금 화면에서 과목마다 '결제 취소'를 눌러 주세요."); return; }
+          var cpA = JSON.parse(JSON.stringify(s0.coursePay || {})), now = new Date().toISOString(), names = [];
+          (s0.courseIds || []).forEach(function (id) { var c = courseById(id); if (!c || cpA[id] && !cpA[id].refund) return; var a = feeFor(s0, c); if (!a) return; cpA[id] = { amount: a, method: method, paidAt: now, by: me, courseName: c.name }; names.push(c.name + " " + won(a)); });
+          if (!names.length) return; if (!confirm(s0.name + "님 남은 과목을 " + method + "(으)로 받았나요?\n\n" + names.join("\n"))) return;
+          pushWorkLog("회비 입금: " + s0.name + " " + names.join(", ") + " (" + method + ")", 1);
+          return cardSave(id, cpPatch(s0, cpA), method + " 입금 (과목 " + names.length + "개)");
+        }
         if (method && (method === "카드" || method === "김포페이") && CardTerm.on()) return App.termPay(id);
         if (!method && s0 && s0.payment && s0.payment.via === "단말기") return App.termVoid(id);
         if (!method) { if (!confirm("납부 완료를 취소할까요?\n(장부에는 '입금 취소'로 남아요)")) return; var sv = state.submissions.find(function (x) { return x.id === id; }); var vd = sv && sv.payment ? Object.assign({}, sv.payment, { voidAt: new Date().toISOString(), voidBy: me }) : null;
@@ -8142,7 +8249,8 @@ tr.ld-man td { background: #FFFBEB; }
       var started = fc.classStartDate && new Date() >= new Date(fc.classStartDate);
       var RD = U.form.date || formatDateKey(new Date()), RC = fs && fc.id ? refundCalc(fs, fc, RD) : null;
       var rcBox = !RC ? '' : '<div class="rf-calc">' + (RC.held == null ? '⚠ 이 과목은 개강일·종강일이 없어 자동 계산을 못 해요. 금액을 직접 적어 주세요.' :
-        '<div>📐 수강료 <b>' + won(RC.fee) + '</b> (' + RC.sessions + '회 · 시간당 ' + won(RC.rate) + ')</div><div>⏱ <input type="date" value="' + RD + '" onchange="App.rfDate(this.value)" class="fr-in"> 까지 진행된 수업 <b>' + hrs(RC.held) + '</b> → 빼는 돈 <b>' + won(RC.used) + '</b>' + (RC.att != null ? ' <span class="xl-muted">(본인 출석 ' + hrs(RC.att) + ')</span>' : '') + '</div>' +
+        '<div>📐 이 과목 ' + (RC.paid ? '낸 돈' : '수강료') + ' <b>' + won(RC.fee) + '</b> (' + RC.sessions + '회 · 시간당 ' + won(RC.rate) + ')' + (RC.cp && RC.cp.method ? ' · ' + esc(RC.cp.method) + (RC.cp.approvalNo ? ' 승인 ' + esc(RC.cp.approvalNo) : '') : '') + '</div><div>⏱ <input type="date" value="' + RD + '" onchange="App.rfDate(this.value)" class="fr-in"> 까지 ' +
+          (RC.basis === "attended" ? '본인이 <b>출석한 시간 ' + hrs(RC.hoursUsed) + '</b> <span class="xl-muted">(진행 ' + hrs(RC.held) + ')</span>' : '진행된 수업 <b>' + hrs(RC.held) + '</b>' + (RC.att != null ? ' <span class="xl-muted">(본인 출석 ' + hrs(RC.att) + ')</span>' : '')) + ' → 빼는 돈 <b>' + won(RC.used) + '</b></div>' +
         (RC.paid ? '<div class="rf-res">💸 돌려드릴 돈 <b>' + won(RC.refund) + '</b> = ' + won(RC.fee) + ' − ' + won(RC.used) + '</div>' : '<div class="rf-res gray">아직 안 내셨어요 → 돌려드릴 돈 없음 (구분: 취소(납부 전))</div>')) + '</div>';
       form = '<div class="xl-card" style="border-color:#F59E0B;"><div class="xl-title">' + esc(fs ? fs.name : "") + ' · ' + esc(fc.name) + '</div>' +
         '<div class="xl-note">' + (started ? '개강 이후 처리라서 <b>다음 학기 환불명단</b>에 들어가요.' : '개강 전 취소예요. (다음 학기 환불명단에는 기본적으로 안 들어가요)') + '</div>' + rcBox +
@@ -8324,18 +8432,29 @@ tr.ld-man td { background: #FFFBEB; }
         var idx = (s.courseIds || []).indexOf(F.courseId), c = courseById(F.courseId) || {};
         var cname = (s.courseNames || [])[idx] || c.name || "";
         var RCx = refundCalc(s, c, F.date || formatDateKey(new Date()));
-        var rec = { courseId: F.courseId, courseName: cname, at: new Date().toISOString(), type: document.getElementById("rfType").value, calc: RCx.held == null ? null : { fee: RCx.fee, heldHours: RCx.held, used: RCx.used, rate: RCx.rate, until: F.date || formatDateKey(new Date()) },
+        var rec = { courseId: F.courseId, courseName: cname, at: new Date().toISOString(), type: document.getElementById("rfType").value, calc: RCx.held == null ? null : { fee: RCx.fee, heldHours: RCx.held, attHours: RCx.att, basis: RCx.basis, hoursUsed: RCx.hoursUsed, used: RCx.used, rate: RCx.rate, until: F.date || formatDateKey(new Date()) },
           amount: parseInt(document.getElementById("rfAmount").value, 10) || 0, reason: document.getElementById("rfReason").value.trim(),
           afterStart: !!(c.classStartDate && new Date() >= new Date(c.classStartDate)), by: currentStaffName() || "" };
         if (!confirm(s.name + "님 [" + cname + "] " + rec.type + " 처리할까요?")) return;
-        var payPatch = null;
-        if (rec.amount > 0 && s.payment && s.payment.via === "단말기" && CardTerm.on() && confirm("이 분은 단말기(" + (s.payment.method || "카드") + ")로 냈어요.\n" + won(rec.amount) + "을 단말기로 카드 취소할까요?\n\n[취소]를 누르면 현금 등으로 따로 돌려드린 것으로 기록해요.")) {
+        var payPatch = null, cpNew = null, cp0 = (s.coursePay || {})[F.courseId];
+        if (cp0 && !cp0.refund) { // 과목별 결제: 이 과목 결제에서만 취소
+          var rf = { amount: rec.amount, at: rec.at, by: rec.by, used: RCx.used, hours: RCx.hoursUsed, basis: RCx.basis, until: F.date || formatDateKey(new Date()) };
+          if (rec.amount > (cp0.amount || 0)) { alert("환불 금액이 이 과목에 낸 돈(" + won(cp0.amount) + ")보다 많아요."); return; }
+          if (rec.amount > 0 && cp0.via === "단말기" && cp0.approvalNo && CardTerm.on() && confirm("이 과목은 단말기(" + (cp0.method || "카드") + ")로 냈어요.\n" + won(rec.amount) + "을 단말기로 카드 취소할까요?" + (rec.amount < cp0.amount ? " (부분취소)" : "") + "\n\n[취소]를 누르면 현금 등으로 따로 돌려드린 것으로 기록해요.")) {
+            var r1 = await CardTerm.cancel({ amount: rec.amount, approvalNo: cp0.approvalNo, approvedAt: cp0.approvedAt, partial: rec.amount < cp0.amount, name: s.name });
+            if (!r1.ok) { alert("💳 카드 취소가 안 됐어요\n\n" + r1.msg); return; }
+            rf.cancelNo = r1.cancelNo; rec.cancelNos = [r1.cancelNo]; if (r1.test) rec.test = true; rec.method = cp0.method || "카드";
+          } else if (rec.amount > 0) rec.method = cp0.via === "단말기" ? "현금" : (cp0.method || "현금");
+          cpNew = JSON.parse(JSON.stringify(s.coursePay || {})); cpNew[F.courseId] = Object.assign({}, cp0, { refund: rf });
+        }
+        else if (rec.amount > 0 && s.payment && s.payment.via === "단말기" && !s.payment.perCourse && CardTerm.on() && confirm("이 분은 단말기(" + (s.payment.method || "카드") + ")로 냈어요.\n" + won(rec.amount) + "을 단말기로 카드 취소할까요?\n\n[취소]를 누르면 현금 등으로 따로 돌려드린 것으로 기록해요.")) {
           var cr = await termCancelAmount(s, rec.amount, true);
           if (!cr.ok) { alert("💳 카드 취소가 안 됐어요\n\n" + cr.msg + (cr.done ? "\n(" + won(cr.done) + "만 취소됨 — 그 금액으로 기록해요)" : "")); if (!cr.done) return; rec.amount = cr.done; }
           rec.method = s.payment.method || "카드"; rec.cancelNos = cr.nos; if (cr.test) rec.test = true; payPatch = cr.payment;
         }
         try {
           var rp = { courseIds: (s.courseIds || []).filter(function (x) { return x !== F.courseId; }), courseNames: (s.courseNames || []).filter(function (x, k) { return k !== idx; }), refunds: (s.refunds || []).concat([rec]) }; if (payPatch) rp.payment = payPatch;
+          if (cpNew) Object.assign(rp, cpPatch(s, cpNew, rp.courseIds));
           await upd(s.id, rp);
           pushWorkLog(rec.type + ": " + s.name + " - " + cname, 1);
           state.refundUi.form = null;
@@ -9299,9 +9418,10 @@ tr.ld-man td { background: #FFFBEB; }
   }
   // 수업 날짜별 시간: 개강일 ~ (과목 종강일 또는 학기 종강일), 휴관일·휴강 빼고 보강 더함
   function courseSessions(c) {
-    var end = c.classEndDate || (state.termCfg || {}).classEnd;
-    if (!c || !c.classStartDate || !end) return null;
-    var cc = Object.assign({}, c, { classEndDate: end });
+    if (!c) return null;
+    var T = state.termCfg || {}, start = c.classStartDate || T.classStart, end = c.classEndDate || T.classEnd;
+    if (!start || !end || !courseSlotList(c).length) return null;
+    var cc = Object.assign({}, c, { classStartDate: start, classEndDate: end });
     return getClassDatesForCourse(cc, []).map(function (d) { return { key: formatDateKey(d), h: slotHoursOn(c, d) }; });
   }
   function courseHours(c) { var S = courseSessions(c); return S ? Math.round(S.reduce(function (t, x) { return t + x.h; }, 0) * 100) / 100 : null; }
@@ -9311,10 +9431,12 @@ tr.ld-man td { background: #FFFBEB; }
   // 환불: 그날까지 진행된 수업 시간만큼 빼고 돌려드림
   function heldHours(c, untilKey) { var S = courseSessions(c); if (!S) return null; return Math.round(S.filter(function (x) { return x.key <= untilKey; }).reduce(function (t, x) { return t + x.h; }, 0) * 100) / 100; }
   function attendedHours(s, c) { var S = courseSessions(c), A = ((s.attendance || {})[c.id]) || {}; if (!S) return null; return S.filter(function (x) { return A[x.key]; }).reduce(function (t, x) { return t + x.h; }, 0); }
+  function refundBasis() { return (state.termCfg || {}).refundBasis === "attended" ? "attended" : "held"; }
   function refundCalc(s, c, untilKey) {
-    var fee = isFreeMember(s) && hasCert(s) && !wantsToPay(s) ? 0 : feeOf(c), held = heldHours(c, untilKey), rate = feeRate();
-    var used = held == null ? null : Math.min(fee, Math.round(held * rate));
-    return { fee: fee, held: held, used: used, att: attendedHours(s, c), refund: used == null ? null : Math.max(0, fee - used), paid: isPaid(s), rate: rate, sessions: (courseSessions(c) || []).length };
+    var cp = cpOf(s, c.id), fee = cp ? (cp.amount || 0) : feeFor(s, c), held = heldHours(c, untilKey), att = attendedHours(s, c), rate = feeRate(), basis = refundBasis();
+    if (att != null && held != null && basis === "attended") { var S = courseSessions(c) || [], A = ((s.attendance || {})[c.id]) || {}; att = S.filter(function (x) { return x.key <= untilKey && A[x.key]; }).reduce(function (t, x) { return t + x.h; }, 0); }
+    var hrsUsed = basis === "attended" ? att : held, used = hrsUsed == null ? null : Math.min(fee, Math.round(hrsUsed * rate));
+    return { fee: fee, held: held, att: att, used: used, hoursUsed: hrsUsed, basis: basis, refund: used == null ? null : Math.max(0, fee - used), paid: !!cp, cp: cp, rate: rate, sessions: (courseSessions(c) || []).length };
   }
   function hrs(h) { return (Math.round(h * 10) / 10) + "시간"; }
   function payLines(s) {
@@ -9456,13 +9578,20 @@ tr.ld-man td { background: #FFFBEB; }
       },
       // 영수증
       printReceiptFor: function (sid) {
-        var s = state.submissions.find(function (x) { return x.id === sid; }); if (!s || !isPaid(s)) return;
-        var lines = payLines(s), total = lines.reduce(function (t, l) { return t + l.fee + l.mat; }, 0), cfg = certCfg();
-        var paidAt = new Date(s.payment.paidAt);
+        var s = state.submissions.find(function (x) { return x.id === sid; }); if (!s) return;
+        var lines, cfg = certCfg(), payM, paidAt;
+        if (isLegacyPay(s)) { lines = payLines(s); payM = s.payment.method || ""; paidAt = new Date(s.payment.paidAt); }
+        else { // 과목별 결제: 낸 과목만, 과목마다 방법·날짜
+          var E = (s.courseIds || []).map(function (id) { var cp = (s.coursePay || {})[id]; return cp && !cp.refund ? { id: id, cp: cp } : null; }).filter(Boolean); if (!E.length) return;
+          lines = E.map(function (e) { return { name: e.cp.courseName || (courseById(e.id) || {}).name || "", fee: e.cp.amount || 0, mat: 0, id: e.id, m: e.cp.method }; });
+          payM = E.map(function (e) { return e.cp.method; }).filter(function (v, k, a) { return a.indexOf(v) === k; }).join("·");
+          paidAt = new Date(E.map(function (e) { return e.cp.paidAt; }).sort().pop());
+        }
+        var total = lines.reduce(function (t, l) { return t + l.fee + l.mat; }, 0);
         var one = function (copy) {
           return '<div class="rc"><div class="rt">영 수 증 <small>(' + copy + ')</small></div><table><tr><th>성명</th><td>' + esc(s.name) + '</td><th>연락처</th><td>' + esc(s.phone || "") + '</td></tr>' +
-            '<tr><th>납부일</th><td>' + paidAt.getFullYear() + '. ' + (paidAt.getMonth() + 1) + '. ' + paidAt.getDate() + '.</td><th>납부방법</th><td>' + esc(s.payment.method || "") + '</td></tr></table>' +
-            '<table class="ln"><tr><th>과목</th><th>수업 시간</th><th>수강료</th></tr>' + lines.map(function (l, k) { var c = courseById((s.courseIds || [])[k]), h = c ? courseHours(c) : null; return '<tr><td>' + esc(l.name) + '</td><td>' + (h != null ? hrs(h) : '-') + '</td><td>' + won(l.fee) + '</td></tr>'; }).join('') +
+            '<tr><th>납부일</th><td>' + paidAt.getFullYear() + '. ' + (paidAt.getMonth() + 1) + '. ' + paidAt.getDate() + '.</td><th>납부방법</th><td>' + esc(payM) + '</td></tr></table>' +
+            '<table class="ln"><tr><th>과목</th><th>수업 시간</th><th>수강료</th></tr>' + lines.map(function (l, k) { var c = courseById(l.id || (s.courseIds || [])[k]), h = c ? courseHours(c) : null; return '<tr><td>' + esc(l.name) + '</td><td>' + (h != null ? hrs(h) : '-') + '</td><td>' + won(l.fee) + '</td></tr>'; }).join('') +
             '<tr class="tot"><td>합계</td><td colspan="2">' + won(total) + '</td></tr></table><div class="rs">위 금액을 정히 영수합니다.</div>' +
             '<div class="rg">' + esc(cfg.signer || (state.branding.name + "장")) + (cfg.seal ? '<img src="' + cfg.seal + '">' : ' (인)') + '</div></div>';
         };
@@ -9555,7 +9684,7 @@ tr.ld-man td { background: #FFFBEB; }
     certs: ["출석률 기준(기본 80%) 이상인 분을 자동으로 골라 수료증을 일괄 인쇄해요.", "문구·발급자·번호를 바꾸고 직인 이미지를 올릴 수 있어요 (영수증에도 같이 쓰여요)."],
     instructors: ["월을 고르면 강사별 수업일·출석 기록·연인원이 나와요.", "강사 이름은 과목 관리의 '강사' 칸에서 가져와요.", "'엑셀 (정산용)'으로 강사비 정산 자료를 받아요."],
     demand: ["후보 수업을 적고 '조사 열기'를 누르면 접수 첫 화면에 버튼이 생겨요.", "결과는 순위와 희망 시간대로 보여줘요. 다음 학기 과목을 정할 때 써요."],
-    courses: ["과목을 추가·수정해요. 요일·시간, 장소, 강사, 정원, 개강일, 수강료·재료비, 안내사항을 적어요.", "'🖼️ 사진'으로 과목 사진을 넣으면 어르신 과목 고르는 화면에 크게 나와요.", "엑셀로 한꺼번에 넣으려면 '엑셀 연동' 메뉴를 써요."],
+    courses: ["과목을 추가·수정해요. 요일·시간, 장소, 강사, 정원, 개강일, 안내사항을 적어요. 수강료는 수업 시간 × 1시간당 단가로 자동 계산돼요 (맨 위 📐 수강료 자동 계산).", "'🖼️ 사진'으로 과목 사진을 넣으면 어르신 과목 고르는 화면에 크게 나와요.", "엑셀로 한꺼번에 넣으려면 '엑셀 연동' 메뉴를 써요."],
     calendar: ["월별 수업 달력을 보고 이미지로 내려받아요.", "'어르신 배포용 주간 시간표'로 큰 글씨 시간표를 만들어 인쇄해요."],
     exclusion: ["같이 신청하면 안 되는 과목들(같은 과목 초급·중급 등)을 묶어둬요.", "묶인 과목은 어르신 화면에서 하나를 고르면 나머지가 막혀요."],
     formfields: ["접수 1단계에서 받을 항목(생년월일, 회원번호 등)을 켜고 끄거나 이름을 바꿔요."],
