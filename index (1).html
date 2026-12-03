@@ -1830,6 +1830,14 @@
   .adm2 .mn-f > span i { font-style: normal; font-size: 10.5px; font-weight: 800; background: #FBE7A1; color: #7A5A00; padding: 1px 6px; border-radius: 5px; margin-left: 4px; }
   .adm2 .mn-ocr { font-size: 12.5px; padding: 8px 10px; border-radius: 9px; background: #F4F7FB; color: #344054; } .adm2 .mn-ocr.busy { background: #EAF1FB; color: #1D5FB4; animation: lotPulse 1.2s ease-in-out infinite; } .adm2 .mn-ocr.err { background: #FDECEC; color: #B4383C; }
   .adm2 .mn-ocr summary { cursor: pointer; } .adm2 .mn-ocr pre { white-space: pre-wrap; font-size: 11.5px; max-height: 160px; overflow: auto; background: #fff; border: 1px solid #EAECF0; border-radius: 8px; padding: 8px; margin: 8px 0 0; font-family: inherit; }
+
+  .adm2 .mn-crop { display: block; max-width: 100%; max-height: 54px; object-fit: contain; object-position: left center; background: #fff; border: 1px dashed #D0D5DD; border-radius: 7px; padding: 2px 4px; margin-bottom: 3px; }
+  .adm2 .mn-ccrops { display: flex; flex-direction: column; gap: 3px; padding: 6px; background: #FAFBFC; border: 1px dashed #D0D5DD; border-radius: 10px; }
+  .adm2 .mn-ccrops div { display: flex; align-items: center; gap: 6px; } .adm2 .mn-ccrops b { width: 18px; font-size: 12px; color: #98A2B3; text-align: center; }
+  .adm2 .mn-ccrops img { flex: 1; min-width: 0; max-height: 42px; object-fit: contain; object-position: left center; background: #fff; border-radius: 5px; }
+  .adm2 .mn-tip { font-size: 11px; color: #98A2B3; font-weight: 600; margin-left: 4px; }
+  .adm2 .mn-chip.first { box-shadow: 0 0 0 2px #1E4D3A; } .adm2 .mn-chip.first::after { content: "Enter"; font-size: 10px; font-weight: 800; color: #1E4D3A; margin-top: 2px; }
+  .adm2 .mn-selc { display: flex; flex-wrap: wrap; gap: 5px; } .adm2 .mn-selc span { font-size: 12.5px; font-weight: 700; background: #1E4D3A; color: #fff; padding: 3px 6px 3px 10px; border-radius: 999px; } .adm2 .mn-selc a { cursor: pointer; opacity: .75; margin-left: 2px; padding: 0 4px; }
 </style>
 </head>
 <body>
@@ -2036,7 +2044,7 @@
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-03-ocr2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-03-form19"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -4181,8 +4189,9 @@
     if (want + 1 < M.n) mnPageUrl(want + 1).catch(function () {});
   }
   function mnApplySearch() {
-    var q = ((mnS().draft || {})._q || "").trim().toLowerCase();
-    Array.prototype.forEach.call(document.querySelectorAll(".mn-chips .mn-chip"), function (el) { el.style.display = !q || el.dataset.q.indexOf(q) !== -1 || el.classList.contains("on") ? "" : "none"; });
+    var q = ((mnS().draft || {})._q || "").trim().toLowerCase(), qn = q.replace(/\s/g, ""), cho = /^[ㄱ-ㅎ]+$/.test(qn);
+    Array.prototype.forEach.call(document.querySelectorAll(".mn-chips .mn-chip"), function (el) { var hit = !q || (cho ? (el.dataset.c || "").replace(/\s/g, "").indexOf(qn) !== -1 : el.dataset.q.replace(/\s/g, "").indexOf(qn) !== -1); el.style.display = hit || el.classList.contains("on") ? "" : "none"; el.classList.toggle("first", false); });
+    if (q) { var f1 = Array.prototype.find.call(document.querySelectorAll(".mn-chips .mn-chip"), function (el) { return el.style.display !== "none" && !el.classList.contains("on"); }); if (f1) f1.classList.add("first"); }
     if (mnS().n) mnShowPage(); else mnWatchList();
   }
   async function mnFingerprint(files) {
@@ -4249,6 +4258,47 @@
     }
     return out;
   }
+  // 📋 복지관 수강신청서(J-19) 양식 인식: 표의 가로줄을 찾아 칸 위치를 잡고, ✓ 표시는 잉크 양으로 판단해요.
+  //    손글씨(이름·전화·과목)는 잘라서 입력칸 옆에 보여줘요 — 손글씨 자동 인식은 틀리기 쉬워서 쓰지 않아요.
+  function mnGray(cv) { var g = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, n = cv.width * cv.height, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = (g[i * 4] * 0.3 + g[i * 4 + 1] * 0.59 + g[i * 4 + 2] * 0.11) < 145 ? 1 : 0; return a; }
+  function mnDetectForm(cv) {
+    var W = cv.width, H = cv.height, d = mnGray(cv);
+    var y0 = Math.round(H * 0.12), y1 = Math.round(H * 0.72), cols = new Float32Array(W);
+    for (var y = y0; y < y1; y++) for (var x = 0; x < W; x++) cols[x] += d[y * W + x];
+    var vx = []; for (var x2 = Math.round(W * 0.03); x2 < Math.round(W * 0.97); x2++) if (cols[x2] / (y1 - y0) > 0.45) vx.push(x2);   // 스캔 가장자리 선은 빼요
+    if (vx.length < 2) return null;
+    var L = vx[0], R = vx[vx.length - 1]; if (R - L < W * 0.6) return null;
+    var lines = [], last = -9;
+    for (var y3 = Math.round(H * 0.08); y3 < Math.round(H * 0.8); y3++) {
+      var c = 0; for (var x3 = L; x3 < R; x3++) c += d[y3 * W + x3];
+      if (c / (R - L) > 0.27) { if (y3 - last > 4) lines.push(y3); last = y3; }
+    }
+    if (lines.length < 9) return null;
+    var rows = lines.slice(0, 9), unit = (rows[8] - rows[0]) / 8.6;
+    for (var k = 1; k < 9; k++) { var gp = rows[k] - rows[k - 1]; if (gp < unit * 0.6 || gp > unit * 1.6) return null; }
+    return { W: W, H: H, d: d, L: L, R: R, rows: rows, after: lines.slice(9) };
+  }
+  function mnCrop(cv, x0, y0, x1, y1) { var w = Math.max(1, Math.round(x1 - x0)), h = Math.max(1, Math.round(y1 - y0)), c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(cv, x0, y0, w, h, 0, 0, w, h); return c.toDataURL("image/jpeg", 0.85); }
+  function mnFormRead(cv) {
+    var F = mnDetectForm(cv); if (!F) return null;
+    var Wt = F.R - F.L, X = function (a) { return F.L + a * Wt; }, r = F.rows, pad = 3;
+    var band = function (i) { return [r[i] + pad, r[i + 1] - pad]; };
+    var crop = function (i, a, b) { var bb = band(i); return mnCrop(cv, X(a), bb[0], X(b), bb[1]); };
+    var ink = function (i, fr) { var cx = Math.round(X(fr)), s0 = Math.round(Wt * 0.03), s1 = Math.round(Wt * 0.011), bb = band(i), n = 0; for (var y = bb[0]; y < bb[1]; y++) for (var x = cx - s0; x < cx + s1; x++) n += F.d[y * F.W + x]; return n; };
+    var pick = function (i, a, b, la, lb) { var A = ink(i, a), B = ink(i, b); if (A > B * 1.25 && A - B > 18) return la; if (B > A * 1.25 && B - A > 18) return lb; return ""; };
+    var out = { crops: { c: [0, 1, 2, 3].map(function (i) { return crop(i, 0.19, 0.999); }), name: crop(4, 0.155, 0.475), phone: crop(4, 0.63, 0.999), memno: crop(5, 0.155, 0.475) },
+      gender: pick(5, 0.717, 0.892, "남", "여"), route: pick(6, 0.31, 0.697, "방문", "전화"), memberType: pick(7, 0.31, 0.697, "유료회원", "무료회원") };
+    var tb = r[8] + (F.after.length ? 0 : 0), dl = F.after.filter(function (y) { return y > r[8] + 20; });
+    if (dl.length >= 2) { var top = dl[dl.length - 2], bot = dl[dl.length - 1], h = bot - top; out.crops.date = mnCrop(cv, X(0.5), top + h * 0.27, X(0.95), top + h * 0.5); }
+    return out;
+  }
+  async function mnPageCanvas(i) {
+    if (_mnPdf) return await mnOcrImage(i);
+    var img = new Image(); img.src = _mnImgs[i]; await img.decode();
+    var sc = Math.min(1, 1250 / img.naturalWidth), cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+    var g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height); return cv;
+  }
+  function mnCho(t) { var C = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"; return String(t || "").replace(/[가-힣]/g, function (ch) { return C[Math.floor((ch.charCodeAt(0) - 0xAC00) / 588)]; }).replace(/\s/g, ""); }
   async function mnTess() {
     if (!_tessP) _tessP = (async function () {
       await loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", function () { return !!window.Tesseract; });
@@ -4274,8 +4324,11 @@
       if (_mnOcr[i]) return _mnOcr[i];
       var text = "", via = "";
       if (_mnPdf) { try { var pg = await _mnPdf.getPage(i + 1), tc = await pg.getTextContent(); text = tc.items.map(function (x) { return x.str + (x.hasEOL ? "\n" : " "); }).join(""); if (text.replace(/\s/g, "").length >= 6) via = "pdf"; else text = ""; } catch (e) {} }
-      if (!via) { state.mnOcrLoading = !_tessP; var w = await mnTess(); state.mnOcrLoading = false; var r = await w.recognize(await mnOcrImage(i)); text = (r && r.data && r.data.text) || ""; via = "ocr"; }
-      var res = { text: text, via: via, f: mnParse(text, state.courses) };
+      var form = null;
+      if (!via) { var cvs = await mnPageCanvas(i); form = mnFormRead(cvs);
+        if (form) via = "form";
+        else { state.mnOcrLoading = !_tessP; var w = await mnTess(); state.mnOcrLoading = false; var r = await w.recognize(_mnPdf ? cvs : _mnImgs[i]); text = (r && r.data && r.data.text) || ""; via = "ocr"; } }
+      var res = { text: text, via: via, form: form, f: form ? { memberType: form.memberType, gender: form.gender, route: form.route } : mnParse(text, state.courses) };
       if (sess === _mnSess) _mnOcr[i] = res;
       return res;
     });
@@ -4291,6 +4344,8 @@
       var D = mnS().draft, F = R.f; D._auto = D._auto || {};
       ["name", "phone", "birth", "userNum"].forEach(function (k) { if (F[k] && !D[k]) { D[k] = F[k]; D._auto[k] = 1; } });
       if (F.memberType && !((D.custom || {})["회원구분"])) { D.custom = D.custom || {}; D.custom["회원구분"] = F.memberType; D._auto.memberType = 1; }
+      if (F.gender && !((D.custom || {})["성별"])) { D.custom = D.custom || {}; D.custom["성별"] = F.gender; D._auto.gender = 1; }
+      if (F.route && !((D.custom || {})["신청경로"])) { D.custom = D.custom || {}; D.custom["신청경로"] = F.route + " 신청"; D._auto.route = 1; }
       if (F.courseIds && F.courseIds.length && !(D.courseIds || []).length) { D.courseIds = F.courseIds.slice(); D._auto.courses = 1; }
       D._ocr = R; render();
       var nx = mnFindNext(i); if (nx !== -1 && !_mnOcr[nx]) mnRecognize(nx).catch(function () {});   // 다음 장은 미리 읽어둬요
@@ -4308,6 +4363,10 @@
       await _fsSetDoc(doc(db, "manual_batches", M.bid), { sharedFile: null, shredAt: new Date().toISOString(), shredBy: currentStaffName() || "", shredAuto: true }, { merge: true });
       logAdminAction("수기 접수 PDF 자동 파기", (M.file || "") + (ok ? "" : " (폴더 파일은 이미 없음)")); showToast("🗑 입력이 끝나서 공용폴더의 스캔 PDF를 파기했어요");
     }
+  }
+  function mnSegHtml(label, opts, auto) {
+    var cur = ((mnS().draft || {}).custom || {})[label] || "";
+    return '<div class="mn-f' + (auto ? ' auto' : '') + '"><span>' + label + (auto ? ' <i>자동 · 확인</i>' : '') + '</span><div class="mn-seg">' + opts.map(function (o) { return '<button type="button" class="' + (cur === o ? 'on' : '') + '" onclick="App.mnSetCustom(\'' + label + '\', \'' + o + '\', true)">' + o + '</button>'; }).join('') + '</div></div>';
   }
   function renderManualTab() {
     var M = mnS(), D = M.draft || {};
@@ -4337,11 +4396,13 @@
     var sel = D.courseIds || [];
     var chips = state.courses.map(function (c) {
       var on = sel.indexOf(c.id) !== -1, cap = parseInt(c.capacity, 10), n = counts[c.id] || 0, full = cap > 0 && n >= cap;
-      return '<button type="button" class="mn-chip' + (on ? ' on' : '') + (full ? ' full' : '') + '" data-q="' + esc((c.name + " " + (c.instructor || "") + " " + (c.category || "")).toLowerCase()) + '" onclick="App.mnToggleCourse(\'' + c.id + '\')"><b>' + (on ? '✓ ' : '') + esc(c.name) + '</b><small>' + esc(courseSlotsText(c)) + ' · ' + n + (cap > 0 ? '/' + cap : '') + '명' + (full ? ' · 마감' : '') + '</small></button>';
+      return '<button type="button" class="mn-chip' + (on ? ' on' : '') + (full ? ' full' : '') + '" data-q="' + esc((c.name + " " + (c.instructor || "") + " " + (c.category || "")).toLowerCase()) + '" data-c="' + esc(mnCho(c.name) + " " + mnCho(c.instructor || "")) + '" onclick="App.mnToggleCourse(\'' + c.id + '\')"><b>' + (on ? '✓ ' : '') + esc(c.name) + '</b><small>' + esc(courseSlotsText(c)) + ' · ' + n + (cap > 0 ? '/' + cap : '') + '명' + (full ? ' · 마감' : '') + '</small></button>';
     }).join('');
     var AU = D._auto || {};
-    var inp = function (id, key, label, ph, type) { return '<label class="mn-f' + (AU[key] ? ' auto' : '') + '"><span>' + label + (AU[key] ? ' <i>자동 · 확인</i>' : '') + '</span><input id="' + id + '" type="' + (type || "text") + '" value="' + esc(D[key] || "") + '" placeholder="' + (ph || "") + '" oninput="App.mnSet(\'' + key + '\', this.value)" autocomplete="off"></label>'; };
+    var FC = (D._ocr && D._ocr.form && D._ocr.form.crops) || null, cropOf = { name: FC && FC.name, phone: FC && FC.phone, userNum: FC && FC.memno };
+    var inp = function (id, key, label, ph, type) { return '<label class="mn-f' + (AU[key] ? ' auto' : '') + '"><span>' + label + (AU[key] ? ' <i>자동 · 확인</i>' : '') + '</span>' + (cropOf[key] ? '<img class="mn-crop" src="' + cropOf[key] + '" alt="">' : '') + '<input id="' + id + '" type="' + (type || "text") + '" value="' + esc(D[key] || "") + '" placeholder="' + (ph || "") + '" oninput="App.mnSet(\'' + key + '\', this.value)" autocomplete="off"></label>'; };
     var R0 = D._ocr, ocrLine = !M.auto ? '' : (M.ocrBusy === cur ? '<div class="mn-ocr busy">🔎 ' + (state.mnOcrLoading ? '글자 인식 도구 준비 중… (처음 한 번 약 10MB)' : '글자를 읽는 중…') + '</div>' :
+      R0 && R0.via === "form" ? '<div class="mn-ocr">📋 <b>수강신청서 양식</b>을 알아봤어요 — ✓표시 자동: <b>' + ([AU.gender ? "성별" : "", AU.route ? "신청경로" : "", AU.memberType ? "회원구분" : ""].filter(Boolean).join(", ") || "없음") + '</b> · 손글씨는 칸 위 사진을 보고 입력하세요</div>' :
       R0 ? '<details class="mn-ocr"><summary>🔎 ' + (R0.via === "pdf" ? 'PDF 안의 글자를 그대로 읽었어요' : '사진에서 글자를 읽었어요 (손글씨는 틀릴 수 있어요)') + ' — 자동으로 채운 칸: <b>' + (Object.keys(AU).map(function (k) { return ({ name: "이름", phone: "전화", birth: "생년월일", userNum: "이용자번호", memberType: "회원구분", courses: "과목" })[k]; }).join(", ") || "없음") + '</b>' + (R0.f.courseNote ? ' · ' + esc(R0.f.courseNote) : '') + '</summary><pre>' + esc(R0.text.slice(0, 1500)) + '</pre></details>' :
       M.ocrErr ? '<div class="mn-ocr err">글자 인식을 못 했어요: ' + esc(M.ocrErr) + '</div>' : '');
     var mt = (D.custom || {})["회원구분"] || "";
@@ -4367,10 +4428,13 @@
           (st0.st === "saved" ? '<div class="mn-savedmsg">✔ 이 장은 ' + (st0.by === me ? '' : esc(st0.by) + '님이 ') + '이미 저장했어요. 다시 입력하면 <b>한 건 더</b> 추가돼요.</div>' : '') +
           (st0.st === "busy" ? '<div class="mn-dup">🖊 <b>' + esc(st0.by) + '</b>님이 지금 이 장을 입력하고 있어요. 겹치지 않게 <a class="mb-link" onclick="App.mnNext()">다른 장으로</a> 가세요.</div>' : '') +
           ocrLine + '<div class="mn-row">' + inp("mnName", "name", "이름 *", "홍길동") + inp("mnPhone", "phone", "전화번호", "010-0000-0000", "tel") + '</div>' +
-          '<div class="mn-row">' + inp("mnBirth", "birth", "생년월일", "예: 450101") + inp("mnUser", "userNum", "이용자번호", "모르면 비움") + '</div>' +
+          '<div class="mn-row">' + inp("mnUser", "userNum", "회원번호 · 이용자번호", "모르면 비움") + inp("mnBirth", "birth", "생년월일", "예: 450101") + '</div>' +
+          (FC ? '<div class="mn-row">' + mnSegHtml("성별", ["남", "여"], AU.gender) + mnSegHtml("신청경로", ["방문 신청", "전화 신청"], AU.route) + '</div>' : '') +
           '<div class="mn-f' + (AU.memberType ? ' auto' : '') + '"><span>회원 구분' + (AU.memberType ? ' <i>자동 · 확인</i>' : '') + '</span><div class="mn-seg">' + MEMBER_TYPES.map(function (t) { return '<button type="button" class="' + (mt === t ? 'on' : '') + '" onclick="App.mnSetCustom(\'회원구분\', \'' + t + '\', true)">' + t + '</button>'; }).join('') + '</div></div>' +
           (customs ? '<div class="mn-row wrap">' + customs + '</div>' : '') +
-          '<div class="mn-f' + (AU.courses ? ' auto' : '') + '"><span>신청 과목 * <em>' + sel.length + '개 선택</em>' + (AU.courses ? ' <i>자동 · 확인</i>' : '') + '</span><input id="mnQ" class="mn-q" placeholder="과목·강사 이름으로 찾기" value="' + esc(D._q || "") + '" oninput="App.mnSet(\'_q\', this.value); mnApplySearchG()"></div>' +
+          (FC ? '<div class="mn-ccrops">' + FC.c.map(function (u, k) { return '<div><b>' + (k + 1) + '</b><img src="' + u + '" alt=""></div>'; }).join('') + '</div>' : '') +
+          '<div class="mn-f' + (AU.courses ? ' auto' : '') + '"><span>신청 과목 * <em>' + sel.length + '개 선택</em>' + (AU.courses ? ' <i>자동 · 확인</i>' : '') + ' <small class="mn-tip">초성(ㅅㅁㅌ)으로 찾고 Enter</small></span><input id="mnQ" class="mn-q" placeholder="과목·강사 이름 또는 초성으로 찾기 → Enter로 선택" value="' + esc(D._q || "") + '" oninput="App.mnSet(\'_q\', this.value); mnApplySearchG()" onkeydown="if(event.key===\'Enter\'&&!event.ctrlKey&&!event.metaKey){event.preventDefault();App.mnPickFirst();}"></div>' +
+          (sel.length ? '<div class="mn-selc">' + sel.map(function (id) { var c = courseById(id); return c ? '<span>' + esc(c.name) + ' <a onclick="App.mnToggleCourse(\'' + id + '\')">✕</a></span>' : ''; }).join('') + '</div>' : '') +
           '<div class="mn-chips">' + chips + '</div>' +
           '<label class="mn-ck"><input type="checkbox" id="mnConsent" ' + (D.consent === false ? '' : 'checked') + ' onchange="App.mnSet(\'consent\', this.checked)"> 신청서에 개인정보 수집·이용 <b>서면 동의(서명)</b>가 있어요</label>' +
           (dup.length ? '<div class="mn-dup">⚠️ 이미 접수된 분이 있어요: ' + dup.slice(0, 3).map(function (x) { return esc(x.name) + ' (' + esc(x.phone || "-") + ' · ' + esc((x.courseNames || []).join(", ")) + ')'; }).join(' / ') + '</div>' : '') +
@@ -6851,7 +6915,8 @@
       sfUnlink: async function () { if (!confirm("이 PC의 공용폴더 연결을 해제할까요? (폴더의 파일은 지워지지 않아요)")) return; try { await idbReq((await idbStore("readwrite")).delete("shareDir")); } catch (e) {} state.shareDir = null; state.shareDirName = ""; state.shareFiles = null; state.localPhotos = null; render(); },
       mnZoom: function () { var M = mnS(); M.zoom = !M.zoom; render(); },
       mnSet: function (k, v) { var D0 = mnS().draft; D0[k] = v; if (D0._auto && D0._auto[k]) { delete D0._auto[k]; var lb = document.getElementById({ name: "mnName", phone: "mnPhone", birth: "mnBirth", userNum: "mnUser" }[k]); if (lb && lb.parentNode) { lb.parentNode.classList.remove("auto"); var ii = lb.parentNode.querySelector("span i"); if (ii) ii.remove(); } } if (k === "name" || k === "phone") { clearTimeout(window._mnDupT); window._mnDupT = setTimeout(render, 700); } },
-      mnSetCustom: function (k, v, rr) { var D = mnS().draft; D.custom = D.custom || {}; D.custom[k] = v; if (k === "회원구분" && D._auto) delete D._auto.memberType; if (rr) render(); },
+      mnSetCustom: function (k, v, rr) { var D = mnS().draft; D.custom = D.custom || {}; D.custom[k] = v; if (D._auto) { if (k === "회원구분") delete D._auto.memberType; if (k === "성별") delete D._auto.gender; if (k === "신청경로") delete D._auto.route; } if (rr) render(); },
+      mnPickFirst: function () { var el = document.querySelector(".mn-chips .mn-chip.first"); if (!el) return; var id = (el.getAttribute("onclick").match(/'([^']+)'/) || [])[1]; if (!id) return; var D = mnS().draft; D._q = ""; App.mnToggleCourse(id); setTimeout(function () { var q = document.getElementById("mnQ"); if (q) { q.value = ""; q.focus(); } mnApplySearch(); }, 0); },
       mnSetDate: function (v) { mnS().date = v || formatDateKey(new Date()); },
       mnToggleCourse: function (id) { if (mnS().draft._auto) delete mnS().draft._auto.courses; var D = mnS().draft, a = D.courseIds = D.courseIds || [], i = a.indexOf(id); if (i === -1) a.push(id); else a.splice(i, 1); render(); },
       mnSkip: async function () { var M = mnS(); if (mnStat(M.i).st === "busy" && !confirm("다른 직원이 입력 중인 장이에요. 그래도 건너뜀으로 표시할까요?")) return; var pg = mnPages(); pg[M.i] = { status: "skipped", by: currentStaffName() || "", at: new Date().toISOString() }; await mnMark(M.i, { status: "skipped" }); App.mnNext(true); },
