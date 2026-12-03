@@ -2084,7 +2084,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   const firebaseApp = initializeApp(firebaseConfig);
   // 🛡 App Check: 우리 사이트(진짜 키오스크·관리자 화면)에서 온 요청만 Firebase가 받도록 해요.
   //    Fraud Defense(reCAPTCHA Enterprise) 사이트 키를 아래에 넣으면 켜져요. (비어 있으면 꺼진 상태로 기존처럼 동작)
-  var APPCHECK_SITE_KEY = "6LckFz4uAAAAAJ0dAtjzccyhHpeHL-xCfS8i-wVh";
+  var APPCHECK_SITE_KEY = "6LcCGT4uAAAAAB9ipJ58e40nvFGyCAarAayXBRhK";
   if (APPCHECK_SITE_KEY) {
     var _appCheck = null;
     try { _appCheck = initializeAppCheck(firebaseApp, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
@@ -2303,7 +2303,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-03-shield2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-03-appcheck"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
