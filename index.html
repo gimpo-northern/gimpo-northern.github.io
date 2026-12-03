@@ -2303,7 +2303,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-03-appcheck"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-03-appcheck2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -15195,15 +15195,16 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       if (role === "master" && !confirm("[" + id + "]에게 최고관리자 권한으로 발급할까요?\n최고관리자는 계정 발급·정지·권한 변경을 포함한 모든 기능을 쓸 수 있어요.")) return;
       try {
         // 현재 로그인을 바꾸지 않도록 Firebase REST로 계정만 만들어요 (데스크톱과 같은 방식)
+        var acH = { "Content-Type": "application/json" }; try { if (_appCheck) acH["X-Firebase-AppCheck"] = (await getAppCheckToken(_appCheck)).token; } catch (e) {}
         var res = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + firebaseConfig.apiKey, {
-          method: "POST", headers: { "Content-Type": "application/json" },
+          method: "POST", headers: acH,
           body: JSON.stringify({ email: id + "@gimpo.com", password: pw, returnSecureToken: false })
         });
         var data = await res.json();
         if (!res.ok && data.error && data.error.message === "EMAIL_EXISTS") {
           // 🔐 이미 있는 계정은 '그 계정의 비밀번호'를 맞혀야만 직원으로 등록돼요 (누가 먼저 만들어둔 가짜 계정 차단)
           var opw = await askPassword("'" + id + "' 계정은 이미 있어요", "본인 계정이 맞는지 확인할게요. 그 계정의 현재 비밀번호를 입력하세요."); if (opw === null) { state.accountForm.busy = false; render(); return; }
-          var vr = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + firebaseConfig.apiKey, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: id + "@gimpo.com", password: opw, returnSecureToken: false }) });
+          var vr = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + firebaseConfig.apiKey, { method: "POST", headers: acH, body: JSON.stringify({ email: id + "@gimpo.com", password: opw, returnSecureToken: false }) });
           var vd = await vr.json();
           if (!vr.ok || !vd.localId) { alert("비밀번호가 맞지 않아 등록하지 않았어요.\n본인이 만든 계정이 아니라면 다른 아이디를 쓰세요."); pushWorkLog("기존 계정 등록 거부(비밀번호 불일치): " + id, 1); state.accountForm.busy = false; render(); return; }
           await setDoc(doc(db, "users", id), { role: role, status: "active", uid: vd.localId, nick: nick, realName: realName });
