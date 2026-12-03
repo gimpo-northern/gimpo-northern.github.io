@@ -1716,6 +1716,128 @@
 
   /* 화면 가로 폭 꽉 채우기 (오른쪽 회색 여백 없애기) */
   .adm2 .admin-body, .adm2 .adm-kpis, .adm2 .erp-home { max-width: none !important; width: 100%; box-sizing: border-box; }
+
+  /* ===== 🪪 회원 카드 ===== */
+  .adm2 .md-h { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; } .adm2 .md-h b { font-size: 15px; display: block; } .adm2 .md-h small { font-size: 12.5px; color: var(--pm-text3); }
+  .adm2 .md-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .adm2 .md-box { border: 1px solid var(--pm-line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; background: #FCFCFD; }
+  .adm2 .md-box > span { font-size: 12px; font-weight: 700; color: var(--pm-text2); } .adm2 .md-box > b { font-size: 17px; font-weight: 800; } .adm2 .md-box > b.ok { color: #1E7A4F; } .adm2 .md-box > b.no { color: #B45309; }
+  .adm2 .md-box small { font-size: 11.5px; color: var(--pm-text3); } .adm2 .md-box button { margin-top: 4px; }
+  .adm2 .md-go { background: #F3F8F5; border-color: #CFE2D7; } .adm2 .md-go .dk-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .adm2 .md-files { margin-top: 12px; } .adm2 .md-fh { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; } .adm2 .md-fh b { font-size: 13px; margin-right: auto; }
+  .adm2 .md-danger { color: #C2262B !important; border-color: #F3C2C4 !important; } .adm2 .md-danger:hover { background: #C2262B !important; color: #fff !important; }
+  .adm2 .mc-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0 12px; }
+  .adm2 .mc-bar select { height: 32px; border: 1px solid #D5D9E0; border-radius: 8px; padding: 0 8px; font-family: inherit; font-size: 12.5px; }
+  .adm2 .mc-chips { margin: 0; } .adm2 .mc-chips b { font-weight: 800; margin-left: 2px; } .adm2 .mc-cnt { margin-left: auto; font-size: 12px; color: var(--pm-text3); }
+  .adm2 .mc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .adm2 .mc { display: flex; gap: 14px; background: #fff; border: 1px solid var(--pm-line); border-radius: 16px; padding: 14px; box-shadow: var(--pm-shadow); transition: box-shadow .15s, transform .15s; }
+  .adm2 .mc:hover { box-shadow: 0 8px 22px rgba(16,24,40,0.09); transform: translateY(-1px); }
+  .adm2 .mc-ph { position: relative; width: 96px; height: 128px; border-radius: 12px; overflow: hidden; flex: none; background: linear-gradient(160deg, #EAF3EE, #D5E7DC); display: flex; align-items: center; justify-content: center; }
+  .adm2 .mc-ph img { width: 100%; height: 100%; object-fit: cover; } .adm2 .mc-ph span { font-size: 38px; font-weight: 800; color: #2F7A55; }
+  .adm2 .mc-cam { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(16,24,40,0.62); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .adm2 .mc-cam svg { width: 16px; height: 16px; } .adm2 .mc-cam:hover { background: #1E4D3A; }
+  .adm2 .mc-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .adm2 .mc-n { font-size: 17px; font-weight: 800; letter-spacing: -.3px; } .adm2 .mc-n small { font-size: 12px; font-weight: 600; color: var(--pm-text3); margin-left: 6px; }
+  .adm2 .mc-r { font-size: 12px; color: var(--pm-text2); font-variant-numeric: tabular-nums; } .adm2 .mc-p { font-size: 13px; color: var(--pm-text); font-variant-numeric: tabular-nums; }
+  .adm2 .mc-c { display: flex; flex-wrap: wrap; gap: 4px; } .adm2 .mc-c span { font-size: 11.5px; background: #F2F4F7; color: #475467; padding: 2px 7px; border-radius: 6px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm2 .mc-t { display: flex; gap: 6px; } .adm2 .mc-t span { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #F2F4F7; color: #475467; }
+  .adm2 .mc-t span.ok { background: #E5F2EA; color: #1E7A4F; } .adm2 .mc-t span.no { background: #FDECEC; color: #C2262B; }
+  .adm2 .mc-a { display: flex; gap: 6px; margin-top: auto; } .adm2 .mc-a button { flex: 1; height: 30px; border: 1px solid #D5D9E0; border-radius: 8px; background: #fff; font-family: inherit; font-size: 12.5px; font-weight: 700; color: #344054; cursor: pointer; }
+  .adm2 .mc-a button:hover { background: #1E4D3A; color: #fff; border-color: #1E4D3A; } .adm2 .mc-a button.d { flex: 0 0 56px; color: #C2262B; border-color: #F3C2C4; } .adm2 .mc-a button.d:hover { background: #C2262B; color: #fff; }
+  img.mb-av { object-fit: cover; padding: 0; }
+  @media (max-width: 900px) { .adm2 .md-grid { grid-template-columns: 1fr; } .adm2 .mc-grid { grid-template-columns: 1fr; } }
+
+  .adm2 .md-priv { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #F3F8F5; border: 1px solid #D5E7DC; font-size: 12.5px; color: #2F5A45; }
+  .pw-ov { position: fixed; inset: 0; z-index: 99995; background: rgba(16,24,40,0.45); display: flex; align-items: center; justify-content: center; }
+  .pw-box { width: min(380px, calc(100vw - 32px)); background: #fff; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 20px 50px rgba(16,24,40,0.25); }
+  .pw-box b { font-size: 16px; } .pw-box small { font-size: 12.5px; color: #667085; }
+  .pw-box input { height: 42px; border: 1px solid #D0D5DD; border-radius: 10px; padding: 0 12px; font-size: 16px; font-family: inherit; margin-top: 4px; }
+  .pw-box input:focus { outline: none; border-color: #1E4D3A; box-shadow: 0 0 0 3px rgba(30,77,58,0.12); }
+  .pw-box div { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+
+  .adm2 .sec-box, .sec-box { margin: 0 0 16px; padding: 14px 16px; border-radius: 12px; border: 1px solid #F5C98B; background: #FFFBF3; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: 13px; color: #344054; }
+  .sec-box.on { border-color: #CFE2D7; background: #F3F8F5; } .sec-box b { font-size: 14px; }
+
+  /* reCAPTCHA 배지: 버튼을 가리지 않도록 화면 왼쪽 아래에 작게 */
+  .grecaptcha-badge { left: 4px !important; right: auto !important; bottom: 4px !important; width: 70px !important; overflow: hidden !important; transform: scale(.75); transform-origin: left bottom; opacity: .55; z-index: 1 !important; }
+
+  .adm-login-join { margin-top: 14px; text-align: center; font-size: 13.5px; color: #6B7280; } .adm-login-join a { color: #1E4D3A; font-weight: 800; }
+  .su-done { font-size: 14.5px; line-height: 1.65; color: #374151; margin: 10px 0 4px; text-align: center; }
+  .rq-box { margin: 0 0 16px; padding: 14px 16px; border-radius: 12px; border: 1px solid #E4E7EC; background: #FCFCFD; } .rq-box.has { border-color: #F5C98B; background: #FFFBF3; }
+  .rq-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; } .rq-h b { font-size: 14.5px; } .rq-h small { font-size: 12px; color: #667085; width: 100%; }
+  .rq-n { background: #E5484D; color: #fff; font-size: 11.5px; font-weight: 800; padding: 1px 8px; border-radius: 9px; }
+  .rq-done { margin-top: 8px; font-size: 12px; color: #98A2B3; }
+
+  /* ===== ✍️ 수기 접수 ===== */
+  .src-badge { display: inline-block; margin-top: 3px; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 6px; background: #FBF0DC; color: #8A5A10; }
+  .adm2 .mn-drop { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 20px; border: 2px dashed #C9D6CE; border-radius: 16px; background: #fff; cursor: pointer; text-align: center; margin-bottom: 12px; }
+  .adm2 .mn-drop:hover { border-color: #1E4D3A; background: #F7FBF8; } .adm2 .mn-drop b { font-size: 17px; } .adm2 .mn-drop small { color: var(--pm-text3); font-size: 12.5px; } .adm2 .mn-drop em { font-style: normal; color: #3A6DB3; font-weight: 700; }
+  .adm2 .mn-how { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; } .adm2 .mn-how span { font-size: 12.5px; background: #fff; border: 1px solid var(--pm-line); border-radius: 999px; padding: 5px 12px; color: var(--pm-text2); }
+  .adm2 .mn-wrap { padding: 12px 16px 16px; }
+  .adm2 .mn-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; background: #fff; border: 1px solid var(--pm-line); border-radius: 12px; margin-bottom: 10px; font-size: 13px; }
+  .adm2 .mn-top > b { font-size: 14px; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .adm2 .mn-top > span { color: var(--pm-text2); }
+  .adm2 .mn-date { margin-left: auto; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--pm-text2); } .adm2 .mn-date input { padding: 5px 8px; border: 1px solid #D5D9E0; border-radius: 8px; font-family: inherit; }
+  .adm2 .mn-done { padding: 12px 16px; margin-bottom: 10px; border-radius: 12px; background: #E5F2EA; color: #1E5B3E; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+  .adm2 .mn-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr); gap: 12px; align-items: start; }
+  .adm2 .mn-left, .adm2 .mn-form { background: #fff; border: 1px solid var(--pm-line); border-radius: 14px; padding: 12px; box-shadow: var(--pm-shadow); }
+  .adm2 .mn-left { position: sticky; top: 78px; }
+  .adm2 .mn-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .adm2 .mn-nav b { font-size: 14px; }
+  .adm2 .mn-st { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #F2F4F7; color: #667085; margin-right: auto; } .adm2 .mn-st.ok { background: #E5F2EA; color: #1E7A4F; } .adm2 .mn-st.sk { background: #FEF3E2; color: #B45309; }
+  .adm2 .mn-view { height: calc(100vh - 290px); min-height: 420px; overflow: auto; background: #F2F4F7; border-radius: 10px; display: flex; justify-content: center; align-items: flex-start; }
+  .adm2 .mn-view img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+  .adm2 .mn-view.zoom img { max-width: none; max-height: none; width: 180%; }
+  .adm2 .mn-view.loading::before { content: "쪽을 불러오는 중…"; margin: auto; color: #98A2B3; font-size: 13px; }
+  .adm2 .mn-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; max-height: 64px; overflow-y: auto; }
+  .adm2 .mn-dots button { min-width: 28px; height: 24px; border: 1px solid var(--pm-line); border-radius: 6px; background: #fff; font-size: 11px; font-weight: 700; color: #667085; cursor: pointer; font-family: inherit; }
+  .adm2 .mn-dots button.ok { background: #E5F2EA; border-color: #B9D9C6; color: #1E7A4F; } .adm2 .mn-dots button.sk { background: #FEF3E2; border-color: #F5D3A3; color: #B45309; } .adm2 .mn-dots button.cur { outline: 2px solid #1E4D3A; outline-offset: 1px; }
+  .adm2 .mn-form { display: flex; flex-direction: column; gap: 10px; }
+  .adm2 .mn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .adm2 .mn-row.wrap { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .adm2 .mn-f { display: flex; flex-direction: column; gap: 4px; } .adm2 .mn-f > span { font-size: 12px; font-weight: 700; color: var(--pm-text2); } .adm2 .mn-f em { font-style: normal; color: #1E7A4F; margin-left: 6px; }
+  .adm2 .mn-f input { height: 40px; border: 1px solid #D5D9E0 !important; border-radius: 9px !important; padding: 0 11px; font-size: 15px; font-family: inherit; }
+  .adm2 .mn-f input:focus { outline: none; border-color: #1E4D3A !important; box-shadow: 0 0 0 3px rgba(30,77,58,0.12); }
+  .adm2 .mn-seg { display: flex; gap: 6px; } .adm2 .mn-seg button { flex: 1; height: 36px; border: 1px solid #D5D9E0; border-radius: 9px; background: #fff; font-family: inherit; font-weight: 700; font-size: 13px; color: #475467; cursor: pointer; } .adm2 .mn-seg button.on { background: #1E4D3A; color: #fff; border-color: #1E4D3A; }
+  .adm2 .mn-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 300px; overflow-y: auto; padding: 2px; }
+  .adm2 .mn-chip { text-align: left; border: 1px solid #E4E7EC; background: #fff; border-radius: 10px; padding: 7px 10px; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; gap: 1px; }
+  .adm2 .mn-chip b { font-size: 13px; color: #101828; } .adm2 .mn-chip small { font-size: 11px; color: #98A2B3; } .adm2 .mn-chip:hover { border-color: #B9D2C4; }
+  .adm2 .mn-chip.on { background: #1E4D3A; border-color: #1E4D3A; } .adm2 .mn-chip.on b, .adm2 .mn-chip.on small { color: #fff; } .adm2 .mn-chip.full:not(.on) small { color: #C2262B; }
+  .adm2 .mn-ck { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--pm-text2); }
+  .adm2 .mn-dup { font-size: 12.5px; padding: 8px 10px; border-radius: 9px; background: #FEF3E2; color: #8A4B08; }
+  .adm2 .mn-savedmsg { font-size: 12.5px; padding: 8px 10px; border-radius: 9px; background: #E5F2EA; color: #1E5B3E; }
+  .adm2 .mn-btns { display: flex; gap: 8px; justify-content: flex-end; align-items: center; } .adm2 .mn-save { padding: 11px 18px !important; font-size: 14px !important; } .adm2 .mn-save small { opacity: .7; font-weight: 600; margin-left: 4px; }
+  @media (max-width: 1100px) { .adm2 .mn-grid { grid-template-columns: 1fr; } .adm2 .mn-left { position: static; } .adm2 .mn-view { height: 56vh; min-height: 300px; } }
+
+  .adm2 .mn-f { min-width: 0; } .adm2 .mn-f input { width: 100%; min-width: 0; box-sizing: border-box; } .adm2 .mn-row > * { min-width: 0; }
+
+  .adm2 .mn-top { position: relative; } .adm2 .mn-prog { width: 140px; height: 7px; border-radius: 4px; background: #EEF0F3; overflow: hidden; } .adm2 .mn-prog i { display: block; height: 100%; background: #1E7A4F; }
+  .adm2 .mn-ws { width: 100%; font-size: 12.5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; color: var(--pm-text2); } .adm2 .mn-ws.muted { color: var(--pm-text3); }
+  .adm2 .mn-w { background: #EAF1FB; color: #1D5FB4; font-weight: 700; padding: 2px 9px; border-radius: 999px; } .adm2 .mn-w.me { background: #E5F2EA; color: #1E7A4F; }
+  .adm2 .mn-st.bz { background: #EAF1FB; color: #1D5FB4; }
+  .adm2 .mn-dots button.bz { background: #EAF1FB; border-color: #B9CDEB; color: #1D5FB4; } .adm2 .mn-dots button.mi { background: #FFF8E1; border-color: #E9D38B; color: #8A6A10; }
+  .adm2 .mn-legend { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 11px; color: var(--pm-text3); margin-top: 8px; }
+  .adm2 .mn-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: -6px; border: 1px solid var(--pm-line); }
+  .adm2 .mn-legend i.ok { background: #E5F2EA; } .adm2 .mn-legend i.sk { background: #FEF3E2; } .adm2 .mn-legend i.bz { background: #EAF1FB; } .adm2 .mn-legend i.mi { background: #FFF8E1; }
+  .adm2 .mn-dots { max-height: 92px; }
+  .adm2 .mn-bar { width: 90px; height: 6px; border-radius: 3px; background: #EEF0F3; display: inline-block; margin-right: 8px; vertical-align: middle; overflow: hidden; } .adm2 .mn-bar i { display: block; height: 100%; background: #1E7A4F; }
+
+  /* 공용폴더 설정 · 자동 인식 */
+  .sf-sec .sf-box { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border: 1px solid #F5C98B; background: #FFFBF3; border-radius: 12px; margin: 6px 0 10px; }
+  .sf-sec .sf-box.ok { border-color: #CFE2D7; background: #F3F8F5; } .sf-sec .sf-l b { display: block; font-size: 15px; } .sf-sec .sf-l small { font-size: 12px; color: #667085; } .sf-sec .sf-r { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sf-sec .sf-use { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: #475467; margin-bottom: 8px; } .sf-sec .sf-use span { background: #F2F4F7; padding: 3px 9px; border-radius: 999px; }
+  .adm2 .mn-nofolder { font-size: 12.5px; padding: 9px 12px; border-radius: 10px; background: #FEF3E2; color: #8A4B08; margin-bottom: 12px; }
+  .adm2 .mn-sh { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 6px; background: #EAF1FB; color: #1D5FB4; } .adm2 .mn-sh.x { background: #F2F4F7; color: #98A2B3; }
+  .adm2 .so-mini.on { background: #E5F2EA; border-color: #B9D9C6; color: #1E7A4F; }
+  .adm2 .mn-f.auto input { background: #FFF8DB !important; border-color: #E9C46A !important; } .adm2 .mn-f.auto .mn-chips, .adm2 .mn-f.auto + .mn-chips { outline: 2px solid #F3DC8F; border-radius: 10px; }
+  .adm2 .mn-f > span i { font-style: normal; font-size: 10.5px; font-weight: 800; background: #FBE7A1; color: #7A5A00; padding: 1px 6px; border-radius: 5px; margin-left: 4px; }
+  .adm2 .mn-ocr { font-size: 12.5px; padding: 8px 10px; border-radius: 9px; background: #F4F7FB; color: #344054; } .adm2 .mn-ocr.busy { background: #EAF1FB; color: #1D5FB4; animation: lotPulse 1.2s ease-in-out infinite; } .adm2 .mn-ocr.err { background: #FDECEC; color: #B4383C; }
+  .adm2 .mn-ocr summary { cursor: pointer; } .adm2 .mn-ocr pre { white-space: pre-wrap; font-size: 11.5px; max-height: 160px; overflow: auto; background: #fff; border: 1px solid #EAECF0; border-radius: 8px; padding: 8px; margin: 8px 0 0; font-family: inherit; }
+
+  .adm2 .mn-crop { display: block; max-width: 100%; max-height: 54px; object-fit: contain; object-position: left center; background: #fff; border: 1px dashed #D0D5DD; border-radius: 7px; padding: 2px 4px; margin-bottom: 3px; }
+  .adm2 .mn-ccrops { display: flex; flex-direction: column; gap: 3px; padding: 6px; background: #FAFBFC; border: 1px dashed #D0D5DD; border-radius: 10px; }
+  .adm2 .mn-ccrops div { display: flex; align-items: center; gap: 6px; } .adm2 .mn-ccrops b { width: 18px; font-size: 12px; color: #98A2B3; text-align: center; }
+  .adm2 .mn-ccrops img { flex: 1; min-width: 0; max-height: 42px; object-fit: contain; object-position: left center; background: #fff; border-radius: 5px; }
+  .adm2 .mn-tip { font-size: 11px; color: #98A2B3; font-weight: 600; margin-left: 4px; }
+  .adm2 .mn-chip.first { box-shadow: 0 0 0 2px #1E4D3A; } .adm2 .mn-chip.first::after { content: "Enter"; font-size: 10px; font-weight: 800; color: #1E4D3A; margin-top: 2px; }
+  .adm2 .mn-selc { display: flex; flex-wrap: wrap; gap: 5px; } .adm2 .mn-selc span { font-size: 12.5px; font-weight: 700; background: #1E4D3A; color: #fff; padding: 3px 6px 3px 10px; border-radius: 999px; } .adm2 .mn-selc a { cursor: pointer; opacity: .75; margin-left: 2px; padding: 0 4px; }
 </style>
 </head>
 <body>
@@ -1775,7 +1897,8 @@
   async function updateDoc(ref, data) { if (!(await _lockOk(ref, "수정"))) throw new Error("잠긴 기록이라 바꾸지 않았어요"); return _fsUpdateDoc(ref, data); }
   async function deleteDoc(ref) { if (!(await _lockOk(ref, "삭제"))) throw new Error("잠긴 기록이라 지우지 않았어요"); return _fsDeleteDoc(ref); }
   async function setDoc(ref, data, opt) { if (!(await _lockOk(ref, "저장"))) throw new Error("잠긴 기록이라 바꾸지 않았어요"); return _fsSetDoc(ref, data, opt); }
-  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signInAnonymously, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+  import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app-check.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signInAnonymously, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCBdaR6jHVy_yoQazfR3PuKB-p25kwlS2s",
@@ -1787,6 +1910,13 @@
   };
 
   const firebaseApp = initializeApp(firebaseConfig);
+  // 🛡 App Check: 우리 사이트(진짜 키오스크·관리자 화면)에서 온 요청만 Firebase가 받도록 해요.
+  //    Fraud Defense(reCAPTCHA Enterprise) 사이트 키를 아래에 넣으면 켜져요. (비어 있으면 꺼진 상태로 기존처럼 동작)
+  var APPCHECK_SITE_KEY = "6LckFz4uAAAAAJ0dAtjzccyhHpeHL-xCfS8i-wVh";
+  if (APPCHECK_SITE_KEY) {
+    try { initializeAppCheck(firebaseApp, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
+    catch (e) { console.warn("App Check 시작 실패", e); }
+  }
   const db = getFirestore(firebaseApp);
   const auth = getAuth(firebaseApp);
 
@@ -1914,7 +2044,7 @@
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-03-full"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-03-form19"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -3622,6 +3752,7 @@
     state.submissions.filter(function (x) { return now - new Date(x.submittedAt).getTime() < 2 * 864e5; }).slice(0, 30).forEach(function (x) { out.push({ k: "sub:" + x.id, key: "submissions", t: "새 접수 — " + (x.name || ""), s: (x.rno ? x.rno + " · " : "") + (x.courseNames || []).join(", "), at: x.submittedAt, sub: x.id }); });
     assignedOpen(myStaffId()).filter(function (x) { return x.due && x.due < today; }).forEach(function (x) { out.push({ k: "late:" + x.k + ":" + (x.it ? x.it.id : "step") + ":" + today, key: "flow", t: "기한 지난 업무 — " + (x.it ? x.it.t : flowStepTitle(x.k)), s: "기한 " + fmtK(x.due), at: null, tab: "flow" }); });
     lotteryData().over.forEach(function (x) { out.push({ k: "over:" + x.c.id + ":" + x.n, key: "lottery", t: "정원 초과 — " + x.c.name, s: "정원 " + x.cap + "명 · 신청 " + x.n + "명 → 추첨이 필요해요", at: null, tab: "lottery" }); });
+    if (isMaster()) pendingRequests().forEach(function (q) { out.push({ k: "join:" + q._id + ":" + q.at, key: "accounts", t: "직원 가입 신청 — " + q._id, s: (q.note || "") + " · 승인이 필요해요", at: q.at, tab: "accounts" }); });
     ntActive().filter(function (n) { return !ntReadByMe(n); }).forEach(function (n) { out.push({ k: "nt:" + n.id, key: "notice", t: "공지 — " + (n.title || ""), s: n.by || "", at: n.at, tab: "flow" }); });
     var seen = bellSeen(); out.forEach(function (x) { x.unread = !seen[x.k]; });
     out.sort(function (a, b) { return (b.unread - a.unread) || (new Date(b.at || 0) - new Date(a.at || 0)); });
@@ -3695,7 +3826,7 @@
     }
     var tabs = [["info", "기본 정보"], ["course", "과목·출석 (" + cids.length + ")"], ["pay", "납부"], ["wait", "대기·환불 (" + (rej.length + refs.length) + ")"], ["log", "변경 이력"]];
     return '<div class="mb-ov" onclick="if(event.target===this)App.closeMember()"><div class="mb-box">' +
-      '<div class="mb-head"><div class="mb-av">' + esc((s0.name || "?").slice(0, 1)) + '</div><div class="mb-hb"><div class="mb-name">' + esc(s0.name || "") + ' <span class="stg-l ' + subStage(s0) + '">' + STAGE_LABEL[subStage(s0)] + '</span></div>' +
+      '<div class="mb-head">' + (mbPhotoOf(mbKey(s0)) ? '<img class="mb-av" src="' + mbPhotoOf(mbKey(s0)) + '" alt="">' : '<div class="mb-av">' + esc((s0.name || "?").slice(0, 1)) + '</div>') + '<div class="mb-hb"><div class="mb-name">' + esc(s0.name || "") + ' <span class="stg-l ' + subStage(s0) + '">' + STAGE_LABEL[subStage(s0)] + '</span></div>' +
         '<div class="mb-sub">' + esc(s0.rno || "접수번호 발급 중") + ' · ' + esc(s0.phone || "-") + (age ? ' · ' + age : '') + '</div></div><button class="mb-x" onclick="App.closeMember()">✕</button></div>' +
       '<div class="mb-tabs">' + tabs.map(function (t) { return '<button class="' + (tab === t[0] ? 'on' : '') + '" onclick="App.memberTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>' +
       '<div class="mb-body">' + body + '</div>' +
@@ -3860,6 +3991,459 @@
       '<div><h2>4. 처리 · 민원</h2><table class="t"><tr><th>항목</th><th class="n">값</th></tr><tr><td>처리 단계: 접수 / 확인 / 승인</td><td class="n">' + stg.received + ' / ' + stg.checked + ' / ' + stg.approved + '</td></tr><tr><td>도움 요청 (이번 달)</td><td class="n">' + helpN + '건</td></tr><tr><td>환불·취소 (이번 달)</td><td class="n">' + refN + '건 · ' + refSum.toLocaleString() + '원</td></tr><tr><td>정원 초과 추첨 대기 (이번 달)</td><td class="n">' + lot + '명</td></tr></table></div></div>' +
       '<div class="foot"><span>본 보고서는 수강신청 관리 시스템에서 자동 생성되었습니다.</span><span>' + now.toLocaleString("ko-KR") + ' · v' + esc(BUILD_VERSION) + '</span></div></body></html>';
   }
+
+
+  // ======================= 🪪 회원 카드 · 암호 엑셀 명부 · 파기 =======================
+  function mbKey(x) { return ((x.name || "").trim() + "_" + String(x.phone || "").replace(/\D/g, "")).replace(/[\/.#$\[\]]/g, "") || "unknown"; }
+  // 📷 회원 사진은 Firebase에 올리지 않고, 공용폴더의 '회원사진' 폴더에만 저장해요
+  var _photoLoading = false;
+  async function photoDir(ask) { var h = await dirReady(ask); if (!h) return null; return await h.getDirectoryHandle("회원사진", { create: true }); }
+  async function ensureMemberPhotos(ask) {
+    if (_photoLoading || (state.localPhotos && !ask)) return;
+    _photoLoading = true;
+    try {
+      var d = await photoDir(!!ask); if (!d) { _photoLoading = false; return; }
+      var m = {};
+      for await (var e of d.values()) { if (e.kind === "file" && /\.jpg$/i.test(e.name)) { var f = await e.getFile(); m[e.name.replace(/\.jpg$/i, "")] = URL.createObjectURL(f); } }
+      Object.keys(state.localPhotos || {}).forEach(function (k) { try { URL.revokeObjectURL(state.localPhotos[k]); } catch (er) {} });
+      state.localPhotos = m; render();
+    } catch (e) { console.warn("사진 폴더를 읽지 못했어요", e); }
+    _photoLoading = false;
+  }
+  function mbPhotoOf(k) { return (state.localPhotos || {})[k] || ""; }
+  async function photoDataUrl(k) {
+    try { var d = await photoDir(false); if (!d) return ""; var f = await (await d.getFileHandle(k + ".jpg")).getFile();
+      return await new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { ok(""); }; r.readAsDataURL(f); }); } catch (e) { return ""; }
+  }
+  // 🔐 암호는 Firebase에 저장하지 않아요 — 맞는지 확인용 해시(되돌릴 수 없는 값)만 둬요
+  async function passHash(pw, saltB64, iter) {
+    var enc = new TextEncoder(), salt = Uint8Array.from(atob(saltB64), function (c) { return c.charCodeAt(0); });
+    var key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+    var bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" }, key, 256);
+    return btoa(String.fromCharCode.apply(null, new Uint8Array(bits)));
+  }
+  function askPassword(title, sub) {
+    return new Promise(function (ok) {
+      var el = document.createElement("div"); el.className = "pw-ov";
+      el.innerHTML = '<form class="pw-box"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '<input type="password" autocomplete="new-password" placeholder="암호"><div><button type="button" class="so-mini">취소</button><button type="submit" class="dk-btn dk-btn-gold">확인</button></div></form>';
+      document.body.appendChild(el); var inp = el.querySelector("input"); setTimeout(function () { inp.focus(); }, 0);
+      var done = function (v) { el.remove(); ok(v); };
+      el.querySelector("form").onsubmit = function (e) { e.preventDefault(); done(inp.value); };
+      el.querySelector("button.so-mini").onclick = function () { done(null); };
+    });
+  }
+  function memberList() {
+    var map = {}, order = [];
+    state.submissions.forEach(function (x) {
+      var k = mbKey(x);
+      if (!map[k]) { map[k] = { k: k, subs: [], name: x.name || "", phone: x.phone || "", birth: x.birth || "", first: x.submittedAt }; order.push(k); }
+      map[k].subs.push(x); if (new Date(x.submittedAt) < new Date(map[k].first)) map[k].first = x.submittedAt;
+    });
+    return order.map(function (k) {
+      var m = map[k], s0 = m.subs[0], cids = [];
+      m.subs.forEach(function (x) { (x.courseIds || []).forEach(function (id) { if (cids.indexOf(id) === -1) cids.push(id); }); });
+      var b = String(m.birth).replace(/\D/g, ""), age = "";
+      if (b.length >= 6) { var yy = b.length >= 8 ? parseInt(b.substring(0, 4), 10) : parseInt(b.substring(0, 2), 10); age = new Date().getFullYear() - (yy > 1900 ? yy : yy <= 26 ? 2000 + yy : 1900 + yy); }
+      var pres = 0, tot = 0;
+      cids.forEach(function (id) { var c = courseById(id); if (!c) return; var dates = pastClassDates(c) || [], att = {}; m.subs.forEach(function (x) { Object.assign(att, (x.attendance && x.attendance[id]) || {}); }); tot += dates.length; pres += dates.filter(function (d) { return att[d]; }).length; });
+      var target = m.subs.some(isPayTarget), paid = m.subs.some(isPaid);
+      return { k: k, s0: s0, subs: m.subs, name: m.name, phone: m.phone, birth: m.birth, age: age, cids: cids, rnos: m.subs.map(function (x) { return x.rno; }).filter(Boolean),
+        type: memberType(s0) || "", pay: target ? (paid ? "납부" : "미납") : "대상 아님", att: tot ? Math.round(pres / tot * 100) : null, first: m.first, photo: mbPhotoOf(k) };
+    });
+  }
+  function fsSupported() { return typeof window.showDirectoryPicker === "function"; }
+  function idbReq(r) { return new Promise(function (ok, no) { r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
+  async function idbStore(mode) { var db0 = await new Promise(function (ok, no) { var r = indexedDB.open("sugang-fs", 1); r.onupgradeneeded = function () { r.result.createObjectStore("h"); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); return db0.transaction("h", mode).objectStore("h"); }
+  async function loadDirHandle() { try { return await idbReq((await idbStore("readonly")).get("shareDir")); } catch (e) { return null; } }
+  async function saveDirHandle(h) { try { await idbReq((await idbStore("readwrite")).put(h, "shareDir")); } catch (e) {} }
+  async function dirReady(ask) {
+    var h = state.shareDir || await loadDirHandle(); if (!h) return null; state.shareDir = h; state.shareDirName = h.name;
+    try { var q = await h.queryPermission({ mode: "readwrite" }); if (q === "granted") return h; if (ask && (await h.requestPermission({ mode: "readwrite" })) === "granted") return h; } catch (e) {}
+    return null;
+  }
+  async function refreshShareFiles() {
+    var h = await dirReady(false); state.shareFiles = null;
+    if (!h) { render(); return; }
+    var out = [];
+    try { for await (var e of h.values()) { if (e.kind === "file" && /^회원명부_.*\.xlsx$/.test(e.name)) { var f = await e.getFile(); out.push({ name: e.name, size: f.size, at: f.lastModified }); } } } catch (er) {}
+    out.sort(function (a, b) { return b.at - a.at; }); state.shareFiles = out; render();
+  }
+  function loadScriptOnce(src, test) {
+    return new Promise(function (ok, no) { if (test()) return ok(); var sc = document.createElement("script"); sc.src = src; sc.onload = function () { test() ? ok() : no(new Error("불러오기 실패")); }; sc.onerror = function () { no(new Error("암호화 도구를 불러오지 못했어요. 인터넷 연결을 확인해주세요.")); }; document.head.appendChild(sc); });
+  }
+  async function buildMemberWorkbook(list) {
+    var wb = new ExcelJS.Workbook(); var ws = wb.addWorksheet("회원명부");
+    var head = ["사진", "회원키", "이름", "연락처", "생년월일", "나이", "회원 구분", "접수번호", "신청 과목", "수강료", "출석률", "첫 접수일", "개인정보 동의", "추가 정보"];
+    ws.addRow(["김포시북부노인복지관 회원 명부 (대외비) — " + (termName() || "") + " · " + new Date().toLocaleString("ko-KR") + " · 작성 " + (currentStaffName() || "")]);
+    ws.addRow(head);
+    list.forEach(function (m) {
+      ws.addRow(["", m.k, m.name, m.phone, m.birth, m.age || "", m.type, m.rnos.join(", "), m.cids.map(function (id) { var c = courseById(id); return c ? c.name : ""; }).filter(Boolean).join(", "),
+        m.pay, m.att === null ? "-" : m.att + "%", m.first ? new Date(m.first).toLocaleDateString("ko-KR") : "", m.s0.privacyConsentGivenAt ? "동의" : "기록 없음",
+        m.s0.customData ? Object.keys(m.s0.customData).filter(function (k) { return m.s0.customData[k]; }).map(function (k) { return k + ": " + m.s0.customData[k]; }).join(" / ") : ""]);
+    });
+    try {
+      ws.columns = [{ width: 11 }, { width: 22 }, { width: 10 }, { width: 15 }, { width: 12 }, { width: 6 }, { width: 10 }, { width: 14 }, { width: 34 }, { width: 9 }, { width: 8 }, { width: 12 }, { width: 11 }, { width: 40 }];
+      ws.getRow(1).font = { bold: true, size: 13, color: { argb: "FF1E4D3A" } };
+      var hr = ws.getRow(2); hr.font = { bold: true, color: { argb: "FFFFFFFF" } }; hr.height = 22;
+      hr.eachCell(function (c) { c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E4D3A" } }; c.alignment = { vertical: "middle", horizontal: "center" }; });
+      ws.views = [{ state: "frozen", ySplit: 2 }];
+      list.forEach(function (m, i) {
+        var r = ws.getRow(i + 3); r.height = m.photoData ? 62 : 20; r.alignment = { vertical: "middle", wrapText: true };
+        if (m.photoData && wb.addImage) { var id = wb.addImage({ base64: m.photoData, extension: "jpeg" }); ws.addImage(id, { tl: { col: 0.15, row: i + 2 + 0.08 }, ext: { width: 60, height: 78 } }); }
+      });
+      ws.autoFilter = { from: { row: 2, column: 2 }, to: { row: 2, column: head.length } };
+    } catch (e) { console.warn("서식 일부를 건너뛰었어요", e); }
+    return await wb.xlsx.writeBuffer();
+  }
+  function renderMembersTab() {
+    if (state.xlsxPassSet === undefined && !state._xlsxPassChecking) {
+      state._xlsxPassChecking = true;
+      getDoc(doc(db, "settings", "xlsxPass")).then(function (d) { state.xlsxPassSet = d.exists() && !!(d.data() || {}).hash; state.xlsxPassMeta = d.exists() ? d.data() : null; render(); })
+        .catch(function () { state.xlsxPassSet = false; state.xlsxPassErr = true; render(); });
+      if (fsSupported()) loadDirHandle().then(function (h) { if (h) { state.shareDir = h; state.shareDirName = h.name; refreshShareFiles(); ensureMemberPhotos(false); } });
+    }
+    var list = memberList(), q = state.mbFilter || "all";
+    var nPhoto = list.filter(function (m) { return m.photo; }).length, nUnpaid = list.filter(function (m) { return m.pay === "미납"; }).length;
+    if (q === "nophoto") list = list.filter(function (m) { return !m.photo; }); else if (q === "unpaid") list = list.filter(function (m) { return m.pay === "미납"; });
+    var srt = state.mbSort || "name";
+    list.sort(function (a, b) { return srt === "new" ? new Date(b.first) - new Date(a.first) : srt === "age" ? (b.age || 0) - (a.age || 0) : a.name.localeCompare(b.name, "ko"); });
+    var M = isMaster(), A = isAdminRole(), PM = state.xlsxPassMeta || {};
+    var files = state.shareFiles;
+    var db = '<div class="xl-card md-card"><div class="md-h"><span class="tl t1 big">' + navIcon("excel", "") + '</span><div><b>회원 명부 DB · 암호 엑셀</b><small>회원 정보를 암호가 걸린 엑셀로 공용폴더에 보관해요. 엑셀을 열 때 암호를 물어봐요.</small></div></div>' +
+      '<div class="md-grid">' +
+        '<div class="md-box"><span>🔐 엑셀 암호</span><b class="' + (state.xlsxPassSet ? 'ok' : 'no') + '">' + (state.xlsxPassSet === undefined ? '확인 중…' : state.xlsxPassSet ? '설정됨' : '아직 없음') + '</b><small>' + (state.xlsxPassSet ? '정한 사람 ' + esc(PM.setBy || "-") + ' · ' + (PM.setAt ? shortDate(PM.setAt) : '') + ' · 저장할 때 암호를 입력해요' : '최고관리자가 먼저 정해야 저장할 수 있어요') + '</small>' +
+          (M ? '<button class="so-mini" onclick="App.mbSetPass()">' + (state.xlsxPassSet ? '암호 바꾸기' : '암호 정하기') + '</button>' : '<small class="xl-muted">🔒 최고관리자만 바꿀 수 있어요</small>') + '</div>' +
+        '<div class="md-box"><span>📁 공용폴더</span><b class="' + (state.shareDirName ? 'ok' : 'no') + '">' + (state.shareDirName ? esc(state.shareDirName) : (fsSupported() ? '연결 안 됨' : '이 브라우저는 지원 안 함')) + '</b><small>' + (fsSupported() ? '공용폴더(네트워크 드라이브)를 한 번 고르면 이 PC가 기억해요' : 'PC의 크롬·엣지에서 열면 폴더에 바로 저장돼요. 지금은 다운로드로 받아요') + '</small>' +
+          (fsSupported() ? '<button class="so-mini" onclick="App.setAdminTab(\'settings\')">' + (state.shareDirName ? '환경설정에서 바꾸기 ›' : '환경설정에서 연결 ›') + '</button>' : '') + '</div>' +
+        '<div class="md-box md-go"><span>💾 지금 저장</span><b>' + memberList().length + '명</b><small>사진 · 과목 · 납부 · 출석률 포함</small><button class="dk-btn dk-btn-gold" ' + (state.xlsxPassSet ? '' : 'disabled') + ' onclick="App.mbExport()">🔐 암호 엑셀로 저장</button></div>' +
+      '</div>' +
+      '<div class="md-priv">🛡 회원 사진과 엑셀 명부는 <b>공용폴더에만</b> 저장되고 Firebase(인터넷 서버)에는 올라가지 않아요. 엑셀 암호도 서버에 저장하지 않아요.' + (state.shareDirName && !state.localPhotos ? ' <a class="mb-link" onclick="App.mbLoadPhotos()">사진 불러오기 (폴더 권한 허용)</a>' : '') + '</div>' +
+      (state.shareDirName ? '<div class="md-files"><div class="md-fh"><b>공용폴더에 저장된 명부</b>' + (files && files.length && A ? '<button class="so-mini md-danger" onclick="App.mbShredAll()">🗑 모두 파기</button>' : '') + '<button class="so-mini" onclick="App.mbRefreshFiles()">↻ 새로고침</button></div>' +
+        (files === null || files === undefined ? '<div class="xl-muted">폴더 권한이 필요해요 — <a class="mb-link" onclick="App.mbRefreshFiles(true)">권한 허용하고 목록 보기</a></div>' :
+          files.length ? '<div class="xl-table"><table><tr><th>파일</th><th>크기</th><th>저장 시각</th><th></th></tr>' + files.map(function (f, i) { return '<tr><td>🔐 ' + esc(f.name) + '</td><td>' + Math.max(1, Math.round(f.size / 1024)) + 'KB</td><td>' + new Date(f.at).toLocaleString("ko-KR") + '</td><td>' + (A ? '<button class="so-mini md-danger" onclick="App.mbShred(' + i + ')">파기</button>' : '') + '</td></tr>'; }).join('') + '</table></div>' : '<div class="xl-muted">아직 저장된 명부가 없어요</div>') + '</div>' : '') +
+      '</div>';
+    var cards = list.map(function (m) {
+      return '<div class="mc" data-q="' + esc((m.name + " " + m.phone + " " + m.rnos.join(" ")).toLowerCase()) + '">' +
+        '<div class="mc-ph">' + (m.photo ? '<img src="' + m.photo + '" alt="">' : '<span>' + esc((m.name || "?").slice(0, 1)) + '</span>') +
+          '<button class="mc-cam" title="사진 찍기·올리기" onclick="App.mbPhoto(\'' + esc(m.k) + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>' +
+        '<div class="mc-b"><div class="mc-n">' + esc(m.name) + (m.age ? '<small>' + m.age + '세</small>' : '') + '</div>' +
+          '<div class="mc-r">' + esc(m.rnos[0] || "번호 발급 중") + (m.type ? ' · ' + esc(m.type) : '') + '</div>' +
+          '<div class="mc-p">📞 ' + esc(m.phone || "-") + '</div>' +
+          '<div class="mc-c">' + m.cids.slice(0, 3).map(function (id) { var c = courseById(id); return c ? '<span>' + esc(c.name) + '</span>' : ''; }).join('') + (m.cids.length > 3 ? '<span>+' + (m.cids.length - 3) + '</span>' : '') + '</div>' +
+          '<div class="mc-t"><span class="' + (m.pay === "미납" ? 'no' : m.pay === "납부" ? 'ok' : '') + '">' + m.pay + '</span><span>출석 ' + (m.att === null ? '-' : m.att + '%') + '</span></div>' +
+          '<div class="mc-a"><button onclick="App.openMember(\'' + m.s0.id + '\')">상세 보기</button>' + (A ? '<button class="d" onclick="App.mbDestroy(\'' + esc(m.k) + '\')">파기</button>' : '') + '</div></div></div>';
+    }).join('');
+    var chip = function (k, l, n) { return '<button class="' + (q === k ? 'on' : '') + '" onclick="App.mbSetFilter(\'' + k + '\')">' + l + (n !== undefined ? ' <b>' + n + '</b>' : '') + '</button>'; };
+    return '<div style="padding:16px;">' + db +
+      '<div class="mc-bar"><span class="tb-s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mcQ" placeholder="이름 · 전화번호 · 접수번호" oninput="App.mbSearch(this.value)" value="' + esc(state.mbQ || "") + '"></span>' +
+        '<div class="so-tabs mc-chips">' + chip("all", "전체", memberList().length) + chip("nophoto", "사진 없음", memberList().length - nPhoto) + chip("unpaid", "미납", nUnpaid) + '</div>' +
+        '<select onchange="App.mbSetSort(this.value)"><option value="name"' + (srt === "name" ? ' selected' : '') + '>가나다순</option><option value="new"' + (srt === "new" ? ' selected' : '') + '>최근 접수순</option><option value="age"' + (srt === "age" ? ' selected' : '') + '>나이 많은 순</option></select>' +
+        '<span class="mc-cnt" id="mcCnt"></span></div>' +
+      (cards ? '<div class="mc-grid" id="mcGrid">' + cards + '</div>' : '<div class="xl-card lt-empty"><div style="font-size:40px;">🪪</div><b>해당하는 회원이 없어요</b></div>') +
+      '<input type="file" id="mcFile" accept="image/*" style="display:none" onchange="App.mbPhotoPicked(this)">' + '</div>';
+  }
+  function mbApplySearch() {
+    var q = (state.mbQ || "").trim().toLowerCase().replace(/-/g, ""), n = 0, all = 0;
+    Array.prototype.forEach.call(document.querySelectorAll("#mcGrid .mc"), function (el) { all++; var ok = !q || el.dataset.q.replace(/-/g, "").indexOf(q) !== -1; el.style.display = ok ? "" : "none"; if (ok) n++; });
+    var c = document.getElementById("mcCnt"); if (c) c.textContent = q ? n + " / " + all + "명" : all + "명";
+  }
+
+
+  // ======================= ✍️ 수기 접수 (스캔 PDF → 한 장씩 보며 입력 · 여러 명 공동 작업) =======================
+  // 스캔 원본은 브라우저에서만 보여주고 저장하지 않아요. 서버(manual_batches)에는 '몇 쪽을 누가 처리했는지'만 남아요.
+  var _mnPdf = null, _mnImgs = null, _mnCache = {}, _mnOrder = [], _mnUnsub = null, _mnListUnsub = null;
+  var MN_STALE = 10 * 60e3, MN_CACHE_MAX = 8;
+  function mnS() { return state.mnl || (state.mnl = { n: 0, i: 0, draft: {}, file: "", bid: "", date: formatDateKey(new Date()), zoom: false }); }
+  function mnPages() { return ((state.mnBatch || {}).pages) || {}; }
+  function mnStat(i) {
+    var P = mnPages()[i], me = currentStaffName() || "";
+    if (!P || !P.status || P.status === "open") return { st: "todo" };
+    if (P.status === "working") return (Date.now() - new Date(P.at).getTime() < MN_STALE) ? { st: P.by === me ? "mine" : "busy", by: P.by } : { st: "todo" };
+    return { st: P.status, by: P.by, sub: P.subId };
+  }
+  function mnCounts() { var M = mnS(), c = { saved: 0, skipped: 0, busy: 0 }; for (var i = 0; i < M.n; i++) { var t = mnStat(i).st; if (t === "saved") c.saved++; else if (t === "skipped") c.skipped++; else if (t === "busy") c.busy++; } return c; }
+  function mnWorkers() { var P = mnPages(), w = {}; Object.keys(P).forEach(function (k) { var x = P[k]; if (x && x.status === "working" && Date.now() - new Date(x.at).getTime() < MN_STALE) (w[x.by] = w[x.by] || []).push(+k + 1); }); return w; }
+  async function mnLoadPdfLib() {
+    if (window.__pdfjs) return window.__pdfjs;
+    var base = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+    var lib = await import(base + "pdf.min.mjs");
+    lib.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.mjs";
+    window.__pdfjs = lib; return lib;
+  }
+  async function mnPageUrl(i) {
+    if (_mnImgs) return _mnImgs[i];
+    if (_mnCache[i]) { _mnOrder = _mnOrder.filter(function (x) { return x !== i; }).concat(i); return _mnCache[i]; }
+    if (!_mnPdf) return "";
+    var page = await _mnPdf.getPage(i + 1), vp = page.getViewport({ scale: 1.7 });
+    var cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    var ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: ctx, viewport: vp, canvas: cv }).promise;
+    try { page.cleanup(); } catch (e) {}
+    _mnCache[i] = cv.toDataURL("image/jpeg", 0.82); _mnOrder.push(i);
+    while (_mnOrder.length > MN_CACHE_MAX) { var old = _mnOrder.shift(); if (old !== mnS().i) delete _mnCache[old]; }   // 최근 몇 쪽만 메모리에 둬요
+    return _mnCache[i];
+  }
+  async function mnShowPage() {
+    var M = mnS(), want = M.i, url = await mnPageUrl(want), img = document.getElementById("mnImg");
+    if (img && url && mnS().i === want) { if (img.getAttribute("src") !== url) img.src = url; img.parentNode.classList.remove("loading"); }
+    if (want + 1 < M.n) mnPageUrl(want + 1).catch(function () {});
+  }
+  function mnApplySearch() {
+    var q = ((mnS().draft || {})._q || "").trim().toLowerCase(), qn = q.replace(/\s/g, ""), cho = /^[ㄱ-ㅎ]+$/.test(qn);
+    Array.prototype.forEach.call(document.querySelectorAll(".mn-chips .mn-chip"), function (el) { var hit = !q || (cho ? (el.dataset.c || "").replace(/\s/g, "").indexOf(qn) !== -1 : el.dataset.q.replace(/\s/g, "").indexOf(qn) !== -1); el.style.display = hit || el.classList.contains("on") ? "" : "none"; el.classList.toggle("first", false); });
+    if (q) { var f1 = Array.prototype.find.call(document.querySelectorAll(".mn-chips .mn-chip"), function (el) { return el.style.display !== "none" && !el.classList.contains("on"); }); if (f1) f1.classList.add("first"); }
+    if (mnS().n) mnShowPage(); else mnWatchList();
+  }
+  async function mnFingerprint(files) {
+    var parts = [];
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i], head = await f.slice(0, 2 * 1024 * 1024).arrayBuffer();
+      var h = await crypto.subtle.digest("SHA-256", head);
+      parts.push(f.size + ":" + Array.prototype.map.call(new Uint8Array(h).slice(0, 10), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""));
+    }
+    var all = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts.join("|")));
+    return "b_" + Array.prototype.map.call(new Uint8Array(all).slice(0, 12), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+  }
+  function mnWatch(bid) {
+    if (_mnUnsub) { try { _mnUnsub(); } catch (e) {} _mnUnsub = null; }
+    if (!bid) return;
+    _mnUnsub = onSnapshot(doc(db, "manual_batches", bid), function (snap) { state.mnBatch = snap.exists() ? snap.data() : null; if (state.adminTab === "manual") render(); }, function () {});
+  }
+  function mnWatchList() {
+    if (_mnListUnsub) return;
+    _mnListUnsub = onSnapshot(query(collection(db, "manual_batches"), orderBy("createdAt", "desc"), limit(8)), function (snap) {
+      state.mnList = snap.docs.map(function (d) { return Object.assign({ _id: d.id }, d.data()); }); if (state.adminTab === "manual" && !mnS().n) render();
+    }, function () { _mnListUnsub = null; });
+  }
+  function mnMark(i, val) { var o = {}; o[String(i)] = Object.assign({ by: currentStaffName() || "", at: new Date().toISOString() }, val); return _fsSetDoc(doc(db, "manual_batches", mnS().bid), { pages: o, updatedAt: new Date().toISOString() }, { merge: true }).catch(function (e) { console.warn("진행 상태 저장 실패", e); }); }
+  function mnClaim(i) { var t = mnStat(i).st; if (t === "todo") mnMark(i, { status: "working" }); }
+  function mnRelease(i) { if (mnStat(i).st === "mine") mnMark(i, { status: "open" }); }
+  function mnFindNext(from) {
+    var M = mnS(); for (var k = 1; k <= M.n; k++) { var j = (from + k) % M.n; if (mnStat(j).st === "todo") return j; } return -1;
+  }
+  // 🔎 글자 자동 인식: PDF 안의 글자를 먼저 쓰고, 없으면 브라우저 안에서 한글 OCR(사진 → 글자). 서버로 보내지 않아요.
+  var _mnOcr = {}, _tessP = null, _ocrChain = Promise.resolve(), _mnSess = 0;
+  var MN_STOP = "이름 성명 전화 전화번호 연락처 휴대폰 과목 신청 신청서 수강 수강신청 주소 생년월일 생일 서명 동의 회원 구분 유료 무료 유료회원 무료회원 복지관 김포시 북부 노인 노인복지관 접수 날짜 비고 성별 남자 여자 이용자 번호 이용자번호 확인 개인정보 강좌 프로그램 요일 시간 담당".split(" ");
+  var MN_SUR = "김이박최정강조윤장임한오서신권황안송류유홍전고문양손배백허남심노하곽성차주우구민진나지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국어은편용예봉경사부가복태목형피두감음빈동온좌호";
+  function mnNorm(t) { return String(t || "").replace(/[\s·.,\-_/()\[\]]/g, "").toLowerCase(); }
+  function mnLev(a, b) { if (Math.abs(a.length - b.length) > 1) return 9; var m = [], i, j; for (i = 0; i <= a.length; i++) { m[i] = [i]; } for (j = 0; j <= b.length; j++) m[0][j] = j; for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return m[a.length][b.length]; }
+  function mnParse(text, courses) {
+    var lines = String(text || "").split(/\n+/).map(function (l) { return l.replace(/\s+/g, " ").trim(); }).filter(Boolean), flat = lines.join(" "), out = {};
+    var ph = flat.match(/01[016789][\s.\-]?\d{3,4}[\s.\-]?\d{4}/);
+    if (ph) { var d = ph[0].replace(/\D/g, ""); out.phone = d.length === 11 ? d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7) : d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6); }
+    var isStop = function (w) { return MN_STOP.indexOf(w) !== -1; };
+    var nameAt = function (str) { var ws = (str.match(/[가-힣]{2,4}/g) || []).filter(function (w) { return !isStop(w) && MN_SUR.indexOf(w[0]) !== -1; }); return ws[0] || ""; };
+    for (var i = 0; i < lines.length && !out.name; i++) {
+      var m = lines[i].match(/(이\s*름|성\s*명)\s*[:：]?\s*(.*)$/);
+      if (m) out.name = nameAt(m[2]) || (lines[i + 1] ? nameAt(lines[i + 1]) : "") || (lines[i + 2] ? nameAt(lines[i + 2]) : "");
+    }
+    if (!out.name) { for (var k = 0; k < lines.length; k++) { if (/^[가-힣]{2,4}$/.test(lines[k]) && !isStop(lines[k]) && MN_SUR.indexOf(lines[k][0]) !== -1) { out.name = lines[k]; break; } } }
+    for (var b = 0; b < lines.length && !out.birth; b++) {
+      if (!/생년|생일/.test(lines[b])) continue;
+      var src = lines[b] + " " + (lines[b + 1] || ""), bm = src.replace(/01[016789][\s.\-]?\d{3,4}[\s.\-]?\d{4}/g, "").match(/(19|20)?(\d{2})\s*[.\-\/년\s]\s*(\d{1,2})\s*[.\-\/월\s]\s*(\d{1,2})|(\d{6})/);
+      if (bm) out.birth = bm[5] || (bm[2] + ("0" + bm[3]).slice(-2) + ("0" + bm[4]).slice(-2));
+    }
+    var um = flat.match(/이용자\s*번호\s*[:：]?\s*([0-9][0-9\-]{3,})/); if (um) out.userNum = um[1];
+    if (/무료/.test(flat) !== /유료/.test(flat)) out.memberType = /무료/.test(flat) ? "무료회원" : "유료회원";
+    var nt = mnNorm(flat), toks = flat.split(/[,·/\s]+/).map(mnNorm).filter(function (t) { return t.length >= 2; }), hit = [];
+    (courses || []).forEach(function (c) { var nm = mnNorm(c.name); if (nm.length < 2) return; if (nt.indexOf(nm) !== -1 || (nm.length >= 3 && toks.some(function (t) { return mnLev(t, nm) <= 1; }))) hit.push(c); });
+    hit.sort(function (a, b2) { return mnNorm(b2.name).length - mnNorm(a.name).length; });
+    var kept = []; hit.forEach(function (c) { var nm = mnNorm(c.name); if (kept.some(function (k2) { return mnNorm(k2.name) !== nm && mnNorm(k2.name).indexOf(nm) !== -1 && nt.split(nm).length - 1 <= nt.split(mnNorm(k2.name)).length - 1; })) return; kept.push(c); });
+    var names = {}; kept.forEach(function (c) { var nm = mnNorm(c.name); names[nm] = (names[nm] || 0) + 1; });
+    var all = (courses || []).length;
+    if (kept.length > Math.max(6, all * 0.5)) out.courseNote = "양식에 과목 목록이 인쇄돼 있어서 과목은 자동으로 고르지 않았어요";
+    else {
+      out.courseIds = kept.filter(function (c) { return names[mnNorm(c.name)] === 1; }).map(function (c) { return c.id; });
+      var amb = {}; kept.forEach(function (c) { if (names[mnNorm(c.name)] > 1) amb[c.name] = 1; }); if (Object.keys(amb).length) out.courseNote = "같은 이름 과목이 여러 개라 직접 골라주세요: " + Object.keys(amb).join(", ");
+    }
+    return out;
+  }
+  // 📋 복지관 수강신청서(J-19) 양식 인식: 표의 가로줄을 찾아 칸 위치를 잡고, ✓ 표시는 잉크 양으로 판단해요.
+  //    손글씨(이름·전화·과목)는 잘라서 입력칸 옆에 보여줘요 — 손글씨 자동 인식은 틀리기 쉬워서 쓰지 않아요.
+  function mnGray(cv) { var g = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data, n = cv.width * cv.height, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = (g[i * 4] * 0.3 + g[i * 4 + 1] * 0.59 + g[i * 4 + 2] * 0.11) < 145 ? 1 : 0; return a; }
+  function mnDetectForm(cv) {
+    var W = cv.width, H = cv.height, d = mnGray(cv);
+    var y0 = Math.round(H * 0.12), y1 = Math.round(H * 0.72), cols = new Float32Array(W);
+    for (var y = y0; y < y1; y++) for (var x = 0; x < W; x++) cols[x] += d[y * W + x];
+    var vx = []; for (var x2 = Math.round(W * 0.03); x2 < Math.round(W * 0.97); x2++) if (cols[x2] / (y1 - y0) > 0.45) vx.push(x2);   // 스캔 가장자리 선은 빼요
+    if (vx.length < 2) return null;
+    var L = vx[0], R = vx[vx.length - 1]; if (R - L < W * 0.6) return null;
+    var lines = [], last = -9;
+    for (var y3 = Math.round(H * 0.08); y3 < Math.round(H * 0.8); y3++) {
+      var c = 0; for (var x3 = L; x3 < R; x3++) c += d[y3 * W + x3];
+      if (c / (R - L) > 0.27) { if (y3 - last > 4) lines.push(y3); last = y3; }
+    }
+    if (lines.length < 9) return null;
+    var rows = lines.slice(0, 9), unit = (rows[8] - rows[0]) / 8.6;
+    for (var k = 1; k < 9; k++) { var gp = rows[k] - rows[k - 1]; if (gp < unit * 0.6 || gp > unit * 1.6) return null; }
+    return { W: W, H: H, d: d, L: L, R: R, rows: rows, after: lines.slice(9) };
+  }
+  function mnCrop(cv, x0, y0, x1, y1) { var w = Math.max(1, Math.round(x1 - x0)), h = Math.max(1, Math.round(y1 - y0)), c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(cv, x0, y0, w, h, 0, 0, w, h); return c.toDataURL("image/jpeg", 0.85); }
+  function mnFormRead(cv) {
+    var F = mnDetectForm(cv); if (!F) return null;
+    var Wt = F.R - F.L, X = function (a) { return F.L + a * Wt; }, r = F.rows, pad = 3;
+    var band = function (i) { return [r[i] + pad, r[i + 1] - pad]; };
+    var crop = function (i, a, b) { var bb = band(i); return mnCrop(cv, X(a), bb[0], X(b), bb[1]); };
+    var ink = function (i, fr) { var cx = Math.round(X(fr)), s0 = Math.round(Wt * 0.03), s1 = Math.round(Wt * 0.011), bb = band(i), n = 0; for (var y = bb[0]; y < bb[1]; y++) for (var x = cx - s0; x < cx + s1; x++) n += F.d[y * F.W + x]; return n; };
+    var pick = function (i, a, b, la, lb) { var A = ink(i, a), B = ink(i, b); if (A > B * 1.25 && A - B > 18) return la; if (B > A * 1.25 && B - A > 18) return lb; return ""; };
+    var out = { crops: { c: [0, 1, 2, 3].map(function (i) { return crop(i, 0.19, 0.999); }), name: crop(4, 0.155, 0.475), phone: crop(4, 0.63, 0.999), memno: crop(5, 0.155, 0.475) },
+      gender: pick(5, 0.717, 0.892, "남", "여"), route: pick(6, 0.31, 0.697, "방문", "전화"), memberType: pick(7, 0.31, 0.697, "유료회원", "무료회원") };
+    var tb = r[8] + (F.after.length ? 0 : 0), dl = F.after.filter(function (y) { return y > r[8] + 20; });
+    if (dl.length >= 2) { var top = dl[dl.length - 2], bot = dl[dl.length - 1], h = bot - top; out.crops.date = mnCrop(cv, X(0.5), top + h * 0.27, X(0.95), top + h * 0.5); }
+    return out;
+  }
+  async function mnPageCanvas(i) {
+    if (_mnPdf) return await mnOcrImage(i);
+    var img = new Image(); img.src = _mnImgs[i]; await img.decode();
+    var sc = Math.min(1, 1250 / img.naturalWidth), cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+    var g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height); return cv;
+  }
+  function mnCho(t) { var C = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"; return String(t || "").replace(/[가-힣]/g, function (ch) { return C[Math.floor((ch.charCodeAt(0) - 0xAC00) / 588)]; }).replace(/\s/g, ""); }
+  async function mnTess() {
+    if (!_tessP) _tessP = (async function () {
+      await loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", function () { return !!window.Tesseract; });
+      var w = await window.Tesseract.createWorker("kor+eng");
+      try { await w.setParameters({ tessedit_pageseg_mode: "11" }); } catch (e) {}
+      return w;
+    })().catch(function (e) { _tessP = null; throw e; });
+    return _tessP;
+  }
+  async function mnOcrImage(i) {
+    if (_mnImgs) return _mnImgs[i];
+    var page = await _mnPdf.getPage(i + 1), vp = page.getViewport({ scale: 2.1 });
+    var cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    var ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: ctx, viewport: vp, canvas: cv }).promise; try { page.cleanup(); } catch (e) {}
+    return cv;
+  }
+  function mnRecognize(i) {
+    if (_mnOcr[i]) return Promise.resolve(_mnOcr[i]);
+    var sess = _mnSess;
+    var job = _ocrChain.then(async function () {
+      if (sess !== _mnSess) throw new Error("다른 파일로 바뀌었어요");
+      if (_mnOcr[i]) return _mnOcr[i];
+      var text = "", via = "";
+      if (_mnPdf) { try { var pg = await _mnPdf.getPage(i + 1), tc = await pg.getTextContent(); text = tc.items.map(function (x) { return x.str + (x.hasEOL ? "\n" : " "); }).join(""); if (text.replace(/\s/g, "").length >= 6) via = "pdf"; else text = ""; } catch (e) {} }
+      var form = null;
+      if (!via) { var cvs = await mnPageCanvas(i); form = mnFormRead(cvs);
+        if (form) via = "form";
+        else { state.mnOcrLoading = !_tessP; var w = await mnTess(); state.mnOcrLoading = false; var r = await w.recognize(_mnPdf ? cvs : _mnImgs[i]); text = (r && r.data && r.data.text) || ""; via = "ocr"; } }
+      var res = { text: text, via: via, form: form, f: form ? { memberType: form.memberType, gender: form.gender, route: form.route } : mnParse(text, state.courses) };
+      if (sess === _mnSess) _mnOcr[i] = res;
+      return res;
+    });
+    _ocrChain = job.catch(function () {});
+    return job;
+  }
+  async function mnAutoFill(i) {
+    var M = mnS(); if (!M.auto || !M.n) return;
+    if (!_mnOcr[i]) { M.ocrBusy = i; render(); }
+    try {
+      var R = await mnRecognize(i); M.ocrBusy = null;
+      if (mnS().i !== i) return;
+      var D = mnS().draft, F = R.f; D._auto = D._auto || {};
+      ["name", "phone", "birth", "userNum"].forEach(function (k) { if (F[k] && !D[k]) { D[k] = F[k]; D._auto[k] = 1; } });
+      if (F.memberType && !((D.custom || {})["회원구분"])) { D.custom = D.custom || {}; D.custom["회원구분"] = F.memberType; D._auto.memberType = 1; }
+      if (F.gender && !((D.custom || {})["성별"])) { D.custom = D.custom || {}; D.custom["성별"] = F.gender; D._auto.gender = 1; }
+      if (F.route && !((D.custom || {})["신청경로"])) { D.custom = D.custom || {}; D.custom["신청경로"] = F.route + " 신청"; D._auto.route = 1; }
+      if (F.courseIds && F.courseIds.length && !(D.courseIds || []).length) { D.courseIds = F.courseIds.slice(); D._auto.courses = 1; }
+      D._ocr = R; render();
+      var nx = mnFindNext(i); if (nx !== -1 && !_mnOcr[nx]) mnRecognize(nx).catch(function () {});   // 다음 장은 미리 읽어둬요
+    } catch (e) { M.ocrBusy = null; if (!/바뀌었어요/.test(e.message)) M.ocrErr = e.message; render(); }
+  }
+  async function mnShareSave(file, bid) {
+    try { var h = await dirReady(true); if (!h) return null; var d = await h.getDirectoryHandle("수기접수", { create: true }); var nm = bid + "__" + file.name.replace(/[\\/:*?"<>|]/g, "_");
+      var fh = await d.getFileHandle(nm, { create: true }), w = await fh.createWritable(); await w.write(file); await w.close(); return nm; } catch (e) { console.warn("공용폴더 저장 실패", e); return null; }
+  }
+  async function mnShareRemove(name) { try { var h = await dirReady(true); if (!h || !name) return false; var d = await h.getDirectoryHandle("수기접수", { create: true }); await d.removeEntry(name); return true; } catch (e) { return false; } }
+  async function mnCheckDone() {
+    var M = mnS(), C = mnCounts(), B = state.mnBatch || {};
+    if (M.n && C.saved + C.skipped >= M.n && B.sharedFile) {
+      var ok = await mnShareRemove(B.sharedFile);
+      await _fsSetDoc(doc(db, "manual_batches", M.bid), { sharedFile: null, shredAt: new Date().toISOString(), shredBy: currentStaffName() || "", shredAuto: true }, { merge: true });
+      logAdminAction("수기 접수 PDF 자동 파기", (M.file || "") + (ok ? "" : " (폴더 파일은 이미 없음)")); showToast("🗑 입력이 끝나서 공용폴더의 스캔 PDF를 파기했어요");
+    }
+  }
+  function mnSegHtml(label, opts, auto) {
+    var cur = ((mnS().draft || {}).custom || {})[label] || "";
+    return '<div class="mn-f' + (auto ? ' auto' : '') + '"><span>' + label + (auto ? ' <i>자동 · 확인</i>' : '') + '</span><div class="mn-seg">' + opts.map(function (o) { return '<button type="button" class="' + (cur === o ? 'on' : '') + '" onclick="App.mnSetCustom(\'' + label + '\', \'' + o + '\', true)">' + o + '</button>'; }).join('') + '</div></div>';
+  }
+  function renderManualTab() {
+    var M = mnS(), D = M.draft || {};
+    var recent = state.submissions.filter(function (x) { return x.source === "수기"; }).sort(function (a, b) { return new Date(b.manualAt || b.submittedAt) - new Date(a.manualAt || a.submittedAt); });
+    var recentTbl = '<div class="xl-card"><div class="xl-title">✍ 수기 접수 내역 <span class="so-badge">' + recent.length + '건</span><span class="xl-muted" style="font-size:12px;font-weight:600;">전체 접수 ' + state.submissions.length + '건에 포함돼 있어요</span></div>' +
+      (recent.length ? '<div class="xl-table"><table><tr><th>접수번호</th><th>이름</th><th>전화번호</th><th>과목</th><th>접수일</th><th>입력</th><th>스캔</th></tr>' + recent.slice(0, 200).map(function (x) {
+        return '<tr><td class="rno-cell">' + esc(x.rno || "발급 중") + '</td><td><a class="mb-link" onclick="App.openMember(\'' + x.id + '\')">' + esc(x.name) + '</a></td><td>' + esc(x.phone || "-") + '</td><td>' + esc((x.courseNames || []).join(", ")) + '</td><td>' + shortDate(x.submittedAt) + '</td><td>' + esc(x.manualBy || "") + '</td><td>' + esc(x.scanFile ? x.scanFile.slice(0, 18) + " p." + x.scanPage : "-") + '</td></tr>';
+      }).join('') + '</table></div>' : '<div class="xl-muted">아직 수기로 입력한 접수가 없어요</div>') + '</div>';
+    if (!M.n) {
+      var bl = (state.mnList || []).map(function (b) {
+        var P = b.pages || {}, sv = 0, sk = 0, who = {}; Object.keys(P).forEach(function (k) { if (P[k].status === "saved") sv++; else if (P[k].status === "skipped") sk++; if (P[k].by) who[P[k].by] = 1; });
+        var left = (b.n || 0) - sv - sk;
+        var canOpen = b.sharedFile && left > 0;
+        return '<tr><td>📄 ' + esc(b.file || "") + (b.sharedFile ? ' <span class="mn-sh">📁 공유 중</span>' : b.shredAt ? ' <span class="mn-sh x">파기됨</span>' : '') + '</td><td>' + (b.n || 0) + '장</td><td><div class="mn-bar"><i style="width:' + (b.n ? Math.round((sv + sk) / b.n * 100) : 0) + '%"></i></div>' + sv + '건 저장 · ' + (left > 0 ? '<b>남음 ' + left + '</b>' : '✔ 완료') + '</td><td>' + esc(Object.keys(who).join(", ") || "-") + '</td><td>' + (b.updatedAt ? timeAgo(b.updatedAt) : '') + '</td><td>' + (canOpen ? '<button class="dk-btn dk-btn-gold" onclick="App.mnOpenShared(\'' + b._id + '\')">열기</button>' : '') + '</td></tr>';
+      }).join('');
+      return '<div style="padding:16px;"><label class="mn-drop" for="mnFile"><span class="tl t0 big">' + navIcon("manual", "") + '</span><b>스캔한 신청서 올리기</b><small>PDF 한 파일(몇 장이든) 또는 사진 여러 장 · 한 장 = 한 분</small><span class="dk-btn dk-btn-gold">📄 파일 고르기</span>' +
+        (M.loading ? '<em>불러오는 중… ' + esc(M.loading) + '</em>' : '') + '</label><input type="file" id="mnFile" accept="application/pdf,.pdf,image/*" multiple style="display:none" onchange="App.mnOpen(this.files)">' +
+        '<div class="mn-how"><span>① 종이 신청서를 <b>PDF 한 파일</b>로 스캔</span><span>② 올리기</span><span>③ 한 장씩 보며 입력 → <b>저장 후 다음</b></span><span>👥 <b>같은 PDF</b>를 다른 직원도 올리면 자동으로 함께 작업 — 서로 다른 쪽을 맡아요</span><span>📁 공용폴더를 연결해 두면 한 명만 올려도 다른 직원은 목록에서 <b>[열기]</b>만 누르면 돼요 · 다 끝나면 자동 파기</span><span>🔎 글자를 자동으로 읽어 칸을 채우고, 빈 칸만 입력하면 돼요</span></div>' +
+        (state.shareDirName ? '' : '<div class="mn-nofolder">📁 공용폴더가 연결 안 된 PC예요 — 올린 PDF가 다른 직원과 공유되지 않아요. <a class="mb-link" onclick="App.setAdminTab(\'settings\')">환경설정에서 연결 ›</a></div>') +
+        (bl ? '<div class="xl-card"><div class="xl-title">📂 최근 작업 묶음 <span class="xl-muted" style="font-size:12px;font-weight:600;">같은 파일을 다시 올리면 이어서 할 수 있어요</span></div><div class="xl-table"><table><tr><th>파일</th><th>장수</th><th>진행</th><th>참여 직원</th><th>마지막</th><th></th></tr>' + bl + '</table></div></div>' : '') + recentTbl + '</div>';
+    }
+    var C = mnCounts(), cur = M.i, me = currentStaffName() || "", st0 = mnStat(cur);
+    var W = mnWorkers(), wk = Object.keys(W).map(function (n) { return '<span class="mn-w' + (n === me ? ' me' : '') + '">' + esc(n) + (n === me ? '(나)' : '') + ' · ' + W[n].slice(0, 3).join(",") + '쪽</span>'; }).join('');
+    var status = st0.st === "saved" ? '<span class="mn-st ok">✔ 저장됨' + (st0.by && st0.by !== me ? ' · ' + esc(st0.by) : '') + '</span>' : st0.st === "skipped" ? '<span class="mn-st sk">건너뜀' + (st0.by && st0.by !== me ? ' · ' + esc(st0.by) : '') + '</span>' : st0.st === "busy" ? '<span class="mn-st bz">🖊 ' + esc(st0.by) + ' 입력 중</span>' : '<span class="mn-st">입력 전</span>';
+    var dots = ''; for (var k = 0; k < M.n; k++) { var t = mnStat(k); dots += '<button class="' + (k === cur ? 'cur ' : '') + ({ saved: 'ok', skipped: 'sk', busy: 'bz', mine: 'mi' })[t.st] + '" onclick="App.mnGo(' + k + ')" title="' + (k + 1) + '쪽' + (t.by ? ' · ' + esc(t.by) : '') + '">' + (k + 1) + '</button>'; }
+    var counts = {}; state.submissions.forEach(function (x) { (x.courseIds || []).forEach(function (id) { counts[id] = (counts[id] || 0) + 1; }); });
+    var sel = D.courseIds || [];
+    var chips = state.courses.map(function (c) {
+      var on = sel.indexOf(c.id) !== -1, cap = parseInt(c.capacity, 10), n = counts[c.id] || 0, full = cap > 0 && n >= cap;
+      return '<button type="button" class="mn-chip' + (on ? ' on' : '') + (full ? ' full' : '') + '" data-q="' + esc((c.name + " " + (c.instructor || "") + " " + (c.category || "")).toLowerCase()) + '" data-c="' + esc(mnCho(c.name) + " " + mnCho(c.instructor || "")) + '" onclick="App.mnToggleCourse(\'' + c.id + '\')"><b>' + (on ? '✓ ' : '') + esc(c.name) + '</b><small>' + esc(courseSlotsText(c)) + ' · ' + n + (cap > 0 ? '/' + cap : '') + '명' + (full ? ' · 마감' : '') + '</small></button>';
+    }).join('');
+    var AU = D._auto || {};
+    var FC = (D._ocr && D._ocr.form && D._ocr.form.crops) || null, cropOf = { name: FC && FC.name, phone: FC && FC.phone, userNum: FC && FC.memno };
+    var inp = function (id, key, label, ph, type) { return '<label class="mn-f' + (AU[key] ? ' auto' : '') + '"><span>' + label + (AU[key] ? ' <i>자동 · 확인</i>' : '') + '</span>' + (cropOf[key] ? '<img class="mn-crop" src="' + cropOf[key] + '" alt="">' : '') + '<input id="' + id + '" type="' + (type || "text") + '" value="' + esc(D[key] || "") + '" placeholder="' + (ph || "") + '" oninput="App.mnSet(\'' + key + '\', this.value)" autocomplete="off"></label>'; };
+    var R0 = D._ocr, ocrLine = !M.auto ? '' : (M.ocrBusy === cur ? '<div class="mn-ocr busy">🔎 ' + (state.mnOcrLoading ? '글자 인식 도구 준비 중… (처음 한 번 약 10MB)' : '글자를 읽는 중…') + '</div>' :
+      R0 && R0.via === "form" ? '<div class="mn-ocr">📋 <b>수강신청서 양식</b>을 알아봤어요 — ✓표시 자동: <b>' + ([AU.gender ? "성별" : "", AU.route ? "신청경로" : "", AU.memberType ? "회원구분" : ""].filter(Boolean).join(", ") || "없음") + '</b> · 손글씨는 칸 위 사진을 보고 입력하세요</div>' :
+      R0 ? '<details class="mn-ocr"><summary>🔎 ' + (R0.via === "pdf" ? 'PDF 안의 글자를 그대로 읽었어요' : '사진에서 글자를 읽었어요 (손글씨는 틀릴 수 있어요)') + ' — 자동으로 채운 칸: <b>' + (Object.keys(AU).map(function (k) { return ({ name: "이름", phone: "전화", birth: "생년월일", userNum: "이용자번호", memberType: "회원구분", courses: "과목" })[k]; }).join(", ") || "없음") + '</b>' + (R0.f.courseNote ? ' · ' + esc(R0.f.courseNote) : '') + '</summary><pre>' + esc(R0.text.slice(0, 1500)) + '</pre></details>' :
+      M.ocrErr ? '<div class="mn-ocr err">글자 인식을 못 했어요: ' + esc(M.ocrErr) + '</div>' : '');
+    var mt = (D.custom || {})["회원구분"] || "";
+    var customs = (state.formConfig.customFields || []).filter(function (cf) { return cf.label && cf.label !== "회원구분"; }).map(function (cf, i) {
+      return '<label class="mn-f"><span>' + esc(cf.label) + '</span><input id="mnC' + i + '" value="' + esc((D.custom || {})[cf.label] || "") + '" placeholder="' + esc(cf.placeholder || "") + '" oninput="App.mnSetCustom(\'' + esc(cf.label).replace(/'/g, "") + '\', this.value)"></label>';
+    }).join('');
+    var dup = (D.name || "").trim() ? state.submissions.filter(function (x) { return (x.name || "").trim() === D.name.trim() && (!(D.phone || "").replace(/\D/g, "") || String(x.phone || "").replace(/\D/g, "") === String(D.phone || "").replace(/\D/g, "")); }) : [];
+    var left = M.n - C.saved - C.skipped, done = left <= 0;
+    return '<div class="mn-wrap"><div class="mn-top"><b>📄 ' + esc(M.file) + '</b><span>' + M.n + '장 · 저장 <b>' + C.saved + '</b> · 건너뜀 ' + C.skipped + ' · 남음 <b>' + left + '</b></span>' +
+        '<div class="mn-prog"><i style="width:' + Math.round((C.saved + C.skipped) / M.n * 100) + '%"></i></div>' +
+        '<label class="mn-date">접수일 <input type="date" id="mnDate" value="' + esc(M.date) + '" onchange="App.mnSetDate(this.value)"></label>' +
+        '<button class="so-mini ' + (M.auto ? 'on' : '') + '" onclick="App.mnToggleAuto()">' + (M.auto ? '🔎 자동 인식 켜짐' : '🔎 자동 인식 꺼짐') + '</button>' +
+        ((state.mnBatch || {}).sharedFile ? '<button class="so-mini md-danger" onclick="App.mnShred()">🗑 공유 PDF 파기</button>' : '') +
+        '<button class="so-mini" onclick="App.mnClose()">✕ 닫기</button>' +
+        (wk ? '<div class="mn-ws">👥 함께 작업 중: ' + wk + '</div>' : '<div class="mn-ws muted">👥 다른 직원이 <b>같은 PDF</b>를 올리면 여기서 함께 작업해요 (서로 다른 쪽을 자동으로 맡아요)</div>') + '</div>' +
+      (done ? '<div class="mn-done">🎉 모든 장을 처리했어요 — 저장 <b>' + C.saved + '건</b>' + (C.skipped ? ' · 건너뜀 ' + C.skipped + '장' : '') + '. 접수 내역에 \'✍ 수기\'로 합산됐어요. <button class="dk-btn dk-btn-gold" onclick="App.mnClose()">새 파일 올리기</button></div>' : '') +
+      '<div class="mn-grid">' +
+        '<div class="mn-left"><div class="mn-nav"><button class="so-mini" ' + (cur ? '' : 'disabled') + ' onclick="App.mnGo(' + (cur - 1) + ')">◀ 이전</button><b>' + (cur + 1) + ' / ' + M.n + '쪽</b>' + status +
+          '<button class="so-mini" onclick="App.mnZoom()">' + (M.zoom ? '🔍 화면 맞춤' : '🔍 크게 보기') + '</button><button class="so-mini" ' + (cur < M.n - 1 ? '' : 'disabled') + ' onclick="App.mnGo(' + (cur + 1) + ')">다음 ▶</button></div>' +
+          '<div class="mn-view loading' + (M.zoom ? ' zoom' : '') + '"><img id="mnImg" alt="' + (cur + 1) + '쪽"></div>' +
+          '<div class="mn-legend"><i class="ok"></i>저장 <i class="sk"></i>건너뜀 <i class="bz"></i>다른 직원 입력 중 <i class="mi"></i>내가 보는 중</div><div class="mn-dots">' + dots + '</div></div>' +
+        '<div class="mn-right"><div class="mn-form">' +
+          (st0.st === "saved" ? '<div class="mn-savedmsg">✔ 이 장은 ' + (st0.by === me ? '' : esc(st0.by) + '님이 ') + '이미 저장했어요. 다시 입력하면 <b>한 건 더</b> 추가돼요.</div>' : '') +
+          (st0.st === "busy" ? '<div class="mn-dup">🖊 <b>' + esc(st0.by) + '</b>님이 지금 이 장을 입력하고 있어요. 겹치지 않게 <a class="mb-link" onclick="App.mnNext()">다른 장으로</a> 가세요.</div>' : '') +
+          ocrLine + '<div class="mn-row">' + inp("mnName", "name", "이름 *", "홍길동") + inp("mnPhone", "phone", "전화번호", "010-0000-0000", "tel") + '</div>' +
+          '<div class="mn-row">' + inp("mnUser", "userNum", "회원번호 · 이용자번호", "모르면 비움") + inp("mnBirth", "birth", "생년월일", "예: 450101") + '</div>' +
+          (FC ? '<div class="mn-row">' + mnSegHtml("성별", ["남", "여"], AU.gender) + mnSegHtml("신청경로", ["방문 신청", "전화 신청"], AU.route) + '</div>' : '') +
+          '<div class="mn-f' + (AU.memberType ? ' auto' : '') + '"><span>회원 구분' + (AU.memberType ? ' <i>자동 · 확인</i>' : '') + '</span><div class="mn-seg">' + MEMBER_TYPES.map(function (t) { return '<button type="button" class="' + (mt === t ? 'on' : '') + '" onclick="App.mnSetCustom(\'회원구분\', \'' + t + '\', true)">' + t + '</button>'; }).join('') + '</div></div>' +
+          (customs ? '<div class="mn-row wrap">' + customs + '</div>' : '') +
+          (FC ? '<div class="mn-ccrops">' + FC.c.map(function (u, k) { return '<div><b>' + (k + 1) + '</b><img src="' + u + '" alt=""></div>'; }).join('') + '</div>' : '') +
+          '<div class="mn-f' + (AU.courses ? ' auto' : '') + '"><span>신청 과목 * <em>' + sel.length + '개 선택</em>' + (AU.courses ? ' <i>자동 · 확인</i>' : '') + ' <small class="mn-tip">초성(ㅅㅁㅌ)으로 찾고 Enter</small></span><input id="mnQ" class="mn-q" placeholder="과목·강사 이름 또는 초성으로 찾기 → Enter로 선택" value="' + esc(D._q || "") + '" oninput="App.mnSet(\'_q\', this.value); mnApplySearchG()" onkeydown="if(event.key===\'Enter\'&&!event.ctrlKey&&!event.metaKey){event.preventDefault();App.mnPickFirst();}"></div>' +
+          (sel.length ? '<div class="mn-selc">' + sel.map(function (id) { var c = courseById(id); return c ? '<span>' + esc(c.name) + ' <a onclick="App.mnToggleCourse(\'' + id + '\')">✕</a></span>' : ''; }).join('') + '</div>' : '') +
+          '<div class="mn-chips">' + chips + '</div>' +
+          '<label class="mn-ck"><input type="checkbox" id="mnConsent" ' + (D.consent === false ? '' : 'checked') + ' onchange="App.mnSet(\'consent\', this.checked)"> 신청서에 개인정보 수집·이용 <b>서면 동의(서명)</b>가 있어요</label>' +
+          (dup.length ? '<div class="mn-dup">⚠️ 이미 접수된 분이 있어요: ' + dup.slice(0, 3).map(function (x) { return esc(x.name) + ' (' + esc(x.phone || "-") + ' · ' + esc((x.courseNames || []).join(", ")) + ')'; }).join(' / ') + '</div>' : '') +
+          '<div class="mn-btns"><button class="so-mini" onclick="App.mnSkip()">이 장 건너뛰기</button><button class="dk-btn dk-btn-gold mn-save" onclick="App.mnSave()">💾 저장 후 다음 <small>Ctrl+Enter</small></button></div>' +
+        '</div></div>' +
+      '</div></div>';
+  }
+  window.mnApplySearchG = function () { mnApplySearch(); };
+  document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && state.mode === "admin" && state.adminTab === "manual" && mnS().n) { e.preventDefault(); App.mnSave(); } });
 
   function renderDashboardTab() {
     var counts = {};
@@ -4755,7 +5339,7 @@
       return '<tr class="' + (s.done ? "is-done" : "") + (picked ? " is-picked" : "") + '">' +
         '<td class="pick-cell"><input type="checkbox" class="pick-checkbox" ' + (picked ? "checked" : "") + ' onchange="App.togglePickSub(\'' + s.id + '\', this.checked)" title="선택"></td>' +
         '<td><input type="checkbox" class="done-checkbox" ' + (s.done ? "checked" : "") + ' onchange="App.toggleDone(\'' + s.id + '\', this.checked)" title="처리완료 표시"></td>' +
-        '<td>' + stageCell(s) + excelBadge + '</td><td class="rno-cell">' + esc(s.rno || "발급 중") + '</td>' +
+        '<td>' + stageCell(s) + excelBadge + (s.source === "수기" ? '<span class="src-badge">✍ 수기</span>' : '') + '</td><td class="rno-cell">' + esc(s.rno || "발급 중") + '</td>' +
         '<td style="font-weight:700;"><a class="mb-link" onclick="App.openMember(\'' + s.id + '\')">' + esc(s.name) + '</a></td><td>' + esc(s.userNum || "-") + '</td><td>' + esc(s.phone || "-") + '</td><td>' + esc(s.birth || "-") + '</td><td>' + esc((s.courseNames || []).join(", ") || "-") + '</td><td style="font-size:12px;">' + esc(customText || "-") + '</td><td>' + sigCell + '</td><td style="color:var(--dk-muted);font-size:12px;">' + esc(timeStr) + '<br>' + consentBadge + '</td><td><button class="del-btn" onclick="App.removeSubmission(\'' + s.id + '\')">🗑</button></td></tr>';
     }).join('');
 
@@ -5262,12 +5846,23 @@
       '</div>';
   }
 
+  function renderShareFolderSection() {
+    if (!state._dirChecked) { state._dirChecked = true; if (fsSupported()) loadDirHandle().then(function (h) { if (h) { state.shareDir = h; state.shareDirName = h.name; h.queryPermission({ mode: "readwrite" }).then(function (q) { state.shareDirPerm = q; render(); }).catch(function () {}); } }); }
+    var ok = !!state.shareDirName, perm = state.shareDirPerm;
+    return '<div class="admin-section sf-sec"><h4>📁 공용폴더 연결 <span class="xl-muted" style="font-size:12px;font-weight:600;">(이 PC에만 적용)</span></h4>' +
+      (!fsSupported() ? '<div class="admin-note">이 브라우저는 폴더 연결을 지원하지 않아요. <b>PC의 크롬·엣지</b>에서 열어주세요.</div>' :
+      '<div class="sf-box ' + (ok ? 'ok' : '') + '"><div class="sf-l"><b>' + (ok ? '✔ ' + esc(state.shareDirName) : '연결 안 됨') + '</b><small>' + (ok ? (perm === "granted" ? '쓰기 권한 있음' : '브라우저를 다시 열면 권한을 한 번 허용해줘야 해요') : '복지관 공유 드라이브 안의 \'수강신청\' 폴더를 골라주세요') + '</small></div>' +
+        '<div class="sf-r">' + (ok && perm !== "granted" ? '<button class="dk-btn dk-btn-gold" onclick="App.sfGrant()">🔓 권한 허용</button>' : '') +
+        '<button class="' + (ok ? 'so-mini' : 'dk-btn dk-btn-gold') + '" onclick="App.mbPickDir()">' + (ok ? '다른 폴더로 바꾸기' : '📁 폴더 연결') + '</button>' + (ok ? '<button class="so-mini" onclick="App.sfUnlink()">연결 해제</button>' : '') + '</div></div>' +
+      '<div class="sf-use">이 폴더 안에 자동으로 만들어져요: <span>📗 회원명부_*.xlsx (암호 엑셀)</span><span>📷 회원사진/</span><span>✍ 수기접수/ (스캔 PDF 공유 · 입력이 끝나면 자동 파기)</span></div>' +
+      '<div class="xl-muted" style="font-size:12px;">공용폴더를 모르면 파일 탐색기 → 내 PC → 네트워크 위치(Z:, S: 등)를 확인하거나 전산 담당자에게 물어보세요. 연결은 PC마다 한 번씩 해요.</div>') + '</div>';
+  }
   function renderSettingsTab() {
     return '<div class="panel">' +
-      renderRegistrationToggleSection() +
+      renderRegistrationToggleSection() + renderShareFolderSection() +
       '<div class="admin-section" style="border-top:1px solid var(--dk-border);">' +
-      '<div class="admin-note">보안 정책상 계정 생성 및 비밀번호 변경은 파이어베이스 콘솔(Authentication 탭)에서 직접 진행해 주시기 바랍니다.</div>' +
       '<h4>계정 관리 안내</h4>' +
+      '<div class="admin-note">직원 계정 발급·가입 승인·권한·정지는 <b>직원 계정</b> 메뉴에서, 내 비밀번호 변경도 같은 메뉴 아래에서 할 수 있어요. <a href="#" onclick="App.setAdminTab(\'accounts\'); return false;">직원 계정으로 가기 ›</a></div>' +
       '</div>' +
       renderBrandingSection() +
       renderVoiceSection() +
@@ -5599,6 +6194,7 @@
       { key: "flow", icon: "🏠", label: "홈 · 업무 순서" },
       { key: "help", icon: "🙋", label: "도움 요청" },
       { key: "dashboard", icon: "📊", label: "신청 현황" },
+      { key: "manual", icon: "✍️", label: "수기 접수" },
       { key: "submissions", icon: "📋", label: "접수 내역" } ] },
     { group: "학기 운영", items: [
       { key: "lottery", icon: "🎲", label: "정원 초과 추첨" },
@@ -5610,6 +6206,7 @@
       { key: "holidays", icon: "📅", label: "휴관일·휴강" },
       { key: "care", icon: "📞", label: "안부 확인" },
       { key: "refunds", icon: "💸", label: "환불·취소" },
+      { key: "members", icon: "🪪", label: "회원 카드" },
       { key: "history", icon: "🔎", label: "회원 이력" },
       { key: "term", icon: "🗂️", label: "학기 마감" } ] },
     { group: "보고·평가", items: [
@@ -6267,6 +6864,235 @@
     Object.assign(App, {
       flowToggleEdit: function () { state.flowEdit = !state.flowEdit; render(); },
       openPalette: function () { openPalette(); },
+      mnOpen: async function (files, fromShared) {
+        files = Array.prototype.slice.call(files || []); if (!files.length) return;
+        var M = mnS(); _mnPdf = null; _mnImgs = null; _mnCache = {}; _mnOrder = []; _mnOcr = {}; _mnSess++; if (M.auto === undefined) M.auto = true;
+        M.loading = files[0].name; render();
+        try {
+          if (files.length === 1 && /pdf$/i.test(files[0].type || files[0].name)) {
+            var lib = await mnLoadPdfLib(), buf = await files[0].arrayBuffer();
+            _mnPdf = await lib.getDocument({ data: buf }).promise; M.n = _mnPdf.numPages;
+          } else {
+            files = files.filter(function (f) { return /^image\//.test(f.type); });
+            _mnImgs = files.map(function (f) { return URL.createObjectURL(f); }); M.n = _mnImgs.length;
+            if (!M.n) throw new Error("PDF나 사진 파일을 골라주세요");
+          }
+          M.file = fromShared ? fromShared : (files.length === 1 ? files[0].name : files.length + "장의 사진");
+          M.bid = await mnFingerprint(files); M.draft = {}; M.loading = null;
+          var ref = doc(db, "manual_batches", M.bid), snap = await getDoc(ref);
+          if (!snap.exists()) { await _fsSetDoc(ref, { file: M.file, n: M.n, createdBy: currentStaffName() || "", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), pages: {} }); state.mnBatch = { pages: {} }; }
+          else state.mnBatch = snap.data();
+          // 📁 공용폴더에 PDF를 한 번 저장해두면 다른 직원은 목록에서 [열기]만 누르면 돼요
+          if (!fromShared && _mnPdf && fsSupported() && !(state.mnBatch || {}).sharedFile && state.shareDirName) {
+            var shn = await mnShareSave(files[0], M.bid);
+            if (shn) { await _fsSetDoc(ref, { sharedFile: shn }, { merge: true }); state.mnBatch.sharedFile = shn; showToast("📁 공용폴더에 올려뒀어요 — 다른 직원은 목록에서 [열기]만 누르면 돼요"); }
+          }
+          mnWatch(M.bid);
+          var C = mnCounts(), first = mnFindNext(-1);
+          M.i = first === -1 ? 0 : first;
+          if (C.saved + C.skipped) showToast("↻ 이어서 해요 — 저장 " + C.saved + " · 남음 " + (M.n - C.saved - C.skipped) + "장" + (first !== -1 ? " · " + (first + 1) + "쪽부터" : ""));
+          mnClaim(M.i);
+          logAdminAction("수기 접수 파일 열기", M.file + " (" + M.n + "장)"); render(); mnAutoFill(M.i);
+        } catch (e) { M.loading = null; M.n = 0; render(); alert("❌ 파일을 열지 못했어요: " + e.message); }
+      },
+      mnGo: function (i) { var M = mnS(); if (i < 0 || i >= M.n || i === M.i) return; mnRelease(M.i); M.i = i; M.draft = { _q: "" }; mnClaim(i); render(); mnAutoFill(i); },
+      mnToggleAuto: function () { var M = mnS(); M.auto = !M.auto; render(); if (M.auto) mnAutoFill(M.i); },
+      mnOpenShared: async function (bid) {
+        var B = (state.mnList || []).find(function (x) { return x._id === bid; }); if (!B || !B.sharedFile) return;
+        try { var h = await dirReady(true); if (!h) { alert("이 PC는 공용폴더가 연결돼 있지 않아요. 환경설정에서 먼저 연결해주세요."); return; }
+          var d = await h.getDirectoryHandle("수기접수", { create: true }), f = await (await d.getFileHandle(B.sharedFile)).getFile();
+          await App.mnOpen([f], B.file || f.name);
+        } catch (e) { alert("❌ 공유 PDF를 열지 못했어요: " + e.message + "\n(이미 파기됐거나 다른 폴더를 연결했을 수 있어요)"); }
+      },
+      mnShred: async function () {
+        var M = mnS(), B = state.mnBatch || {}; if (!B.sharedFile) return;
+        if (!confirm("공용폴더에 올려둔 스캔 PDF를 지금 파기할까요?\n이미 입력한 접수는 그대로 남아요. 다른 직원은 더 이상 이 파일을 열 수 없어요.")) return;
+        var ok = await mnShareRemove(B.sharedFile);
+        await _fsSetDoc(doc(db, "manual_batches", M.bid), { sharedFile: null, shredAt: new Date().toISOString(), shredBy: currentStaffName() || "" }, { merge: true });
+        logAdminAction("수기 접수 PDF 파기", (M.file || "") + (ok ? "" : " (폴더에 파일 없음)")); showToast("🗑 공유 PDF를 파기했어요");
+      },
+      sfGrant: async function () { await dirReady(true); state.shareDirPerm = "granted"; render(); },
+      sfUnlink: async function () { if (!confirm("이 PC의 공용폴더 연결을 해제할까요? (폴더의 파일은 지워지지 않아요)")) return; try { await idbReq((await idbStore("readwrite")).delete("shareDir")); } catch (e) {} state.shareDir = null; state.shareDirName = ""; state.shareFiles = null; state.localPhotos = null; render(); },
+      mnZoom: function () { var M = mnS(); M.zoom = !M.zoom; render(); },
+      mnSet: function (k, v) { var D0 = mnS().draft; D0[k] = v; if (D0._auto && D0._auto[k]) { delete D0._auto[k]; var lb = document.getElementById({ name: "mnName", phone: "mnPhone", birth: "mnBirth", userNum: "mnUser" }[k]); if (lb && lb.parentNode) { lb.parentNode.classList.remove("auto"); var ii = lb.parentNode.querySelector("span i"); if (ii) ii.remove(); } } if (k === "name" || k === "phone") { clearTimeout(window._mnDupT); window._mnDupT = setTimeout(render, 700); } },
+      mnSetCustom: function (k, v, rr) { var D = mnS().draft; D.custom = D.custom || {}; D.custom[k] = v; if (D._auto) { if (k === "회원구분") delete D._auto.memberType; if (k === "성별") delete D._auto.gender; if (k === "신청경로") delete D._auto.route; } if (rr) render(); },
+      mnPickFirst: function () { var el = document.querySelector(".mn-chips .mn-chip.first"); if (!el) return; var id = (el.getAttribute("onclick").match(/'([^']+)'/) || [])[1]; if (!id) return; var D = mnS().draft; D._q = ""; App.mnToggleCourse(id); setTimeout(function () { var q = document.getElementById("mnQ"); if (q) { q.value = ""; q.focus(); } mnApplySearch(); }, 0); },
+      mnSetDate: function (v) { mnS().date = v || formatDateKey(new Date()); },
+      mnToggleCourse: function (id) { if (mnS().draft._auto) delete mnS().draft._auto.courses; var D = mnS().draft, a = D.courseIds = D.courseIds || [], i = a.indexOf(id); if (i === -1) a.push(id); else a.splice(i, 1); render(); },
+      mnSkip: async function () { var M = mnS(); if (mnStat(M.i).st === "busy" && !confirm("다른 직원이 입력 중인 장이에요. 그래도 건너뜀으로 표시할까요?")) return; var pg = mnPages(); pg[M.i] = { status: "skipped", by: currentStaffName() || "", at: new Date().toISOString() }; await mnMark(M.i, { status: "skipped" }); App.mnNext(true); },
+      mnNext: function (noRelease) {
+        var M = mnS(); if (!noRelease) mnRelease(M.i);
+        var nx = mnFindNext(M.i);
+        M.draft = { _q: "" }; if (nx !== -1) { M.i = nx; mnClaim(nx); } render(); if (nx !== -1) mnAutoFill(nx); else mnCheckDone();
+        setTimeout(function () { var n = document.getElementById("mnName"); if (n && nx !== -1) n.focus(); }, 30);
+      },
+      mnClose: function () { var M = mnS(); if (M.n) mnRelease(M.i); if (_mnImgs) _mnImgs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); _mnPdf = null; _mnImgs = null; _mnCache = {}; _mnOrder = []; mnWatch(null); state.mnBatch = null; state.mnl = null; render(); },
+      mnSave: async function () {
+        var M = mnS(), D = M.draft, name = (D.name || "").trim(), ids = (D.courseIds || []).filter(function (id) { return courseById(id); });
+        if (!name) { alert("이름을 넣어주세요."); var n0 = document.getElementById("mnName"); if (n0) n0.focus(); return; }
+        if (!ids.length) { alert("신청 과목을 하나 이상 골라주세요."); return; }
+        var stx = mnStat(M.i);
+        if (stx.st === "busy" && !confirm(stx.by + "님이 이 장을 입력하고 있어요. 그래도 저장할까요? (두 번 들어갈 수 있어요)")) return;
+        var phone = (D.phone || "").trim(), pd = phone.replace(/\D/g, "");
+        var dup = state.submissions.filter(function (x) { return (x.name || "").trim() === name && (!pd || String(x.phone || "").replace(/\D/g, "") === pd); });
+        if (dup.length && !confirm(name + "님은 이미 접수돼 있어요 (" + dup.map(function (x) { return (x.courseNames || []).join(", "); }).join(" / ") + ").\n그래도 새 접수로 추가할까요?")) return;
+        if (!pd && !confirm("전화번호 없이 저장할까요?")) return;
+        var now = new Date(), d = (M.date || formatDateKey(now)).split("-");
+        var at = new Date(+d[0], +d[1] - 1, +d[2], now.getHours(), now.getMinutes(), now.getSeconds()).toISOString();
+        var custom = Object.assign({}, D.custom || {}); Object.keys(custom).forEach(function (k) { if (!custom[k]) delete custom[k]; });
+        var record = { id: uid(), name: name, phone: phone, birth: (D.birth || "").trim(), userNum: (D.userNum || "").trim(), customData: custom, signature: null,
+          courseIds: ids, courseNames: ids.map(function (id) { return courseById(id).name; }), submittedAt: at, done: false,
+          privacyConsentGivenAt: D.consent === false ? null : at, consentType: D.consent === false ? "" : "서면",
+          source: "수기", manualBy: currentStaffName() || "", manualAt: now.toISOString(), scanFile: M.file || "", scanPage: M.i + 1, scanBatch: M.bid || "" };
+        try {
+          await setDoc(doc(db, "submissions", record.id), record); afterSubmitSideWrites(record);
+          var pg = mnPages(); pg[M.i] = { status: "saved", by: currentStaffName() || "", at: now.toISOString(), subId: record.id };
+          await mnMark(M.i, { status: "saved", subId: record.id });
+          logAdminAction("수기 접수 입력", name + " — " + record.courseNames.join(", ") + " (" + (M.file || "") + " p." + record.scanPage + ")");
+          showToast("✔ " + name + "님 저장 (" + mnCounts().saved + "/" + M.n + ")"); App.mnNext(true);
+        } catch (e) { alert("❌ 저장 실패: " + e.message); }
+      },
+      openSignup: function (on) { state.signupOpen = !!on; state.signupForm = {}; render(); },
+      submitSignup: async function () {
+        var g = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
+        var id = g("suId").trim(), pw = g("suPw"), pw2 = g("suPw2"), note = g("suNote").trim().slice(0, 40);
+        var F = state.signupForm = { id: id, note: note };
+        if (!id || /[@\s\/.#$\[\]]/.test(id) || id.length > 20) { F.err = "아이디는 띄어쓰기·특수문자 없이 이름으로 써주세요."; render(); return; }
+        if (id === BOOTSTRAP_MASTER_ID) { F.err = "쓸 수 없는 아이디예요."; render(); return; }
+        var pe = pwPolicyError(pw); if (pe) { F.err = pe; render(); return; }
+        if (pw !== pw2) { F.err = "두 비밀번호가 달라요."; render(); return; }
+        F.busy = true; render();
+        try {
+          var cred = await createUserWithEmailAndPassword(auth, id + "@gimpo.com", pw);
+          await setDoc(doc(db, "staff_requests", id), { id: id, uid: cred.user.uid, note: note, at: new Date().toISOString(), status: "pending" });
+          try { await signOut(auth); } catch (e) {}
+          state.signupForm = { done: true }; render();
+        } catch (e) {
+          var m = String(e && (e.code || e.message) || "");
+          F.busy = false; F.err = /email-already-in-use|EMAIL_EXISTS/.test(m) ? "이미 있는 아이디예요. 가입 신청을 했다면 로그인해서 상태를 확인하세요. (다른 사람이면 이름 뒤에 숫자를 붙여주세요)" : "신청하지 못했어요: " + m;
+          try { if (auth.currentUser && auth.currentUser.email === id + "@gimpo.com") await signOut(auth); } catch (er) {}
+          render();
+        }
+      },
+      approveStaff: async function (id) {
+        if (!isMaster()) return;
+        var q = (state.staffRequests || []).find(function (x) { return x._id === id; }); if (!q) return;
+        var sel = document.getElementById("rqRole_" + id), role = sel ? sel.value : "staff";
+        if (!confirm("[" + id + "]님을 '" + ROLE_LABELS[role] + "'(으)로 승인할까요?\n본인 확인을 하셨나요?" + (role === "master" ? "\n\n⚠️ 최고관리자는 계정 발급·권한 변경을 포함한 모든 기능을 써요." : ""))) return;
+        try {
+          await setDoc(doc(db, "users", id), { role: role, status: "active", uid: q.uid, approvedBy: currentStaffName() || "", approvedAt: new Date().toISOString() });
+          await updateDoc(doc(db, "staff_requests", id), { status: "approved", role: role, decidedBy: currentStaffName() || "", decidedAt: new Date().toISOString() });
+          pushWorkLog("직원 가입 승인: " + id + " (" + ROLE_LABELS[role] + ")", 1); showToast("✔ " + id + "님을 " + ROLE_LABELS[role] + "(으)로 승인했어요");
+        } catch (e) { alert("❌ 승인 실패: " + e.message + "\n(Firebase 보안 규칙을 새로 올렸는지 확인해주세요)"); }
+      },
+      rejectStaff: async function (id) {
+        if (!isMaster()) return;
+        var why = window.prompt("[" + id + "]님의 가입 신청을 거절할까요?\n사유 (선택 — 본인이 로그인하면 보여요)", ""); if (why === null) return;
+        try { await updateDoc(doc(db, "staff_requests", id), { status: "rejected", reason: why.slice(0, 60), decidedBy: currentStaffName() || "", decidedAt: new Date().toISOString() }); pushWorkLog("직원 가입 거절: " + id, 1); showToast("가입 신청을 거절했어요"); }
+        catch (e) { alert("❌ " + e.message); }
+      },
+      setUidLock: async function (on) {
+        if (!isMaster()) return;
+        var unb = (state.staffUsers || []).filter(function (u) { return u._id !== BOOTSTRAP_MASTER_ID && !u.uid && u.status !== "suspended"; });
+        if (on && unb.length && !confirm("아직 UID가 연결 안 된 직원이 있어요: " + unb.map(function (u) { return u._id; }).join(", ") + "\n마감하면 이 직원들은 접속할 수 없어요. (나중에 마감을 풀면 다시 연결할 수 있어요)\n계속할까요?")) return;
+        try { await _fsSetDoc(doc(db, "settings", "secure"), { lockUid: !!on, by: currentStaffName() || "", at: new Date().toISOString() }); state.secureCfg = { lockUid: !!on }; pushWorkLog("계정 UID 연결 " + (on ? "마감" : "마감 해제"), 1); render(); }
+        catch (e) { alert("❌ " + e.message + "\n(Firebase 보안 규칙을 새로 올렸는지 확인해주세요)"); }
+      },
+      mbSearch: function (v) { state.mbQ = v; mbApplySearch(); },
+      mbSetFilter: function (k) { state.mbFilter = k; render(); },
+      mbSetSort: function (k) { state.mbSort = k; render(); },
+      mbLoadPhotos: function () { ensureMemberPhotos(true); },
+      mbPhoto: async function (k) {
+        if (!fsSupported()) { alert("회원 사진은 공용폴더에만 저장해요.\nPC의 크롬·엣지에서 공용폴더를 연결한 뒤 올려주세요."); return; }
+        if (!(await dirReady(true))) { alert("먼저 위에서 '폴더 연결'로 공용폴더를 골라주세요."); return; }
+        state._mbPhotoKey = k; var f = document.getElementById("mcFile"); if (f) { f.value = ""; f.click(); }
+      },
+      mbPhotoPicked: function (inp) {
+        var file = inp.files && inp.files[0], k = state._mbPhotoKey; if (!file || !k) return;
+        var img = new Image(), url = URL.createObjectURL(file);
+        img.onload = async function () {
+          var W = 240, H = 320, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+          var r = Math.max(W / img.width, H / img.height), w = img.width * r, h = img.height * r;
+          var g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.drawImage(img, (W - w) / 2, (H - h) / 2.6, w, h);
+          URL.revokeObjectURL(url);
+          var m = memberList().find(function (x) { return x.k === k; }) || {};
+          try {
+            var blob = await new Promise(function (ok) { cv.toBlob(ok, "image/jpeg", 0.8); });
+            var d = await photoDir(true), fh = await d.getFileHandle(k + ".jpg", { create: true }), w2 = await fh.createWritable(); await w2.write(blob); await w2.close();
+            state.localPhotos = state.localPhotos || {}; if (state.localPhotos[k]) URL.revokeObjectURL(state.localPhotos[k]); state.localPhotos[k] = URL.createObjectURL(blob);
+            logAdminAction("회원 사진 등록", (m.name || "") + " (공용폴더 저장)"); showToast("📷 " + (m.name || "") + "님 사진을 공용폴더에 저장했어요"); render();
+          } catch (e) { alert("❌ 사진 저장 실패: " + e.message); }
+        };
+        img.onerror = function () { showToast("사진을 읽지 못했어요"); };
+        img.src = url;
+      },
+      mbSetPass: async function () {
+        if (!isMaster()) { showToast("엑셀 암호는 최고관리자만 정할 수 있어요."); return; }
+        var a = await askPassword("회원 명부 엑셀 암호 정하기", "6자 이상. 서버에는 저장되지 않으니 꼭 따로 기록해 두세요."); if (a === null) return;
+        if (a.length < 6) { alert("6자 이상으로 정해주세요."); return; }
+        var b = await askPassword("한 번 더 입력하세요"); if (b === null) return;
+        if (a !== b) { alert("두 암호가 달라요. 다시 해주세요."); return; }
+        try {
+          var salt = btoa(String.fromCharCode.apply(null, crypto.getRandomValues(new Uint8Array(16)))), iter = 150000;
+          var meta = { hash: await passHash(a, salt, iter), salt: salt, iter: iter, setBy: currentStaffName() || "", setAt: new Date().toISOString() };
+          await _fsSetDoc(doc(db, "settings", "xlsxPass"), meta);
+          state.xlsxPassSet = true; state.xlsxPassMeta = meta; logAdminAction("엑셀 암호 변경", "회원 명부 암호를 새로 정함 (서버에는 확인용 값만 저장)"); showToast("🔐 엑셀 암호를 정했어요"); render();
+        } catch (e) { alert("❌ 저장 실패: " + e.message + "\n(Firebase 보안 규칙을 새로 올렸는지 확인해주세요)"); }
+      },
+      mbPickDir: async function () {
+        try { var h = await window.showDirectoryPicker({ id: "sugang-share", mode: "readwrite" }); state.shareDir = h; state.shareDirName = h.name; state.shareDirPerm = "granted"; await saveDirHandle(h); logAdminAction("공용폴더 연결", h.name); await refreshShareFiles(); }
+        catch (e) { if (e && e.name !== "AbortError") alert("폴더를 연결하지 못했어요: " + e.message); }
+      },
+      mbRefreshFiles: async function (ask) { if (ask) await dirReady(true); refreshShareFiles(); },
+      mbExport: async function () {
+        if (!state.xlsxPassSet) { alert("먼저 최고관리자가 엑셀 암호를 정해야 해요."); return; }
+        showToast("🔐 암호 엑셀을 만드는 중이에요…");
+        try {
+          var pd = await getDoc(doc(db, "settings", "xlsxPass")), PM2 = pd.exists() ? (pd.data() || {}) : {};
+          if (!PM2.hash) { alert("엑셀 암호가 없어요. 최고관리자에게 요청해주세요."); return; }
+          var pw = await askPassword("엑셀 암호를 입력하세요", "최고관리자가 정한 회원 명부 암호"); if (pw === null) return;
+          if ((await passHash(pw, PM2.salt, PM2.iter || 150000)) !== PM2.hash) { alert("암호가 맞지 않아요."); logAdminAction("회원 명부 저장 실패", "암호 불일치"); return; }
+          var list = memberList(); list.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
+          if (fsSupported() && await dirReady(false)) { for (var pi = 0; pi < list.length; pi++) { list[pi].photoData = await photoDataUrl(list[pi].k); } }
+          var buf = await buildMemberWorkbook(list);
+          await loadScriptOnce("https://cdn.jsdelivr.net/npm/xlsx-populate@1.21.0/browser/xlsx-populate.min.js", function () { return !!window.XlsxPopulate; });
+          var wb = await window.XlsxPopulate.fromDataAsync(buf);
+          var blob = await wb.outputAsync({ type: "blob", password: pw });
+          var d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "_" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+          var fname = "회원명부_" + stamp + ".xlsx";
+          var h = fsSupported() ? await dirReady(true) : null, where;
+          if (h) { var fh = await h.getFileHandle(fname, { create: true }); var w = await fh.createWritable(); await w.write(blob); await w.close(); where = "공용폴더 '" + h.name + "'"; }
+          else { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); where = "다운로드 폴더"; }
+          logAdminAction("회원 명부 암호 엑셀 저장", list.length + "명 → " + where + " / " + fname);
+          try { _fsSetDoc(doc(db, "download_logs", uid()), { staffName: currentStaffName() || "", type: "회원 명부(암호 엑셀)", count: list.length, reason: "회원 명부 DB 보관", timestamp: new Date().toISOString(), fileName: fname }); } catch (e) {}
+          showToast("✅ " + list.length + "명 명부를 " + where + "에 저장했어요");
+          if (h) refreshShareFiles();
+        } catch (e) { alert("❌ 저장 실패: " + e.message); }
+      },
+      mbShred: async function (i) {
+        if (!isAdminRole()) return; var f = (state.shareFiles || [])[i]; if (!f) return;
+        if (!confirm("'" + f.name + "' 파일을 공용폴더에서 파기할까요?\n파기하면 되돌릴 수 없어요.")) return;
+        try { var h = await dirReady(true); await h.removeEntry(f.name); logAdminAction("회원 명부 파일 파기", f.name); showToast("🗑 파기했어요"); refreshShareFiles(); }
+        catch (e) { alert("❌ 파기 실패: " + e.message); }
+      },
+      mbShredAll: async function () {
+        if (!isAdminRole()) return; var fs = (state.shareFiles || []).slice(); if (!fs.length) return;
+        if (window.prompt("공용폴더의 회원 명부 " + fs.length + "개를 모두 파기해요.\n계속하려면 '파기'라고 입력하세요.", "") !== "파기") return;
+        try { var h = await dirReady(true), n = 0; for (var i = 0; i < fs.length; i++) { try { await h.removeEntry(fs[i].name); n++; } catch (e) {} } logAdminAction("회원 명부 파일 전체 파기", n + "개"); showToast("🗑 " + n + "개를 파기했어요"); refreshShareFiles(); }
+        catch (e) { alert("❌ 파기 실패: " + e.message); }
+      },
+      mbDestroy: async function (k) {
+        if (!isAdminRole()) { showToast("회원 파기는 관리자만 할 수 있어요."); return; }
+        var m = memberList().find(function (x) { return x.k === k; }); if (!m) return;
+        if (window.prompt(m.name + "님의 모든 정보(접수 " + m.subs.length + "건 · 출석 · 납부 · 사진)를 완전히 파기해요.\n되돌릴 수 없어요. 계속하려면 '파기'라고 입력하세요.", "") !== "파기") return;
+        var n = 0;
+        try {
+          for (var i = 0; i < m.subs.length; i++) { await deleteDoc(doc(db, "submissions", m.subs[i].id)); n++; }
+          try { var pd0 = await photoDir(false); if (pd0) await pd0.removeEntry(k + ".jpg"); if (state.localPhotos && state.localPhotos[k]) delete state.localPhotos[k]; } catch (e) {}
+          logAdminAction("회원 파기", m.name + " — 접수 " + n + "건 · 사진 삭제");
+          state.memberView = null; showToast("🗑 " + m.name + "님 정보(접수·사진)를 파기했어요"); render();
+        } catch (e) { alert("❌ 파기 중 오류 (" + n + "건 처리됨): " + e.message); }
+      },
       toggleBell: function (on) { state.bellOpen = on === undefined ? !state.bellOpen : !!on; render(); },
       bellGo: function (i) {
         var x = bellItems().slice(0, 60)[i]; if (!x) return; var m = bellSeen(); m[x.k] = 1; bellSave(m);
@@ -7774,6 +8600,7 @@
     help: ["어르신이 접수 화면에서 '복지관 문의'를 누르면 여기로 들어와요 (소리·알림).", "'수락'을 누르면 어르신 화면을 보며 채팅·음성·레이저 포인터로 도와드릴 수 있어요.", "다 도와드린 뒤 '완료'를 누르고 어떤 도움이었는지 골라요."],
     dashboard: ["과목별 신청 인원과 정원을 한눈에 봐요. 맨 위 경고판에 정원 초과·폐강 예상·무료회원 20% 초과 과목이 떠요.", "마감 후 '🎲 정원 초과 추첨'을 누르면 무작위로 뽑고, 떨어진 분은 대기자 순번이 매겨져요.", "과목 카드의 '강사용 링크'로 강사님 출석부 주소를 복사해 카톡으로 보내요."],
     submissions: ["들어온 접수를 검색·확인하고 처리 완료 체크를 해요.", "여러 명을 체크해서 한 번에 처리하거나 수강신청서를 한꺼번에 내려받아요.", "어르신이 보낸 수정·취소 요청도 여기 위쪽에 떠요."],
+    manual: ["현장에서 종이로 받은 신청서를 스캔한 PDF(또는 사진)를 올리면, 한 장씩 크게 보면서 옆 칸에 입력해 접수 내역에 '✍ 수기'로 합산해요.", "이름·과목을 넣고 [저장 후 다음](Ctrl+Enter)을 누르면 다음 장으로 넘어가요. 이미 접수한 분이면 알려줘요.", "스캔 파일은 이 화면에서만 보고 어디에도 저장하지 않아요. 원본 종이는 따로 보관하세요."],
     lottery: ["신청이 정원을 넘은 과목만 모아 보여줘요.", "'전체 추첨 시작'을 누르면 화면 가득 추첨 쇼가 펼쳐지고, 떨어진 분은 자동으로 대기자 순번이 매겨져요.", "과목 하나만 따로 추첨할 수도 있어요. 추첨 결과는 아래 '추첨 완료' 표와 대기자 메뉴에서 볼 수 있어요."],
     closing: ["충원율이 낮은 과목은 '폐강 확정'을 눌러요.", "접수 화면에서 과목이 사라지고, 신청하신 분은 '폐강'으로 기록돼요.", "아래 명단으로 연락한 뒤 '안내 완료'를 눌러요. '폐강 취소'로 되돌릴 수 있어요."],
     waitlist: ["추첨에서 떨어진 분이 순번대로 보여요.", "누가 취소해서 빈자리가 생기면 '📞 다음 차례'가 노랗게 표시돼요.", "연락 후 '등록 처리'를 누르면 그 과목이 접수에 다시 들어가요."],
@@ -7783,6 +8610,7 @@
     holidays: ["'2027년 공휴일 한 번에 넣기'로 공휴일을 넣고, 소독일 같은 휴관일은 직접 추가해요.", "한 과목만 쉬면 '휴강'으로 등록하고, 보강일이 있으면 같이 넣어요.", "'문자 명단'으로 수강생에게 보낼 안내를 엑셀로 받아요."],
     care: ["연속으로 결석하신 분을 자동으로 모아줘요.", "전화 드린 뒤 결과 버튼을 누르고 메모를 남겨요.", "연락한 지 1주가 지나면 다시 '연락 필요'에 올라와요."],
     refunds: ["어르신을 찾아 취소할 과목을 누르고 구분·금액·사유를 적어 처리해요.", "처리하면 그 과목이 접수에서 빠지고 기록이 남아요. 빈자리는 대기자 화면에 떠요.", "학기 마감 때 이 기록으로 다음 학기 환불명단이 자동으로 만들어져요."],
+    members: ["회원 한 분 한 분을 사진이 있는 카드로 볼 수 있어요. 카드의 📷 버튼으로 사진을 찍거나 올려요.", "위의 '회원 명부 DB'에서 공용폴더를 한 번 연결해두면, 버튼 하나로 암호가 걸린 엑셀이 그 폴더에 저장돼요. 저장된 파일은 목록에서 바로 파기할 수 있어요.", "엑셀 암호는 최고관리자만 정할 수 있어요. 회원 파기는 관리자만 할 수 있고, 모든 작업은 기록에 남아요."],
     history: ["이름이나 전화번호 끝 4자리로 이번 학기와 보관된 지난 학기 기록을 함께 찾아요.", "환불명단 해당 여부, 납부, 출석률도 같이 보여요."],
     term: ["학기가 끝나면 위에서부터: ① 백업 받기 ② 보관하기 ③ 다음 학기 환불명단 만들기 ④ 비우기.", "④는 ②를 해야 눌리고, '비우기'라고 직접 적어야 진행돼요.", "아래 '개인정보 파기'에서 보유기간이 지난 학기를 파기하고 파기 대장을 인쇄해요."],
     stats: ["참여자 성별·연령대·회원구분과 과목별 충원율·출석률·수료·만족도를 보여줘요.", "'보고서용 인쇄'로 총평가보고서에 붙일 표를 뽑아요.", "만족도 조사를 열고 닫거나 질문을 바꾸는 것도 여기서 해요."],
@@ -7991,7 +8819,9 @@
     waitlist: '<path d="M6 3h12M6 21h12"/><path d="M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9"/>',
     announce: '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1Z"/><path d="M17 8.5a5 5 0 0 1 0 7"/>',
     payment: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    manual: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M14 3v5h5"/><path d="M19 8v3"/><path d="m14.5 21 .6-2.6 5.2-5.2a1.4 1.4 0 0 1 2 2l-5.2 5.2z"/><path d="M8 12h5M8 16h3"/>',
     lottery: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/>',
+    members: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.3"/><path d="M5.8 16.2a3.4 3.4 0 0 1 6.4 0M14.5 10h4M14.5 13.5h3"/>',
     attendstats: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/>',
     holidays: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m10 14 4 4M14 14l-4 4"/>',
     care: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
@@ -8026,6 +8856,7 @@
     var badges = {
       flow: (function () { var n = memoUnreadCount() + ntActive().filter(function (x) { return !ntReadByMe(x); }).length + assignedOpen(myStaffId()).length; return n ? { n: n, alert: true, title: "안 읽은 공지·전달사항 + 내 업무" } : null; })(),
       help: pendingHelpCount ? { n: pendingHelpCount, alert: true } : null,
+      accounts: (function () { if (!isMaster()) return null; ensureReqListener(); var n = pendingRequests().length; return n ? { n: n, alert: true, title: "가입 신청" } : null; })(),
       lottery: (function () { var n = lotteryData().over.length; return n ? { n: n, alert: true, title: "정원 초과 과목" } : null; })(),
       submissions: pendingCorrections ? { n: pendingCorrections, alert: true, title: "수정 요청" } : (pendingSubs ? { n: pendingSubs } : null),
       courses: state.courses.length ? { n: state.courses.length, muted: true } : null,
@@ -8121,6 +8952,8 @@
           state.adminTab === "waitlist" ? renderWaitlistTab() :
           state.adminTab === "attendstats" ? renderAttendStatsTab() :
           state.adminTab === "lottery" ? renderLotteryTab() :
+          state.adminTab === "manual" ? renderManualTab() :
+          state.adminTab === "members" ? renderMembersTab() :
           state.adminTab === "history" ? renderHistoryTab() :
           state.adminTab === "submissions" ? renderSubmissionsTab() :
           state.adminTab === "courses" ? renderCoursesTab() :
@@ -8144,7 +8977,25 @@
     return !!window._isStaffEntry && state.mode !== "admin" && !state.staffViewRegister && !window._instructorCourseId;
   }
 
+  function renderSignupPage() {
+    var b = state.branding || {}, F = state.signupForm || {};
+    if (F.done) return '<div class="adm-login"><div class="adm-login-card"><div class="adm-login-badge">✓</div><div class="adm-login-title">가입 신청을 보냈어요</div>' +
+      '<div class="su-done">최고관리자가 확인하고 <b>권한(일반직원·일반관리자·최고관리자)</b>을 정해 승인하면 로그인할 수 있어요.<br>승인 전에 로그인하면 \'승인 대기 중\'으로 안내돼요.</div>' +
+      '<button class="adm-login-btn" onclick="App.openSignup(false)">로그인 화면으로</button></div></div>';
+    return '<div class="adm-login"><div class="adm-login-card">' +
+      '<div class="adm-login-badge">＋</div><div class="adm-login-eyebrow">STAFF SIGN-UP</div><div class="adm-login-title">직원 가입 신청</div>' +
+      '<div class="adm-login-sub">' + esc(b.name || "") + ' · 최고관리자 승인 후 사용할 수 있어요</div>' +
+      '<label class="adm-login-label" for="suId">아이디 (이름만)</label><input type="text" id="suId" class="adm-login-input" autocomplete="username" placeholder="예: 홍길동" value="' + esc(F.id || "") + '">' +
+      '<label class="adm-login-label" for="suPw">비밀번호 (8자 이상 · 영문+숫자)</label><input type="password" id="suPw" class="adm-login-input" autocomplete="new-password" placeholder="비밀번호">' +
+      '<label class="adm-login-label" for="suPw2">비밀번호 확인</label><input type="password" id="suPw2" class="adm-login-input" autocomplete="new-password" placeholder="한 번 더">' +
+      '<label class="adm-login-label" for="suNote">소속 · 하는 일 (선택)</label><input type="text" id="suNote" class="adm-login-input" maxlength="40" placeholder="예: 평생교육팀 사회복지사" value="' + esc(F.note || "") + '">' +
+      (F.err ? '<div class="adm-login-err">' + esc(F.err) + '</div>' : '') +
+      '<button class="adm-login-btn" ' + (F.busy ? 'disabled' : '') + ' onclick="App.submitSignup()">' + (F.busy ? '보내는 중…' : '가입 신청하기') + '</button>' +
+      '<div class="adm-login-foot"><a href="#" onclick="App.openSignup(false); return false;">← 로그인으로 돌아가기</a></div>' +
+      '</div></div>';
+  }
   function renderAdminLoginPage() {
+    if (state.signupOpen) return renderSignupPage();
     var b = state.branding || {};
     return '<div class="adm-login">' +
       '<div class="adm-login-card">' +
@@ -8158,6 +9009,7 @@
         '<input type="password" id="pinInput" class="adm-login-input' + (state.pinError ? ' error' : '') + '" autocomplete="current-password" placeholder="비밀번호" value="' + esc(state.pinInput) + '" oninput="App.setPin(this.value)" onkeydown="if(event.key===\'Enter\') App.tryUnlock()">' +
         (state.pinError ? '<div class="adm-login-err">아이디나 비밀번호가 맞지 않아요.</div>' : '') +
         '<button class="adm-login-btn" onclick="App.tryUnlock()">로그인</button>' +
+        '<div class="adm-login-join">처음 오셨나요? <a href="#" onclick="App.openSignup(true); return false;">직원 가입 신청</a></div>' +
         '<div class="adm-login-foot">🔒 직원 전용 페이지예요 · <a href="#" onclick="App.staffViewRegister(); return false;">어르신 접수 화면 보기</a></div>' +
       '</div>' +
       '<div class="adm-login-copy">' + esc(b.name || "") + '</div>' +
@@ -8321,11 +9173,14 @@
       if (typeof activeEl.selectionStart === "number") { selStart = activeEl.selectionStart; selEnd = activeEl.selectionEnd; }
     }
 
+    var _ae = document.activeElement, _aeId = _ae && _ae.id && /^(INPUT|TEXTAREA)$/.test(_ae.tagName) ? _ae.id : null, _aeSel = null;
+    if (_aeId) { try { _aeSel = [_ae.selectionStart, _ae.selectionEnd]; } catch (e) {} }
     var _keepSel = ".xl-table, .mm-list, .scroll-list, .so-alert-col, .nt-pop-b, .modal-box";
     var _keep = Array.prototype.map.call(document.querySelectorAll(_keepSel), function (el) { return el.scrollTop; });
     document.getElementById("app").innerHTML = html;
     if (_keep.length) Array.prototype.forEach.call(document.querySelectorAll(_keepSel), function (el, i) { if (_keep[i]) el.scrollTop = _keep[i]; });
-    if (state.mode === "admin") { try { enhanceTables(); } catch (e) { console.warn(e); } }
+    if (state.mode === "admin") { try { enhanceTables(); } catch (e) { console.warn(e); } if (state.adminTab === "members") mbApplySearch(); if (state.adminTab === "manual") mnApplySearch(); }
+    if (_aeId) { var _ne = document.getElementById(_aeId); if (_ne && _ne !== document.activeElement) { try { _ne.focus({ preventScroll: true }); if (_aeSel && _aeSel[0] != null) _ne.setSelectionRange(_aeSel[0], _aeSel[1]); } catch (e) {} } }
 
     if (focusId) {
       var restored = document.getElementById(focusId);
@@ -10242,6 +11097,20 @@
 
       try {
         await signInWithEmailAndPassword(auth, secretEmail, password);
+        // 직원 명부에 없는 계정이면: 가입 신청 상태를 알려주고 들어가지 못하게 해요
+        if (userName !== BOOTSTRAP_MASTER_ID) {
+          var ud = null; try { ud = await getDoc(doc(db, "users", userName)); } catch (e) {}
+          if (ud && !ud.exists()) {
+            var rq = null; try { rq = await getDoc(doc(db, "staff_requests", userName)); } catch (e) {}
+            var rd = rq && rq.exists() ? rq.data() : null;
+            if (rd && rd.status === "rejected" && confirm("가입 신청이 거절됐어요." + (rd.reason ? "\n사유: " + rd.reason : "") + "\n\n다시 신청할까요?")) {
+              try { await deleteDoc(doc(db, "staff_requests", userName)); await setDoc(doc(db, "staff_requests", userName), { id: userName, uid: auth.currentUser.uid, note: rd.note || "", at: new Date().toISOString(), status: "pending" }); alert("다시 신청했어요. 최고관리자 승인을 기다려주세요."); } catch (e) { alert("❌ " + e.message); }
+            } else if (rd && rd.status === "pending") alert("⏳ 가입 승인 대기 중이에요.\n최고관리자가 승인하면 로그인할 수 있어요.");
+            else if (!rd || rd.status !== "rejected") alert("직원 명부에 없는 계정이에요. '직원 가입 신청'을 하거나 최고관리자에게 문의해주세요.");
+            try { await signOut(auth); } catch (e) {}
+            state.pinInput = ""; render(); return;
+          }
+        }
         
         state.mode = "admin";
         state.pinOpen = false;
@@ -12000,6 +12869,10 @@
       }
       if (snap.exists()) state._staffDocSeen = true;
       var d = snap.exists() ? snap.data() : {};
+      if (snap.exists() && !d.uid && auth.currentUser && !state._uidBindTried) {
+        state._uidBindTried = true;
+        _fsUpdateDoc(doc(db, "users", id), { uid: auth.currentUser.uid }).then(function () { pushWorkLog("계정 UID 연결: " + id, 1); }).catch(function (e) { console.warn("UID 연결 실패", e); });
+      }
       if (d.status === "suspended") {
         alert("관리자에 의해 접속이 정지된 계정입니다.");
         App.staffLogout(true);
@@ -12308,17 +13181,54 @@
       if (state.mode === "admin" && state.adminTab === "accounts") render();
     }, function () {});
   }
+  var _reqUnsub = null;
+  function ensureReqListener() {
+    if (_reqUnsub || !isMaster()) return;
+    _reqUnsub = onSnapshot(collection(db, "staff_requests"), function (snap) {
+      state.staffRequests = snap.docs.map(function (d) { return Object.assign({ _id: d.id }, d.data()); }); if (state.mode === "admin") render();
+    }, function () { _reqUnsub = null; });
+  }
+  function pendingRequests() { return (state.staffRequests || []).filter(function (r) { return r.status === "pending"; }).sort(function (a, b) { return new Date(a.at) - new Date(b.at); }); }
+  function renderStaffRequests() {
+    ensureReqListener();
+    var list = pendingRequests();
+    var done = (state.staffRequests || []).filter(function (r) { return r.status !== "pending"; }).sort(function (a, b) { return new Date(b.decidedAt || b.at) - new Date(a.decidedAt || a.at); }).slice(0, 5);
+    var opts = function (id) { return '<select id="rqRole_' + esc(id) + '" class="filter-select"><option value="staff">일반직원</option><option value="admin">일반관리자</option><option value="master">최고관리자</option></select>'; };
+    return '<div class="rq-box' + (list.length ? ' has' : '') + '"><div class="rq-h"><b>📝 직원 가입 신청</b>' + (list.length ? '<span class="rq-n">' + list.length + '</span>' : '') + '<small>얼굴·전화로 <b>본인인지 꼭 확인</b>한 뒤 권한을 골라 승인하세요.</small></div>' +
+      (list.length ? '<div class="xl-table" style="max-height:none;"><table class="sub-table"><tr><th>아이디</th><th>소속 · 메모</th><th>신청 시각</th><th>줄 권한</th><th></th></tr>' + list.map(function (q) {
+        return '<tr><td><b>' + esc(q._id) + '</b></td><td>' + esc(q.note || "-") + '</td><td>' + (q.at ? new Date(q.at).toLocaleString("ko-KR") : "") + '</td><td>' + opts(q._id) + '</td>' +
+          '<td style="white-space:nowrap;"><button class="dk-btn dk-btn-gold" onclick="App.approveStaff(\'' + esc(q._id) + '\')">✔ 승인</button> <button class="dk-btn" style="background:#fff;border:1px solid #FCA5A5;color:#B91C1C;" onclick="App.rejectStaff(\'' + esc(q._id) + '\')">거절</button></td></tr>';
+      }).join('') + '</table></div>' : '<div class="xl-muted" style="padding:6px 0;">새 가입 신청이 없어요. 로그인 화면의 \'직원 가입 신청\'으로 신청할 수 있어요.</div>') +
+      (done.length ? '<div class="rq-done">최근 처리: ' + done.map(function (q) { return esc(q._id) + ' ' + (q.status === "approved" ? '✔ ' + (ROLE_LABELS[q.role] || "") : '✖ 거절') + (q.decidedBy ? ' (' + esc(q.decidedBy) + ')' : ''); }).join(' · ') + '</div>' : '') + '</div>';
+  }
+  function renderSecureBox(unbound) {
+    var S = state.secureCfg || {};
+    if (!state._secureLoaded) { state._secureLoaded = true; getDoc(doc(db, "settings", "secure")).then(function (d) { state.secureCfg = d.exists() ? d.data() : {}; render(); }).catch(function () {}); }
+    return '<div class="sec-box' + (S.lockUid ? ' on' : '') + '"><b>🛡 계정 보안 — UID 연결 ' + (S.lockUid ? '마감됨' : '진행 중') + '</b>' +
+      '<div>' + (S.lockUid ? '이제 직원 명부에 UID가 연결된 계정만 접속할 수 있어요. 누가 같은 이름으로 가입해도 권한을 얻지 못해요.' :
+        '직원이 한 번씩 로그인하면 계정 고유번호(UID)가 자동으로 연결돼요. ' + (unbound.length ? '아직 연결 안 된 직원: <b>' + unbound.map(function (u) { return esc(u._id); }).join(', ') + '</b> — 로그인을 부탁하거나, 안 쓰는 계정이면 삭제하세요. ' : '<b>모든 직원이 연결됐어요.</b> ') + '다 연결되면 <b>연결 마감</b>을 눌러주세요.') + '</div>' +
+      (S.lockUid ? '<button class="so-mini" onclick="App.setUidLock(false)">마감 풀기</button>' : '<button class="dk-btn dk-btn-gold" onclick="App.setUidLock(true)">🔒 연결 마감 (권장)</button>') + '</div>';
+  }
+  function pwPolicyError(pw) {
+    pw = String(pw || "");
+    if (pw.length < 8) return "비밀번호는 8자 이상이어야 해요.";
+    if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return "비밀번호에 영문과 숫자를 함께 넣어주세요.";
+    if (/^(.)\1+$/.test(pw) || /(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|password|gimpo)/i.test(pw) && pw.length < 10) return "너무 쉬운 비밀번호예요. 다른 조합으로 정해주세요.";
+    return "";
+  }
   function renderAccountsTab() {
     if (!isMaster()) return '<div class="panel"><div class="admin-section"><div class="empty" style="padding:20px;">🔒 직원 계정 관리는 <b>최고관리자</b>만 쓸 수 있어요.</div>' + renderMyPasswordSection() + '</div></div>';
     ensureUsersListener();
     var users = (state.staffUsers || []).filter(function (u) { return u._id !== BOOTSTRAP_MASTER_ID; })
       .sort(function (a, b) { return a._id.localeCompare(b._id, "ko"); });
+    var uidOf = function (id) { var u = (state.staffUsers || []).find(function (x) { return x._id === id; }); return u ? (u.uid || "") : ""; };
+    var unbound = users.filter(function (u) { return !u.uid; });
     var row = function (id, role, status, locked, menus) {
       var roleOpts = ["master", "admin", "staff"].map(function (r) { return '<option value="' + r + '"' + (r === role ? ' selected' : '') + '>' + ROLE_LABELS[r] + '</option>'; }).join('');
       return '<tr class="' + (status === "suspended" ? "is-suspended" : "") + '">' +
         '<td><b>' + esc(id) + '</b>' + (id === myStaffId() ? ' <span class="xl-muted">(나)</span>' : '') + '</td>' +
         '<td>' + (locked ? '<span class="acc-badge master">최고관리자 (고정)</span>' : '<select class="filter-select" onchange="App.changeStaffRole(\'' + esc(id) + '\', this.value)">' + roleOpts + '</select>') + '</td>' +
-        '<td>' + (status === "suspended" ? '<span class="acc-badge off">정지됨</span>' : '<span class="acc-badge on">정상</span>') + '</td>' +
+        '<td>' + (status === "suspended" ? '<span class="acc-badge off">정지됨</span>' : '<span class="acc-badge on">정상</span>') + (locked ? ' <span class="acc-badge on" title="UID로 고정됨">🔐 UID</span>' : uidOf(id) ? ' <span class="acc-badge on" title="' + esc(uidOf(id)) + '">🔐 UID</span>' : ' <span class="acc-badge off" title="이 직원이 한 번 로그인하면 자동으로 연결돼요">UID 미연결</span>') + '</td>' +
         '<td>' + (locked || role === "master" ? '<span class="xl-muted">전체</span>' : '<button class="so-mini' + (menus ? ' warn' : '') + '" onclick="App.toggleUserMenuEditor(\'' + esc(id) + '\')">' + (menus ? '개별 설정' : '역할 기본') + ' ✎</button>') + '</td>' +
         '<td>' + (locked || id === myStaffId() ? '<span class="xl-muted">-</span>' :
           (status === "suspended"
@@ -12330,6 +13240,7 @@
     var A = state.accountForm || {};
     return '<div class="panel"><div class="admin-section">' +
       '<div class="admin-note">💡 예전 데스크톱 프로그램의 "계정 관리"와 같은 명단이에요. 아이디는 이름만 쓰면 되고(예: 우석), 로그인할 때도 그대로 써요. 정지된 직원은 웹·데스크톱 모두 바로 접속이 막혀요.</div>' +
+      renderSecureBox(unbound) + renderStaffRequests() +
       '<h4>👥 전체 직원 명부 (' + (users.length + 1) + '명)</h4>' +
       '<div class="xl-table" style="max-height:none;"><table class="sub-table" style="min-width:560px;"><tr><th>아이디</th><th>권한</th><th>상태</th><th>메뉴</th><th>관리</th></tr>' +
         row(BOOTSTRAP_MASTER_ID, "master", "active", true) + users.map(function (u) {
@@ -12339,7 +13250,7 @@
       '<h4 style="margin-top:22px;">➕ 새 직원 계정 발급</h4>' +
       '<div class="acc-form">' +
         '<label class="rc-f"><span>아이디 (이름만)</span><input id="accNewId" class="ce-input" placeholder="예: 홍길동" value="' + esc(A.id || "") + '"></label>' +
-        '<label class="rc-f"><span>초기 비밀번호 (6자리 이상)</span><input id="accNewPw" class="ce-input" placeholder="******" value="' + esc(A.pw || "") + '"></label>' +
+        '<label class="rc-f"><span>초기 비밀번호 (8자 이상 · 영문+숫자)</span><input id="accNewPw" class="ce-input" placeholder="예: Sky2027park" value="' + esc(A.pw || "") + '"></label>' +
         '<label class="rc-f"><span>권한</span><select id="accNewRole" class="ce-input"><option value="staff">일반직원</option><option value="admin">일반관리자</option><option value="master">최고관리자</option></select></label>' +
       '</div>' +
       '<button class="dk-btn dk-btn-gold" onclick="App.createStaffAccount()">직원 계정 발급</button>' +
@@ -12530,7 +13441,8 @@
       var pw = (document.getElementById("accNewPw").value || "").trim();
       var role = document.getElementById("accNewRole").value || "staff";
       state.accountForm = { id: id, pw: pw };
-      if (!id || pw.length < 6 || id.indexOf("@") !== -1) { alert("아이디(이름만)와 6자리 이상 비밀번호를 확인해주세요."); return; }
+      if (!id || id.indexOf("@") !== -1) { alert("아이디(이름만)를 확인해주세요."); return; }
+      var pwErr = pwPolicyError(pw); if (pwErr) { alert(pwErr); return; }
       if (id === BOOTSTRAP_MASTER_ID) { alert("고정된 최고관리자 아이디와 겹쳐요. 다른 아이디를 써주세요."); return; }
       if (role === "master" && !confirm("[" + id + "]에게 최고관리자 권한으로 발급할까요?\n최고관리자는 계정 발급·정지·권한 변경을 포함한 모든 기능을 쓸 수 있어요.")) return;
       try {
@@ -12541,13 +13453,17 @@
         });
         var data = await res.json();
         if (!res.ok && data.error && data.error.message === "EMAIL_EXISTS") {
-          if (!confirm("'" + id + "' 계정은 이미 있어요. (예전에 만든 계정)\n직원 목록에 등록만 할까요? 비밀번호는 바뀌지 않아요.")) { state.accountForm.busy = false; render(); return; }
-          await setDoc(doc(db, "users", id), { role: role, status: "active" });
+          // 🔐 이미 있는 계정은 '그 계정의 비밀번호'를 맞혀야만 직원으로 등록돼요 (누가 먼저 만들어둔 가짜 계정 차단)
+          var opw = await askPassword("'" + id + "' 계정은 이미 있어요", "본인 계정이 맞는지 확인할게요. 그 계정의 현재 비밀번호를 입력하세요."); if (opw === null) { state.accountForm.busy = false; render(); return; }
+          var vr = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + firebaseConfig.apiKey, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: id + "@gimpo.com", password: opw, returnSecureToken: false }) });
+          var vd = await vr.json();
+          if (!vr.ok || !vd.localId) { alert("비밀번호가 맞지 않아 등록하지 않았어요.\n본인이 만든 계정이 아니라면 다른 아이디를 쓰세요."); pushWorkLog("기존 계정 등록 거부(비밀번호 불일치): " + id, 1); state.accountForm.busy = false; render(); return; }
+          await setDoc(doc(db, "users", id), { role: role, status: "active", uid: vd.localId });
           pushWorkLog("기존 직원 계정 등록: " + id + " (" + ROLE_LABELS[role] + ")", 1);
           state.accountForm = {}; showToast("기존 계정을 직원 목록에 등록했어요."); render(); return;
         }
         if (!res.ok) throw new Error((data.error && data.error.message) === "EMAIL_EXISTS" ? "이미 있는 아이디예요." : ((data.error && data.error.message) || res.status));
-        await setDoc(doc(db, "users", id), { role: role, status: "active" });
+        await setDoc(doc(db, "users", id), { role: role, status: "active", uid: data.localId || "" });
         pushWorkLog("직원 계정 발급: " + id + " (" + ROLE_LABELS[role] + ")", 1);
         state.accountForm = {};
         showToast(id + " 계정을 발급했어요.");
@@ -12581,7 +13497,7 @@
     },
     changeMyPassword: async function () {
       var pw = (document.getElementById("accMyPw").value || "").trim();
-      if (pw.length < 6) { alert("비밀번호는 6자리 이상이어야 해요."); return; }
+      var pwErr2 = pwPolicyError(pw); if (pwErr2) { alert(pwErr2); return; }
       var pw2El = document.getElementById("accMyPw2");
       if (pw2El && pw2El.value.trim() !== pw) { alert("두 칸에 적은 비밀번호가 서로 달라요. 다시 확인해주세요."); return; }
       try { await updatePassword(auth.currentUser, pw); document.getElementById("accMyPw").value = ""; if (pw2El) pw2El.value = ""; showToast("비밀번호를 바꿨어요."); pushWorkLog("내 비밀번호 변경", 0); }
