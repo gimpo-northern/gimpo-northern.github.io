@@ -1917,7 +1917,7 @@
   async function updateDoc(ref, data) { if (!(await _lockOk(ref, "수정"))) throw new Error("잠긴 기록이라 바꾸지 않았어요"); return _fsUpdateDoc(ref, data); }
   async function deleteDoc(ref) { if (!(await _lockOk(ref, "삭제"))) throw new Error("잠긴 기록이라 지우지 않았어요"); return _fsDeleteDoc(ref); }
   async function setDoc(ref, data, opt) { if (!(await _lockOk(ref, "저장"))) throw new Error("잠긴 기록이라 바꾸지 않았어요"); return _fsSetDoc(ref, data, opt); }
-  import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app-check.js";
+  import { initializeAppCheck, ReCaptchaEnterpriseProvider, getToken as getAppCheckToken } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app-check.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signInAnonymously, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
   const firebaseConfig = {
@@ -1934,7 +1934,8 @@
   //    Fraud Defense(reCAPTCHA Enterprise) 사이트 키를 아래에 넣으면 켜져요. (비어 있으면 꺼진 상태로 기존처럼 동작)
   var APPCHECK_SITE_KEY = "6LckFz4uAAAAAJ0dAtjzccyhHpeHL-xCfS8i-wVh";
   if (APPCHECK_SITE_KEY) {
-    try { initializeAppCheck(firebaseApp, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
+    var _appCheck = null;
+    try { _appCheck = initializeAppCheck(firebaseApp, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
     catch (e) { console.warn("App Check 시작 실패", e); }
   }
   const db = getFirestore(firebaseApp);
@@ -2064,7 +2065,7 @@
   }
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  var BUILD_VERSION = "2026-12-03-hw4"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-03-clova"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -4416,6 +4417,87 @@
 
     return out;
   }
+  // ☁ 읽기 어려운 칸만 구글 손글씨 인식으로 (최고관리자가 켰을 때만)
+  function ocrCloudOn() {
+    if (!state._ocrCloudLoaded) { state._ocrCloudLoaded = true; getDoc(doc(db, "settings", "ocrCloud")).then(function (d) { state.ocrCloud = d.exists() ? d.data() : {}; render(); }).catch(function () { state.ocrCloud = {}; }); }
+    return !!(state.ocrCloud && state.ocrCloud.enabled);
+  }
+  var _ocrFn = null;
+  // 네이버 CLOVA: 못 읽은 칸들을 그림 한 장에 모아 1회만 보내요 (무료 100회/월 절약)
+  async function clovaCall(url, cells) {
+    var imgs = await Promise.all(cells.map(function (u) { return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = u; }); }));
+    var W = 1600, GAP = 48, ranges = [], y = GAP, sizes = imgs.map(function (im) { var sc = Math.min(1, W / im.naturalWidth); return [Math.round(im.naturalWidth * sc), Math.round(im.naturalHeight * sc)]; });
+    sizes.forEach(function (z) { ranges.push([y, y + z[1]]); y += z[1] + GAP; });
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = y; var g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, W, y);
+    imgs.forEach(function (im, i) { g.drawImage(im, 0, ranges[i][0], sizes[i][0], sizes[i][1]); });
+    window.__clovaLayout = ranges;
+    var hd = { "Content-Type": "application/json" };
+    if (auth.currentUser) hd.Authorization = "Bearer " + (await auth.currentUser.getIdToken());
+    try { if (_appCheck) hd["X-Firebase-AppCheck"] = (await getAppCheckToken(_appCheck)).token; } catch (e) {}
+    var res = await fetch(url, { method: "POST", headers: hd, body: JSON.stringify({ image: cv.toDataURL("image/jpeg", 0.88).split(",")[1] }) });
+    var j = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error(j.error || ("HTTP " + res.status));
+    var per = ranges.map(function () { return []; });
+    (j.fields || []).forEach(function (f) { for (var i = 0; i < ranges.length; i++) if (f.y >= ranges[i][0] - GAP / 2 && f.y <= ranges[i][1] + GAP / 2) { per[i].push(f); break; } });
+    return per.map(function (fs) { return fs.sort(function (a, b) { return Math.round(a.y / 40) - Math.round(b.y / 40) || a.x - b.x; }).map(function (f) { return f.t; }).join(" ").trim(); });
+  }
+  async function ocrCloudCall(cells) {
+    if ((state.ocrCloud || {}).clovaUrl) return clovaCall(state.ocrCloud.clovaUrl, cells);
+    var key = (state.ocrCloud || {}).key;
+    if (key) {   // 서버 함수 없이 바로 구글로 (키는 직원만 읽을 수 있는 설정에 보관)
+      var res = await fetch("https://vision.googleapis.com/v1/images:annotate?key=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requests: cells.map(function (u) { return { image: { content: u.split(",")[1] }, features: [{ type: "DOCUMENT_TEXT_DETECTION" }], imageContext: { languageHints: ["ko"] } }; }) }) });
+      var j = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error((j.error && j.error.message) || ("HTTP " + res.status));
+      return (j.responses || []).map(function (r) { return ((r.fullTextAnnotation && r.fullTextAnnotation.text) || "").trim(); });
+    }
+    if (!_ocrFn) { var F = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-functions.js"); _ocrFn = F.httpsCallable(F.getFunctions(firebaseApp, "asia-northeast3"), "readCells"); }
+    var r = await _ocrFn({ cells: cells.map(function (u) { return u.split(",")[1]; }) });
+    return (r.data && r.data.texts) || [];
+  }
+  async function mnCloudAssist(form) {
+    var hw = form.hw; if (!hw || hw.person || !form.crops) return;
+    if (!state.ocrCloud) { state._ocrCloudLoaded = true; try { var od = await getDoc(doc(db, "settings", "ocrCloud")); state.ocrCloud = od.exists() ? od.data() : {}; } catch (e) { state.ocrCloud = {}; } }
+    if (!ocrCloudOn()) return;   // 기존 회원으로 다 채워졌으면 안 보내요
+    var jobs = [];
+    hw.lines.forEach(function (l, i) { if (l && !l.auto) jobs.push({ k: "c", i: i, img: form.crops.c[i] }); });
+    jobs.push({ k: "name", img: form.crops.name });                       // 이름은 손글씨라 늘 어려워요
+    if (!hw.phone) jobs.push({ k: "phone", img: form.crops.phone });
+    if (!hw.birth && !hw.userNum) jobs.push({ k: "memno", img: form.crops.memno });
+    jobs = jobs.filter(function (j) { return j.img; }); if (!jobs.length) return;
+    var texts = await ocrCloudCall(jobs.map(function (j) { return j.img; }));
+    hw.cloudUsed = jobs.length;
+    jobs.forEach(function (j, n) {
+      var t = (texts[n] || "").replace(/\n/g, " ").trim(); if (!t) return;
+      if (j.k === "c") {
+        var l = hw.lines[j.i], rk = mnRank([t], state.courses, function (c) { return c.name; }), top = rk[0] || { s: 0 }, gap = top.s - ((rk[1] || {}).s || 0);
+        l.sugg = rk.slice(0, 3).map(function (z) { return z.x.id; }); if (top.s >= 0.55 && gap >= 0.1) { l.auto = top.x.id; l.cloud = 1; }
+      } else if (j.k === "name") {
+        var nm = (t.replace(/\s+/g, "").match(/[가-힣]{2,4}/) || [])[0];
+        if (nm) { hw.nameGuess = nm; hw.nameCloud = 1; }
+      } else if (j.k === "phone") {
+        var d = t.replace(/\D/g, ""); if (/^\d{8}$/.test(d)) d = "010" + d;
+        if (/^010\d{8}$/.test(d)) hw.phone = d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+      } else {
+        var m = t.replace(/[^\d]/g, ""), dm = m.length === 8 ? m.slice(4) : m.length === 6 ? m.slice(2) : "", mo = +dm.slice(0, 2), dd = +dm.slice(2);
+        if (dm && mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31 && (m.length === 6 || /^19|^20/.test(m))) hw.birth = m;
+        else if (m.length >= 8 && /^20\d\d/.test(m)) hw.userNum = m.slice(0, 4) + "-" + m.slice(4);
+      }
+    });
+    // 구글이 읽은 이름 + 전화로 기존 회원 다시 찾아보기
+    var pd = (hw.phone || "").replace(/\D/g, "");
+    if (hw.nameGuess && pd) { var hit = mnPeople().filter(function (pp) { return pp.name === hw.nameGuess && String(pp.phone || "").replace(/\D/g, "") === pd; }); if (hit.length === 1) hw.person = hit[0]; }
+  }
+  function renderCloudOcrSection() {
+    var on = ocrCloudOn(), C = state.ocrCloud || {}, via = C.clovaUrl ? "네이버 CLOVA" : C.key ? "구글" : "";
+    return '<div class="sf-sec"><h4 style="margin:18px 0 6px;">☁ 수기 접수 손글씨 — 보조 인식' + (via ? ' <small style="color:#1E4D3A">(' + via + ' 연결됨)</small>' : '') + '</h4>' +
+      '<div class="xl-note">켜면, 컴퓨터가 <b>확실히 읽지 못한 칸만</b>(이름·안 읽힌 과목·번호 칸) 잘라서 손글씨 인식 서비스로 보내요. 서류 한 장 전체는 보내지 않고, 저장하지 않아요. 이미 등록된 회원으로 다 채워진 장은 보내지 않아요.<br>' +
+      '네이버 CLOVA는 못 읽은 칸을 <b>그림 한 장에 모아 1회</b>로 보내요 → 신청서 1장 = 1회 (매달 100회 무료, 국내 서버).<br>⚠ 이름·전화번호 칸이 외부 서비스로 나가므로 개인정보 처리방침에 <b>처리 위탁</b>을 적은 뒤 켜세요.</div>' +
+      (isMaster() ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;"><input id="ocrClova" class="ce-input" style="flex:1;min-width:220px;" value="' + esc(C.clovaUrl || "") + '" placeholder="네이버 CLOVA 중계 주소 (https://….workers.dev)"><button class="so-mini" onclick="App.ocrCloudClova()">주소 저장</button></div>' +
+        '<details style="margin:4px 0 8px;"><summary class="xl-muted" style="cursor:pointer;">구글 Vision 키로 쓰기 (선택)</summary><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;"><input id="ocrKey" type="password" class="ce-input" style="flex:1;min-width:220px;" placeholder="' + (C.key ? '구글 API 키 저장됨 (바꾸려면 새로 붙여넣기)' : '구글 API 키 (AIza…)') + '"><button class="so-mini" onclick="App.ocrCloudKey()">키 저장</button></div></details>' +
+        '<button class="dk-btn" style="background:' + (on ? '#B42318' : '#1E4D3A') + ';color:#fff;" onclick="App.ocrCloudToggle(' + (!on) + ')">' + (on ? '끄기' : '켜기') + '</button> ' : '<span class="xl-muted">최고관리자만 바꿀 수 있어요. </span>') +
+      '<b style="margin-left:6px;color:' + (on ? '#027A48' : '#667085') + '">' + (on ? '● 켜짐' : '○ 꺼짐') + '</b>' + (C.by ? ' <span class="xl-muted">(' + esc(C.by) + ' · ' + esc(String(C.at || "").slice(0, 10)) + ')</span>' : '') + '</div>';
+  }
   function mnCho(t) { var C = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"; return String(t || "").replace(/[가-힣]/g, function (ch) { return C[Math.floor((ch.charCodeAt(0) - 0xAC00) / 588)]; }).replace(/\s/g, ""); }
   var _tessW = {};
   async function mnTess(lang) {
@@ -4449,7 +4531,8 @@
       if (!via) { var cvs = await mnPageCanvas(i); form = mnFormRead(cvs);
         if (form) { via = "form";
           if (sess === _mnSess && mnS().i === i) { var D9 = mnS().draft; if (!D9._ocr) { D9._ocr = { via: "form", form: form, f: {}, text: "", partial: true }; mnApplyFields(D9, { memberType: form.memberType, gender: form.gender, route: form.route }); state.mnHwBusy = i; render(); } }
-          try { if (typeof startArchiveListener === "function") { startArchiveListener(); loadArchiveSubs(); } state.mnOcrLoading = !_tessP; form.hw = await mnHandwriting(cvs, form); state.mnOcrLoading = false; } catch (e) { console.warn("손글씨 읽기 실패", e); } }
+          try { if (typeof startArchiveListener === "function") { startArchiveListener(); loadArchiveSubs(); } state.mnOcrLoading = !_tessP; form.hw = await mnHandwriting(cvs, form); state.mnOcrLoading = false;
+            try { await mnCloudAssist(form); } catch (e) { console.warn("구글 보조 인식 실패", e); form.hw.cloudErr = e.message || String(e); } } catch (e) { console.warn("손글씨 읽기 실패", e); } }
         else { state.mnOcrLoading = !_tessP; var w = await mnTess(); state.mnOcrLoading = false; var r = await w.recognize(_mnPdf ? cvs : _mnImgs[i]); text = (r && r.data && r.data.text) || ""; via = "ocr"; } }
       var hw = form && form.hw, fp = form ? { memberType: form.memberType, gender: form.gender, route: form.route } : null;
       if (hw) {
@@ -4458,7 +4541,7 @@
           if (hw.phone) fp.phone = hw.phone;
           if (hw.birth) fp.birth = hw.birth;
           if (hw.userNum) fp.userNum = hw.userNum;
-          if (hw.nameGuess) { fp.name = hw.nameGuess; fp.guess = ["name"]; }
+          if (hw.nameGuess) { fp.name = hw.nameGuess; if (!hw.nameCloud) fp.guess = ["name"]; }
         }
         fp.courseIds = hw.lines.filter(function (l) { return l && l.auto; }).map(function (l) { return l.auto; }).filter(function (id, k, a) { return a.indexOf(id) === k; });
       }
@@ -4541,7 +4624,7 @@
     var FC = (D._ocr && D._ocr.form && D._ocr.form.crops) || null, cropOf = { name: FC && FC.name, phone: FC && FC.phone, userNum: FC && FC.memno };
     var inp = function (id, key, label, ph, type) { return '<label class="mn-f' + (AU[key] ? ' auto' : '') + (AU[key] === 2 ? ' guess' : '') + '"><span>' + label + (AU[key] === 2 ? ' <i>추측 · 사진과 꼭 비교</i>' : AU[key] ? ' <i>자동 · 확인</i>' : '') + '</span>' + (cropOf[key] ? '<img class="mn-crop" src="' + cropOf[key] + '" alt="">' : '') + '<input id="' + id + '" type="' + (type || "text") + '" value="' + esc(D[key] || "") + '" placeholder="' + (ph || "") + '" oninput="App.mnSet(\'' + key + '\', this.value)" autocomplete="off"></label>'; };
     var R0 = D._ocr, ocrLine = !M.auto ? '' : (M.ocrBusy === cur && !R0 ? '<div class="mn-ocr busy">🔎 ' + (state.mnOcrLoading ? '글자 인식 도구 준비 중… (처음 한 번 약 10MB)' : '글자를 읽는 중…') + '</div>' :
-      R0 && R0.via === "form" ? '<div class="mn-ocr">📋 <b>수강신청서 양식</b> — 자동으로 채운 칸: <b>' + ([AU.name ? "이름" : "", AU.phone ? "전화" : "", AU.birth ? "생년월일" : "", AU.userNum ? "회원번호" : "", AU.courses ? "과목" : "", AU.gender ? "성별" : "", AU.route ? "신청경로" : "", AU.memberType ? "회원구분" : ""].filter(Boolean).join(", ") || "없음") + '</b>' + (R0.partial ? ' · <span class="mn-hwb">✍ 손글씨 읽는 중…' + (state.mnOcrLoading ? ' (처음 한 번 인식 도구 준비 · 약 15MB)' : '') + '</span>' : R0.form.hw ? ' · 확실하지 않은 과목은 <b>후보 버튼</b>을 눌러 고르세요' : ' · 손글씨는 칸 위 사진을 보고 입력하세요') + '</div>' :
+      R0 && R0.via === "form" ? '<div class="mn-ocr">📋 <b>수강신청서 양식</b> — 자동으로 채운 칸: <b>' + ([AU.name ? "이름" : "", AU.phone ? "전화" : "", AU.birth ? "생년월일" : "", AU.userNum ? "회원번호" : "", AU.courses ? "과목" : "", AU.gender ? "성별" : "", AU.route ? "신청경로" : "", AU.memberType ? "회원구분" : ""].filter(Boolean).join(", ") || "없음") + '</b>' + (R0.partial ? ' · <span class="mn-hwb">✍ 손글씨 읽는 중…' + (state.mnOcrLoading ? ' (처음 한 번 인식 도구 준비 · 약 15MB)' : '') + '</span>' : R0.form.hw ? (R0.form.hw.cloudUsed ? ' · ☁ 보조 인식 ' + R0.form.hw.cloudUsed + '칸' : R0.form.hw.cloudErr ? ' · ☁ 보조 인식 실패(' + esc(R0.form.hw.cloudErr) + ')' : '') + ' · 확실하지 않은 과목은 <b>후보 버튼</b>을 눌러 고르세요' : ' · 손글씨는 칸 위 사진을 보고 입력하세요') + '</div>' :
       R0 ? '<details class="mn-ocr"><summary>🔎 ' + (R0.via === "pdf" ? 'PDF 안의 글자를 그대로 읽었어요' : '사진에서 글자를 읽었어요 (손글씨는 틀릴 수 있어요)') + ' — 자동으로 채운 칸: <b>' + (Object.keys(AU).map(function (k) { return ({ name: "이름", phone: "전화", birth: "생년월일", userNum: "이용자번호", memberType: "회원구분", courses: "과목" })[k]; }).join(", ") || "없음") + '</b>' + (R0.f.courseNote ? ' · ' + esc(R0.f.courseNote) : '') + '</summary><pre>' + esc(R0.text.slice(0, 1500)) + '</pre></details>' :
       M.ocrErr ? '<div class="mn-ocr err">글자 인식을 못 했어요: ' + esc(M.ocrErr) + '</div>' : '');
     var mt = (D.custom || {})["회원구분"] || "";
@@ -6003,7 +6086,7 @@
   }
   function renderSettingsTab() {
     return '<div class="panel">' +
-      renderRegistrationToggleSection() + renderShareFolderSection() +
+      renderRegistrationToggleSection() + renderShareFolderSection() + renderCloudOcrSection() +
       '<div class="admin-section" style="border-top:1px solid var(--dk-border);">' +
       '<h4>계정 관리 안내</h4>' +
       '<div class="admin-note">직원 계정 발급·가입 승인·권한·정지는 <b>직원 계정</b> 메뉴에서, 내 비밀번호 변경도 같은 메뉴 아래에서 할 수 있어요. <a href="#" onclick="App.setAdminTab(\'accounts\'); return false;">직원 계정으로 가기 ›</a></div>' +
@@ -7058,7 +7141,26 @@
       sfGrant: async function () { await dirReady(true); state.shareDirPerm = "granted"; render(); },
       sfUnlink: async function () { if (!confirm("이 PC의 공용폴더 연결을 해제할까요? (폴더의 파일은 지워지지 않아요)")) return; try { await idbReq((await idbStore("readwrite")).delete("shareDir")); } catch (e) {} state.shareDir = null; state.shareDirName = ""; state.shareFiles = null; state.localPhotos = null; render(); },
       mnZoom: function () { var M = mnS(); M.zoom = !M.zoom; render(); },
-      mnSet: function (k, v) { var D0 = mnS().draft; D0[k] = v; if (D0._auto && D0._auto[k]) { delete D0._auto[k]; var lb = document.getElementById({ name: "mnName", phone: "mnPhone", birth: "mnBirth", userNum: "mnUser" }[k]); if (lb && lb.parentNode) { lb.parentNode.classList.remove("auto"); var ii = lb.parentNode.querySelector("span i"); if (ii) ii.remove(); } } if (k === "name" || k === "phone") { clearTimeout(window._mnDupT); window._mnDupT = setTimeout(render, 700); } },
+      ocrCloudClova: async function () {
+      if (!isMaster()) return; var u = ((document.getElementById("ocrClova") || {}).value || "").trim();
+      if (u && !/^https:\/\/[\w.-]+\/?$/.test(u)) { alert("중계 주소는 https://…workers.dev 같은 모양이에요."); return; }
+      try { var C1 = Object.assign({}, state.ocrCloud || {}, { clovaUrl: u.replace(/\/$/, ""), clovaBy: currentStaffName() || "", clovaAt: new Date().toISOString() }); await _fsSetDoc(doc(db, "settings", "ocrCloud"), C1); state.ocrCloud = C1; pushWorkLog("손글씨 보조 인식 주소 저장", 1); showToast(u ? "🔗 네이버 CLOVA 주소를 저장했어요" : "주소를 지웠어요"); render(); }
+      catch (e) { alert("❌ 저장하지 못했어요: " + e.message); }
+    },
+    ocrCloudKey: async function () {
+      if (!isMaster()) return; var k = (document.getElementById("ocrKey") || {}).value || ""; k = k.trim();
+      if (!/^AIza[\w-]{30,}$/.test(k)) { alert("구글 API 키는 'AIza'로 시작하는 39글자예요."); return; }
+      try { var C0 = Object.assign({}, state.ocrCloud || {}, { key: k, keyBy: currentStaffName() || "", keyAt: new Date().toISOString() }); await _fsSetDoc(doc(db, "settings", "ocrCloud"), C0); state.ocrCloud = C0; pushWorkLog("구글 보조 인식 키 저장", 1); showToast("🔑 키를 저장했어요"); render(); }
+      catch (e) { alert("❌ 저장하지 못했어요: " + e.message); }
+    },
+    ocrCloudToggle: async function (on) {
+      if (!isMaster()) return;
+      if (on && !(state.ocrCloud || {}).key && !(state.ocrCloud || {}).clovaUrl) { alert("먼저 네이버 CLOVA 중계 주소(또는 구글 키)를 저장하세요."); return; }
+      if (on && !confirm("못 읽은 이름·전화번호 칸 그림이 " + ((state.ocrCloud || {}).clovaUrl ? "네이버 CLOVA" : "구글(국외)") + "로 보내져요.\n개인정보 처리방침에 처리 위탁을 적어 두었나요?\n\n[확인] 켜기")) return;
+      try { var v = Object.assign({}, state.ocrCloud || {}, { enabled: !!on, by: currentStaffName() || "", at: new Date().toISOString() }); await _fsSetDoc(doc(db, "settings", "ocrCloud"), v); state.ocrCloud = v; pushWorkLog("구글 보조 인식 " + (on ? "켬" : "끔"), 1); render(); }
+      catch (e) { alert("❌ 바꾸지 못했어요: " + e.message); }
+    },
+    mnSet: function (k, v) { var D0 = mnS().draft; D0[k] = v; if (D0._auto && D0._auto[k]) { delete D0._auto[k]; var lb = document.getElementById({ name: "mnName", phone: "mnPhone", birth: "mnBirth", userNum: "mnUser" }[k]); if (lb && lb.parentNode) { lb.parentNode.classList.remove("auto"); var ii = lb.parentNode.querySelector("span i"); if (ii) ii.remove(); } } if (k === "name" || k === "phone") { clearTimeout(window._mnDupT); window._mnDupT = setTimeout(render, 700); } },
       mnSetCustom: function (k, v, rr) { var D = mnS().draft; D.custom = D.custom || {}; D.custom[k] = v; if (D._auto) { if (k === "회원구분") delete D._auto.memberType; if (k === "성별") delete D._auto.gender; if (k === "신청경로") delete D._auto.route; } if (rr) render(); },
       mnPickFirst: function () { var el = document.querySelector(".mn-chips .mn-chip.first"); if (!el) return; var id = (el.getAttribute("onclick").match(/'([^']+)'/) || [])[1]; if (!id) return; var D = mnS().draft; D._q = ""; App.mnToggleCourse(id); setTimeout(function () { var q = document.getElementById("mnQ"); if (q) { q.value = ""; q.focus(); } mnApplySearch(); }, 0); },
       mnSetDate: function (v) { mnS().date = v || formatDateKey(new Date()); },
