@@ -3096,6 +3096,11 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   .tv-hand { margin: 0 0 12px; padding: 12px; border-radius: 14px; background: #FFF7E6; border: 2px solid #F59E0B; } .tv-hand-h { font-size: 14px; color: #92400E; margin-bottom: 8px; }
   .tv-hand img { display: block; width: 100%; border-radius: 10px; background: #fff; border: 1px solid #F3E3BF; } .tv-hand-in { display: flex; gap: 6px; margin-top: 8px; } .tv-hand-in input { flex: 1; min-width: 0; height: 44px; border-radius: 10px; border: 2px solid #F59E0B; padding: 0 12px; font-size: 16px; background: #fff !important; color: #111 !important; -webkit-text-fill-color: #111 !important; }
   .tv-hand-in button { height: 44px; border: 0; border-radius: 10px; background: #F59E0B; color: #fff; font-weight: 900; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+
+  /* 도움 요청 연결 화면 — 수락하면 화면 가득 */
+  .tv.tv-full { position: fixed; inset: 0; z-index: 55; border-radius: 0; overflow-y: auto; display: flex; flex-direction: column; animation: tvIn .25s ease; }
+  .tv.tv-full > .tv-bar { position: sticky; top: 0; z-index: 2; } body.tv-open { overflow: hidden; }
+  @keyframes tvIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -3389,7 +3394,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-hand1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-hand2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -8096,7 +8101,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       '<div><span>환불 이력</span><b class="' + (hasRefund ? 'bad' : 'good') + '">' + (hasRefund ? '있음 · 최대 3과목' : '없음 · 최대 4과목') + '</b></div>' +
       '<div><span>요청</span><b>' + elapsedTimeText(r.requestedAt) + '</b></div></div>' +
       '<textarea id="note_' + r.id + '" class="tv-note" placeholder="메모 (예: 전화 안 받으심) — 칸 밖을 누르면 저장돼요" onblur="App.saveHelpNote(\'' + r.id + '\', this.value)">' + esc(r.staffNote || "") + '</textarea>';
-    return '<div class="tv">' +
+    var full = state.tvMini !== r.id; document.body.classList.toggle("tv-open", full);
+    return '<div class="tv' + (full ? ' tv-full' : '') + '">' +
       '<div class="tv-bar">' +
         '<div class="tv-who"><i class="tv-live"></i><div><b>' + esc(r.name || "어르신") + '</b><small>연결됨 · 지금 ' + stepName + ' 화면 · 요청 ' + elapsedTimeText(r.requestedAt) + '</small></div></div>' +
         '<div class="tv-tools">' +
@@ -8104,6 +8110,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
           tb('◀', '뒤로', "App.remoteStep('" + r.id + "','prev')") +
           tb('▶', '다음', "App.remoteStep('" + r.id + "','next')") +
           (step === 3 ? tb('✅', r.hasSignature ? '대신 제출' : '대리서명 제출', "App.remoteSubmit('" + r.id + "')", 'go') : '') +
+          tb(full ? '↙' : '⛶', full ? '작게 보기' : '크게 보기', "App.tvFull('" + r.id + "')") +
           tb('↩', '넘기기', "App.transferHelp('" + r.id + "')") +
           tb('⏹', '연결 끝내기', "App.openResolveTagModal('" + r.id + "')", 'end') +
         '</div></div>' +
@@ -13237,6 +13244,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       window._renderRetry = setTimeout(function () { if (window._renderPending && !_typingNow() && !window._imeComposing) { window._renderPending = false; render(); } else if (window._renderPending) render(); }, 850);
       return;
     }
+    try { document.body.classList.remove("tv-open"); } catch (e) {}
     window._renderPending = false;
     // ▼ 스마트 출석부 모드 (강사용) 화면 렌더링 ▼
     if (window._instructorCourseId) {
@@ -16517,7 +16525,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         if (snap.exists()) phone = snap.data().phone || "";
       } catch (e) {}
       await App.acceptHelp(id);
-      state.adminTab = "help"; render();
+      state.adminTab = "help"; state.tvMini = null; render();
       if (phone) {
         var digits = phone.replace(/[^0-9+]/g, "");
         window.location.href = "tel:" + digits;
@@ -16640,6 +16648,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     },
     tvSet: function (id, key) { var el = document.getElementById("tvin_" + id); if (el) App.remoteSetField(id, key, el.value); },
     tvSide: function (t) { state.tvSide = t; render(); },
+    tvFull: function (id) { state.tvMini = state.tvMini === id ? null : id; render(); if (state.tvMini === id) setTimeout(function () { var t = document.querySelector(".tv"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); },
     tvHandSet: async function (id) {
       var rec = state.helpRequests.find(function (x) { return x.id === id; }), el = document.getElementById("tvhand_" + id); if (!rec || !rec.hand || !el || !el.value.trim()) return;
       await App.remoteSetField(id, rec.hand.k, el.value.trim());
