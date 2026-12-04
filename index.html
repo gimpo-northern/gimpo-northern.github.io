@@ -3182,7 +3182,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-04-mob1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-04-noidle2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -4511,7 +4511,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     return '<div style="text-align:center; padding:26px 0 10px; position:relative;">' +
       '<div class="stamp">접수<br>완료</div>' +
       '<div class="done-title">' + esc(state.form.name) + '님, 접수가 완료됐어요!</div>' +
-      '<div class="done-sub">' + esc(state.receiptCfg.doneMessage || "") + '<br><span style="color:var(--gold); font-weight:700;">' + state.doneCountdown + '초</span> 후 처음 화면으로 돌아가요.</div>' +
+      '<div class="done-sub">' + esc(state.receiptCfg.doneMessage || "") + '<br><span style="color:var(--gold); font-weight:700;">다 보셨으면 아래 [↻ 다음 분 접수]를 눌러 주세요.</span></div>' +
       (state.lastQueued ? '<div class="ob-chip" style="margin:0 0 14px;">📶 인터넷이 잠깐 끊겨서 이 기기에 먼저 저장했어요. 연결되면 자동으로 접수돼요. 직원에게 알려주세요.</div>' : '') +
       receiptNoteHtml() +
 
@@ -9118,7 +9118,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   function flowCfg() { var f = state.flowCfg || {}; return { steps: f.steps || {}, custom: f.custom || [], order: f.order || [], titles: f.titles || {} }; }
   function staffIdList() {
     var ids = (state.staffUsers || []).filter(function (u) { return u.status !== "suspended"; }).map(function (u) { return u._id; });
-    if (ids.indexOf(BOOTSTRAP_MASTER_ID) === -1) ids.unshift(BOOTSTRAP_MASTER_ID);
+    if (ids.indexOf(BOOTSTRAP_MASTER_ID) === -1 && !(state.secureCfg || {}).bossRetired) ids.unshift(BOOTSTRAP_MASTER_ID);
     if (myStaffId() && ids.indexOf(myStaffId()) === -1) ids.push(myStaffId());
     return ids;
   }
@@ -9418,7 +9418,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         if (!isMaster()) return;
         var unb = (state.staffUsers || []).filter(function (u) { return u._id !== BOOTSTRAP_MASTER_ID && !u.uid && u.status !== "suspended"; });
         if (on && unb.length && !confirm("아직 UID가 연결 안 된 직원이 있어요: " + unb.map(function (u) { return u._id; }).join(", ") + "\n마감하면 이 직원들은 접속할 수 없어요. (나중에 마감을 풀면 다시 연결할 수 있어요)\n계속할까요?")) return;
-        try { await _fsSetDoc(doc(db, "settings", "secure"), { lockUid: !!on, by: currentStaffName() || "", at: new Date().toISOString() }); state.secureCfg = { lockUid: !!on }; pushWorkLog("계정 UID 연결 " + (on ? "마감" : "마감 해제"), 1); render(); }
+        try { await _fsSetDoc(doc(db, "settings", "secure"), { lockUid: !!on, by: currentStaffName() || "", at: new Date().toISOString() }, { merge: true }); state.secureCfg = Object.assign({}, state.secureCfg || {}, { lockUid: !!on }); pushWorkLog("계정 UID 연결 " + (on ? "마감" : "마감 해제"), 1); render(); }
         catch (e) { alert("❌ " + e.message + "\n(Firebase 보안 규칙을 새로 올렸는지 확인해주세요)"); }
       },
       mbSearch: function (v) { state.mbQ = v; mbApplySearch(); },
@@ -11977,6 +11977,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   var idleResetTimer = null;
   function scheduleIdleReset() {
     if (idleResetTimer) { clearTimeout(idleResetTimer); idleResetTimer = null; }
+    return;   // 자리 비움 자동 초기화 끔 (2026-12-04 요청) — 입력 중에는 시간이 지나도 처음 화면으로 돌아가지 않아요
     var shouldTrack = state.mode === "register" && state.started && !state.submitted &&
       !state.pinOpen && !state.duplicateWarning && !state.helpRequestId && state.registrationEnabled && !window._tutorialActive;
     if (!shouldTrack) return;
@@ -11995,6 +11996,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   var doneCountdownTimer = null;
   function startDoneCountdown() {
     stopDoneCountdown();
+    return;   // 완료 화면 자동 초기화 끔 (2026-12-04 요청) — '처음으로' 버튼을 눌러야 돌아가요
     state.doneCountdown = 15;
     doneCountdownTimer = setInterval(function () {
       if (state.showCorrectionModal) return; // 수정 요청 작성 중에는 자동 초기화를 멈춥니다.
@@ -15762,7 +15764,15 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var id = myStaffId();
     if (!id) { state.staffRole = null; return; }
     startStaffListeners();
-    if (id === BOOTSTRAP_MASTER_ID) { state.staffRole = "master"; render(); return; }
+    if (!state._secureLoaded) { state._secureLoaded = true; getDoc(doc(db, "settings", "secure")).then(function (d) { state.secureCfg = Object.assign({}, d.exists() ? d.data() : {}, state.secureCfg || {}); render(); }).catch(function () {}); }
+    if (id === BOOTSTRAP_MASTER_ID) {
+      getDoc(doc(db, "settings", "secure")).then(function (d) {
+        state.secureCfg = d.exists() ? d.data() : {};
+        if (state.secureCfg.bossRetired) { alert("이 아이디(" + id + ")는 다른 아이디로 바뀌어 더 이상 쓰지 않아요. 새 아이디로 로그인해주세요."); App.staffLogout(true); return; }
+        state.staffRole = "master"; render();
+      }).catch(function () { state.staffRole = "master"; render(); });
+      return;
+    }
     if (!state.staffRole) state.staffRole = "staff";
     if (_myUserDocUnsub) { try { _myUserDocUnsub(); } catch (e) {} }
     _myUserDocUnsub = onSnapshot(doc(db, "users", id), function (snap) {
@@ -16175,9 +16185,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     return '<div class="panel"><div class="admin-section">' +
       '<div class="admin-note">💡 예전 데스크톱 프로그램의 "계정 관리"와 같은 명단이에요. 아이디는 이름만 쓰면 되고(예: 우석), 로그인할 때도 그대로 써요. 정지된 직원은 웹·데스크톱 모두 바로 접속이 막혀요.</div>' +
       renderSecureBox(unbound) + renderStaffRequests() +
-      '<h4>👥 전체 직원 명부 (' + (users.length + 1) + '명)</h4>' +
+      '<h4>👥 전체 직원 명부 (' + (users.length + ((state.secureCfg || {}).bossRetired ? 0 : 1)) + '명)</h4>' +
       '<div class="xl-table" style="max-height:none;"><table class="sub-table" style="min-width:560px;"><tr><th>아이디</th><th>권한</th><th>상태</th><th>메뉴</th><th>관리</th></tr>' +
-        row(BOOTSTRAP_MASTER_ID, "master", "active", true) + users.map(function (u) {
+        ((state.secureCfg || {}).bossRetired ? '' : row(BOOTSTRAP_MASTER_ID, "master", "active", true)) + users.map(function (u) {
           var r = u.role; if (r !== "master" && r !== "admin" && r !== "staff") r = u.isAdmin ? "admin" : "staff";
           return row(u._id, r, u.status || "active", false, u.menus || null);
         }).join('') + '</table></div>' +
@@ -16311,10 +16321,23 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
   function renderMyPasswordSection() {
     var me = state.myProfile || {};
-    return '<h4 style="margin-top:22px;">👤 내 정보</h4><div class="acc-form"><label class="rc-f"><span>아이디 (로그인용 · 바꿀 수 없어요)</span><input class="ce-input" value="' + esc(myStaffId() || "") + '" disabled></label>' +
+    var CI = state.chIdForm || {};
+    var chId = !isMaster() ? '' : '<h4 style="margin-top:22px;">🔁 내 아이디 바꾸기 <span class="xl-muted" style="font-weight:600;">(최고관리자)</span></h4>' +
+      '<div class="xl-note">새 아이디로 <b>최고관리자 계정을 새로 만들고</b>, 지금 아이디 <b>' + esc(myStaffId()) + '</b>는 <b>완전히 지워요</b>. 권한·메뉴는 그대로 옮겨지고, 바뀐 뒤엔 새 아이디로만 로그인할 수 있어요.</div>' +
+      '<div class="acc-form">' +
+        '<label class="rc-f"><span>새 아이디 (영어/숫자 4~20자 · 실명 말고 직함형 추천)</span><input id="chNewId" class="ce-input" autocapitalize="off" autocomplete="off" placeholder="예: director" value="' + esc(CI.id || "") + '"></label>' +
+        '<label class="rc-f"><span>닉네임 (화면 표시)</span><input id="chNewNick" class="ce-input" maxlength="10" placeholder="예: 관장님" value="' + esc(CI.nick != null ? CI.nick : (me.nick || "")) + '"></label>' +
+        '<label class="rc-f"><span>이름 (실명)</span><input id="chNewReal" class="ce-input" maxlength="10" value="' + esc(CI.real != null ? CI.real : (me.realName || "")) + '"></label>' +
+        '<label class="rc-f"><span>새 비밀번호 (' + PW_RULE_TEXT + ')</span><input id="chNewPw" type="password" class="ce-input" autocomplete="new-password" oninput="pwLive(this)">' + pwRulesHtml(8) + '</label>' +
+        '<label class="rc-f"><span>새 비밀번호 한 번 더</span><input id="chNewPw2" type="password" class="ce-input" autocomplete="new-password"></label>' +
+        '<label class="rc-f"><span>지금 비밀번호 (본인 확인)</span><input id="chCurPw" type="password" class="ce-input" autocomplete="current-password"></label>' +
+      '</div>' +
+      '<button class="dk-btn" style="background:#111827;color:#fff;" ' + (CI.busy ? 'disabled' : '') + ' onclick="App.changeMyId()">' + (CI.busy ? '바꾸는 중…' : '🔁 아이디 바꾸기') + '</button>';
+    return '<h4 style="margin-top:22px;">👤 내 정보</h4><div class="acc-form"><label class="rc-f"><span>아이디 (로그인용' + (isMaster() ? ' · 아래 "내 아이디 바꾸기"에서 변경' : ' · 바꿀 수 없어요') + ')</span><input class="ce-input" value="' + esc(myStaffId() || "") + '" disabled></label>' +
       '<label class="rc-f"><span>닉네임 (화면에 보이는 이름)</span><input id="accMyNick" class="ce-input" maxlength="10" value="' + esc(me.nick || "") + '" placeholder="예: 햇살쌤"></label>' +
       '<label class="rc-f"><span>이름 (실명 · 최고관리자만 바꿔요)</span><input class="ce-input" value="' + esc(me.realName || "") + '" disabled></label></div>' +
       '<button class="dk-btn" style="background:#111827;color:#fff;" onclick="App.saveMyNick()">닉네임 저장</button> <span class="xl-muted">도움 요청 때 어르신 화면에는 <b>' + esc(staffFull(myStaffId())) + '</b>으로 보여요</span>' +
+      chId +
       '<h4 style="margin-top:22px;">🔑 내 비밀번호 변경</h4>' +
       '<div class="xl-note">왼쪽 메뉴 <b>내 계정</b>에서 누구나 자기 비밀번호를 바꿀 수 있어요. 비밀번호를 잊었다면 최고관리자에게 말해주세요.</div>' +
       '<div class="acc-form"><label class="rc-f"><span>새 비밀번호 (' + PW_RULE_TEXT + ')</span><input id="accMyPw" type="password" class="ce-input" placeholder="예: Sky#2027park" oninput="pwLive(this)">' + pwRulesHtml(8) + '</label>' +
@@ -16504,6 +16527,56 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var real = window.prompt("[" + id + "] 이름 (실명)", u.realName || ""); if (real === null) return;
       var e0 = nameFieldsErr(nick.trim(), real.trim()); if (e0) { alert(e0); return; }
       try { await updateDoc(doc(db, "users", id), { nick: nick.trim(), realName: real.trim() }); pushWorkLog("직원 이름 정보 변경: " + id, 1); showToast("저장했어요."); } catch (e) { alert("❌ " + e.message); }
+    },
+    changeMyId: async function () {
+      if (!isMaster() || (state.chIdForm && state.chIdForm.busy)) return;
+      var g = function (id) { return ((document.getElementById(id) || {}).value || "").trim(); };
+      var oldId = myStaffId(), newId = g("chNewId"), nick = g("chNewNick"), real = g("chNewReal"), pw = g("chNewPw"), pw2 = g("chNewPw2"), cur = g("chCurPw");
+      state.chIdForm = { id: newId, nick: nick, real: real };
+      if (!STAFF_ID_RE.test(newId)) { alert("새 아이디는 영어·숫자로 4~20자로 정해주세요. (예: director)"); return; }
+      if (newId.toLowerCase() === String(oldId).toLowerCase()) { alert("지금 아이디와 같아요."); return; }
+      if (newId === BOOTSTRAP_MASTER_ID || newId === real || newId === nick) { alert("아이디는 이름·닉네임과 다르게 정해주세요."); return; }
+      var ne = nameFieldsErr(nick, real); if (ne) { alert(ne); return; }
+      var pe = pwPolicyError(pw); if (pe) { alert(pe); return; }
+      if (pw !== pw2) { alert("새 비밀번호 두 칸이 서로 달라요."); return; }
+      if (!cur) { alert("본인 확인을 위해 지금 비밀번호를 입력해주세요."); return; }
+      if (!confirm("아이디를 [" + oldId + "] → [" + newId + "](으)로 바꿀까요?\n\n• 새 아이디로 최고관리자 계정을 만들고 바로 그 아이디로 다시 로그인해요.\n• 지금 아이디 [" + oldId + "]는 완전히 지워져서 더 이상 로그인할 수 없어요.\n• 새 비밀번호를 꼭 기억해두세요.")) return;
+      state.chIdForm.busy = true; render();
+      var acH = { "Content-Type": "application/json" }; try { if (_appCheck) acH["X-Firebase-AppCheck"] = (await getAppCheckToken(_appCheck)).token; } catch (e) {}
+      var api = function (path, body) { return fetch("https://identitytoolkit.googleapis.com/v1/accounts:" + path + "?key=" + firebaseConfig.apiKey, { method: "POST", headers: acH, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error((d.error && d.error.message) || r.status); return d; }); }); };
+      var fail = function (msg) { state.chIdForm.busy = false; alert("❌ " + msg); render(); };
+      var oldUid = auth.currentUser && auth.currentUser.uid, oldTok, newUid, created = false;
+      try {
+        // ① 지금 비밀번호 확인 + 예전 계정을 지울 때 쓸 열쇠 받기
+        try { oldTok = (await api("signInWithPassword", { email: oldId + "@gimpo.com", password: cur, returnSecureToken: true })).idToken; }
+        catch (e) { return fail("지금 비밀번호가 맞지 않아요."); }
+        // ② 새 아이디가 비어 있는지
+        var ex = await getDoc(doc(db, "users", newId)); if (ex.exists()) return fail("이미 직원 명부에 있는 아이디예요. 다른 아이디를 써주세요.");
+        try { newUid = (await api("signUp", { email: newId + "@gimpo.com", password: pw, returnSecureToken: false })).localId; created = true; }
+        catch (e) { return fail(String(e.message).indexOf("EMAIL_EXISTS") >= 0 ? "이미 쓰고 있는 아이디예요. 다른 아이디를 써주세요." : "새 계정을 만들지 못했어요: " + e.message); }
+        // ③ 새 아이디를 최고관리자로 명부에 등록 (예전 정보는 옮겨요)
+        var old = (state.staffUsers || []).find(function (u) { return u._id === oldId; }) || {};
+        await setDoc(doc(db, "users", newId), { role: "master", status: "active", uid: newUid, nick: nick, realName: real, renamedFrom: oldId, renamedAt: new Date().toISOString() });
+        // ④ 새 아이디로 다시 로그인
+        try { await signInWithEmailAndPassword(auth, newId + "@gimpo.com", pw); }
+        catch (e) { try { await deleteDoc(doc(db, "users", newId)); } catch (e2) {} return fail("새 아이디로 로그인하지 못해서 되돌렸어요: " + e.message); }
+        state._staffDocSeen = false; state.staffRole = "master"; loadMyStaffRole();
+        // ⑤ 새 계정이 정말 최고관리자로 통하는지 확인한 뒤에 예전 것을 정리
+        await _fsSetDoc(doc(db, "settings", "secure"), { idRenamed: { from: oldId, to: newId, at: new Date().toISOString() } }, { merge: true });
+        if (oldId === BOOTSTRAP_MASTER_ID) await _fsSetDoc(doc(db, "settings", "secure"), { bossRetired: true }, { merge: true });
+        else { try { await deleteDoc(doc(db, "users", oldId)); } catch (e) {} }
+        state.secureCfg = Object.assign({}, state.secureCfg || {}, oldId === BOOTSTRAP_MASTER_ID ? { bossRetired: true } : {});
+        // ⑥ 예전 로그인 계정 삭제 (아까 받은 열쇠로)
+        var delOk = true; try { await api("delete", { idToken: oldTok }); } catch (e) { delOk = false; }
+        pushWorkLog("최고관리자 아이디 변경: " + oldId + " → " + newId, 1);
+        state.chIdForm = {};
+        alert("✅ 아이디를 [" + newId + "](으)로 바꿨어요.\n지금 새 아이디로 로그인되어 있어요. 다음부터는 [" + newId + "]와 새 비밀번호로 로그인하세요." +
+          (delOk ? "" : "\n\n⚠ 예전 로그인 계정(" + oldId + ")은 자동으로 지우지 못했어요. 권한은 이미 없어졌지만, 파이어베이스 콘솔 → Authentication에서 " + oldId + "@gimpo.com 을 지워주세요."));
+        render();
+      } catch (e) {
+        if (created && !(auth.currentUser && auth.currentUser.uid === newUid)) { try { await deleteDoc(doc(db, "users", newId)); } catch (e2) {} }
+        fail("바꾸는 중 문제가 생겼어요: " + e.message);
+      }
     },
     createStaffAccount: async function () {
       if (!isMaster()) return;
