@@ -2575,7 +2575,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   .adm2.ss .adm-kpi.warn .adm-kpi-value { color: #B54A00; } .adm2.ss .adm-kpi.alert .adm-kpi-value { color: #D4002A; }
   .adm2.ss .adm-kpi-sub { font-size: 13px; color: #888; }
   /* 옛 색(초록·금색·하늘·노랑)을 검정·회색으로 */
-  .adm2.ss [style*="background:#34C759"], .adm2.ss [style*="background:#4FAE86"], .adm2.ss [style*="background: #34C759"], .adm2.ss [style*="background:#1E4D3A"], .adm2.ss [style*="background:#3E6B54"], .adm2.ss [style*="background: #1E4D3A"] { background: #000 !important; }
+  .adm2.ss [style*="background:#34C759"], .adm2.ss [style*="background:#4FAE86"], .adm2.ss [style*="background: #34C759"], .adm2.ss [style*="background:#1E4D3A"], .adm2.ss [style*="background:#3E6B54"], .adm2.ss [style*="background: #1E4D3A"] { background: #000 !important; color: #fff !important; }
+  .adm2.ss [style*="background:#1877A8"], .adm2.ss [style*="background:#2E7D5B"] { background: #fff !important; color: #000 !important; }
   .adm2.ss [style*="background:#5AC8FA"] { background: #6E6E73 !important; } .adm2.ss [style*="background:#FFD60A"] { background: #B8B8BD !important; }
   .adm2.ss [style*="background:#E2DDCC"], .adm2.ss [style*="background:#EDE9DD"], .adm2.ss [style*="background:#FCFAF5"] { background: #EDEDED !important; }
   .adm2.ss [style*="background:#B8923F"], .adm2.ss [style*="background: #B8923F"], .adm2.ss [style*="background:#C9A24B"] { background: #000 !important; color: #fff !important; }
@@ -2854,6 +2855,40 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     body.kz .ez-pad button { height: 76px; font-size: 36px; } body.kz .ez-picks button { min-height: 200px; } body.kz .ez-picks .ez-pe { font-size: 70px; } body.kz .ez-picks b { font-size: 30px; }
     body.kz .ez-sr { flex-wrap: wrap; } body.kz .ez-sr .k { flex-basis: 100%; font-size: 17px; }
   }
+
+  /* ===== 1단계: 스크롤 없이 한 화면에 (기기 높이에 맞춰 늘고 줄어요) ===== */
+  body.kz-q { overflow: hidden; height: 100dvh; }
+  body.kz-q .header, body.kz-q .ez-steps, body.kz-q .corner-deco > span { display: none !important; }
+  body.kz-q .sheet { margin: 0 auto !important; border-radius: 0 !important; min-height: 0 !important; box-shadow: none !important; overflow: visible; }
+  body.kz-q .wrap { height: 100vh; height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
+    padding: 76px 18px calc(var(--ez-bar, 116px) + 10px) !important; }
+  body.kz-q .ez-q { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 0; }
+  body.kz-q .ez-qn small { font-size: clamp(15px, 2vh, 18px); margin-bottom: 6px; }
+  body.kz-q .ez-qbar { margin-bottom: clamp(8px, 2vh, 22px); }
+  body.kz-q .ez-qt { font-size: clamp(26px, 4.3vh, 46px); }
+  body.kz-q .ez-qs { font-size: clamp(16px, 2.2vh, 21px); margin-top: clamp(4px, 1vh, 10px); }
+  body.kz-q .ez-display { flex: 0 0 auto; height: clamp(58px, 9vh, 100px); margin-top: clamp(10px, 2vh, 26px); font-size: clamp(28px, 5vh, 46px); }
+  body.kz-q .ez-display.empty { font-size: clamp(22px, 3.6vh, 36px); }
+  body.kz-q .ez-read { font-size: clamp(17px, 2.6vh, 24px); margin-top: clamp(4px, 1vh, 12px); }
+  body.kz-q .ez-pad { flex: 1 1 auto; min-height: 0; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 1.2vh, 12px); margin-top: clamp(8px, 1.8vh, 20px); max-height: 470px; }
+  body.kz-q .ez-pad button { height: auto; min-height: 0; font-size: clamp(26px, 5vh, 42px); }
+  body.kz-q .ez-pad button small { font-size: clamp(11px, 1.6vh, 15px); margin-top: 2px; }
+  body.kz-q .ez-pad button.fn { font-size: clamp(22px, 3.6vh, 32px); }
+  body.kz-q .ez-skip-top { margin: clamp(8px, 1.6vh, 16px) 0 0; align-self: flex-start; font-size: clamp(17px, 2.4vh, 22px); padding: clamp(8px, 1.4vh, 14px) 22px; border-color: var(--ez-blue); color: var(--ez-blue); background: #EAF1FF; }
+  body.kz-q .ez-picks { flex: 1 1 auto; min-height: 0; max-height: 380px; margin-top: clamp(12px, 3vh, 30px); }
+  body.kz-q .ez-picks button { min-height: 0; height: 100%; }
+  body.kz-q .ez-picks .ez-pe { font-size: clamp(48px, 9vh, 90px); } body.kz-q .ez-picks b { font-size: clamp(24px, 4vh, 36px); }
+  body.kz-q .ez-text { margin-top: clamp(14px, 3vh, 28px); }
+  body.kz-q .ez-text input { height: clamp(66px, 10vh, 96px); font-size: clamp(28px, 4.6vh, 38px); }
+  body.kz-q .ez-skip:not(.ez-skip-top) { margin-top: clamp(12px, 2.4vh, 22px); }
+  body.kz-q .bottom-bar .btn { min-height: clamp(66px, 9.5vh, 84px) !important; }
+  body.kz-q .bottom-bar { padding-top: 10px !important; padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important; }
+  @media (max-width: 520px) { body.kz-q .ez-text { flex-direction: row; } body.kz-q .ez-text input { flex: 1 1 auto !important; width: 0; } body.kz-q .ez-mic { flex: 0 0 88px; height: auto; flex-direction: column; gap: 2px; } body.kz-q .ez-mic small { font-size: 14px; } body.kz-q .wrap { padding-left: 14px !important; padding-right: 14px !important; } }
+  @media (max-height: 640px) { body.kz-q .ez-qs { display: none; } body.kz-q .wrap { padding-top: 66px !important; } }
+
+  /* 휴대폰 가로 넘침 막기 */
+  .admin-root { overflow-x: clip; max-width: 100vw; }
+  @media (max-width: 700px) { .fl-add { flex-wrap: wrap; } .fl-add > input:first-child { flex: 1 1 100%; } .fl-add .fl-due { flex: 1 1 120px; width: auto; } table.fe-t { display: block; overflow-x: auto; max-width: 100%; } }
 </style>
 </head>
 <body>
@@ -3147,7 +3182,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-04-brand1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-04-mob1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -4158,8 +4193,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     return '<div class="ez-q" id="ez-q">' +
       '<div class="ez-qn"><small>1단계 · 질문 ' + (c.i + 1) + ' / ' + c.qs.length + '</small><div class="ez-qbar">' + c.qs.map(function (x, i) { return '<i class="' + (i < c.i ? 'done' : i === c.i ? 'on' : '') + '"></i>'; }).join('') + '</div></div>' +
       '<div class="ez-qt">' + esc(q.t) + '</div>' + (q.sub ? '<div class="ez-qs">' + esc(q.sub) + '</div>' : '') +
+      (q.skip && q.type === "num" ? '<button type="button" class="ez-skip ez-skip-top" onclick="App.ezSkip()">' + q.skip + ' ›</button>' : '') +
       body +
-      (q.skip ? '<button type="button" class="ez-skip" onclick="App.ezSkip()">' + q.skip + ' ›</button>' : '') +
+      (q.skip && q.type !== "num" ? '<button type="button" class="ez-skip" onclick="App.ezSkip()">' + q.skip + ' ›</button>' : '') +
     '</div>';
   }
 
@@ -11817,6 +11853,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     document.body.classList.toggle("staff-login-page", onStaffLogin);
     document.body.classList.toggle("kz", state.mode !== "admin" && !onStaffLogin);
     document.body.classList.toggle("kz-run", state.mode !== "admin" && !onStaffLogin && !!state.started && !state.submitted);
+    document.body.classList.toggle("kz-q", state.mode !== "admin" && !onStaffLogin && !!state.started && !state.submitted && state.step === 1 && !!state.registrationEnabled);
     var html = state.mode === "admin" ? renderAdmin() : (onStaffLogin ? renderAdminLoginPage() : renderRegister());
     html += renderPinModal();
     html += renderSignatureModal();
@@ -11866,6 +11903,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     else if (!_sameView) _appEl.style.minHeight = "";
     _appEl.innerHTML = html;
     if (!_sameView && state.mode !== "admin" && _winY > 0) window.scrollTo(0, 0);
+    if (document.body.classList.contains("kz-q")) { var _bb = document.querySelector(".bottom-bar"); if (_bb) document.body.style.setProperty("--ez-bar", _bb.offsetHeight + "px"); window.scrollTo(0, 0); }
     if (_sameView && _winY > 0) {
       var _rs = Date.now(), _fix = function () { if ((window._userScrolledAt || 0) < _rs && Math.abs(window.scrollY - _winY) > 2) { try { window.scrollTo(0, _winY); } catch (e) {} } };
       _fix(); requestAnimationFrame(_fix); setTimeout(_fix, 120); setTimeout(_fix, 450);
