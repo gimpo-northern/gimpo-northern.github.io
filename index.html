@@ -3052,6 +3052,50 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   .mt-pg-b { display: flex; gap: 3px; flex: none; } .mt-pg-b button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #D1D5DB; background: #fff; cursor: pointer; font-size: 11px; color: #374151; } .mt-pg-b button:disabled { opacity: .3; cursor: default; } .mt-pg-b button.del { color: #DC2626; border-color: #FCA5A5; }
   .mt-pgadd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; } .mt-pgadd span { font-weight: 800; font-size: 13.5px; } .mt-pgadd button { padding: 8px 12px; border-radius: 999px; border: 1.5px solid #7B61D9; background: #fff; color: #6A4FC7; font-weight: 800; cursor: pointer; font-size: 13px; } .mt-pgadd button.ghost { border-color: #D1D5DB; color: #6B7280; }
   .mt-cub { border: 1px solid #F2D3DD; border-radius: 12px; padding: 10px; margin-top: 8px; background: #FFFBFC; } .mt-cub-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+
+  /* 반장간담회 쉬운 3단계 */
+  .mt-simple { border: 2px solid #7B61D9; } .mt-s-t { font-size: 20px; font-weight: 900; margin-bottom: 12px; } .mt-s-t b { color: #7B61D9; }
+  .mt-s-step { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid #EEE; } .mt-s-n { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #7B61D9; color: #fff; font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .mt-s-b { flex: 1; min-width: 0; } .mt-s-b > b { font-size: 18px; } .mt-s-b > small { display: block; color: #6B7280; margin: 2px 0 10px; font-size: 13.5px; }
+  .mt-s-up, .mt-s-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .mt-s-file { display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 10px; border-radius: 14px; border: 2px dashed #7B61D9; background: #F7F4FE; color: #5B3FB8; font-weight: 900; font-size: 15.5px; cursor: pointer; text-align: center; } .mt-s-file input { display: none; } .mt-s-file.ok { border-style: solid; border-color: #16A34A; background: #F0FDF4; color: #15803D; }
+  .mt-s-warn { margin-top: 8px; font-size: 13px; color: #B45309; background: #FFFBEB; border-radius: 10px; padding: 8px 10px; }
+  .mt-s-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; } .mt-s-f span { display: block; font-size: 14px; font-weight: 800; margin-bottom: 4px; } .mt-s-f small { color: #6B7280; font-weight: 600; } .mt-s-f input { width: 100%; box-sizing: border-box; }
+  .mt-s-dl button { min-height: 58px; border: 0; border-radius: 14px; background: #7B61D9; color: #fff; font-size: 17px; font-weight: 900; cursor: pointer; } .mt-s-dl button:nth-child(2) { background: #111827; } .mt-s-dl button:nth-child(3) { background: #1A5CFF; }
+  .mt-s-adv { display: block; width: 100%; margin-top: 6px; padding: 12px; border-radius: 12px; border: 1px solid #D1D5DB; background: #F9FAFB; font-weight: 800; font-size: 14px; color: #374151; cursor: pointer; }
+
+  .mt-pg-empty { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: #9CA3AF; background: #F3F4F6; border-radius: 999px; padding: 2px 7px; } .mt-pg-cnt { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: #7B61D9; background: #F4F0FF; border-radius: 999px; padding: 2px 7px; }
+  .mt-pg:has(.mt-pg-empty) label span { color: #9CA3AF; } .mt-pg-note { margin: 0 0 10px; padding: 9px 12px; border-radius: 10px; background: #FFFBEB; color: #92400E; font-size: 13px; }
+
+  .mt-pf { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 12px 8px; padding: 8px 12px; border-radius: 10px; background: #F4F0FF; color: #4B3A8F; font-size: 13.5px; } .mt-pf.off { background: #F3F4F6; color: #6B7280; }
+  .mt-pf button { flex: none; border: 0; border-radius: 999px; background: #7B61D9; color: #fff; font-weight: 800; padding: 7px 14px; cursor: pointer; }
+  .mt-pv { cursor: pointer; } .mt-flash { animation: mtFlash 1.6s ease; } @keyframes mtFlash { 0%, 60% { box-shadow: 0 0 0 4px #7B61D9; background: #F4F0FF; } 100% { box-shadow: none; } }
+
+  .mt-theme { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; } .mt-sw { display: inline-flex; margin-right: 6px; vertical-align: middle; } .mt-sw em { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); margin-right: -4px; }
+  .mt-s-th { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; } .mt-s-th button { padding: 9px 14px; border-radius: 999px; border: 2px solid #E5E7EB; background: #fff; font-weight: 800; font-size: 14px; cursor: pointer; } .mt-s-th button.on { border-color: #7B61D9; background: #F4F0FF; color: #4B3A8F; }
+
+  /* 칸칸이 표 입력 */
+  .mt-gw > span { display: block; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+  .mt-gt { border: 1px solid #D1D5DB; border-radius: 12px; overflow-x: auto; background: #fff; }
+  .mt-gr { display: grid; gap: 0; min-width: 460px; border-top: 1px solid #EEF0F3; } .mt-gr:first-child { border-top: 0; }
+  .mt-gh { background: #F4F0FF; } .mt-gh b { padding: 8px 10px; font-size: 12.5px; color: #4B3A8F; border-right: 1px solid #E4DEF5; }
+  .mt-gc { border: 0; border-right: 1px solid #EEF0F3; padding: 10px; font-size: 15px; font-family: inherit; min-width: 0; background: transparent; } .mt-gc:focus { outline: 0; background: #FFFBEA; box-shadow: inset 0 0 0 2px #7B61D9; } select.mt-gc { cursor: pointer; }
+  .mt-gdel { border: 0; background: transparent; color: #D1D5DB; font-size: 14px; cursor: pointer; } .mt-gdel:hover { color: #DC2626; background: #FEF2F2; }
+  .mt-gadd { margin-top: 6px; padding: 8px 14px; border-radius: 999px; border: 1.5px dashed #7B61D9; background: #fff; color: #6A4FC7; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+
+  /* ✍️ 손으로 쓰기 */
+  .ez-hand { background: #FFF7E6 !important; border-color: #F59E0B !important; color: #92400E !important; }
+  .hp-ov { position: fixed; inset: 0; z-index: 9000; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .hp-box { position: relative; width: min(960px, 100%); background: #fff; border-radius: 24px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .hp-t { font-size: clamp(24px, 4vw, 34px); font-weight: 900; text-align: center; } .hp-s { text-align: center; font-size: 18px; color: #555; margin: 4px 0 12px; }
+  #handCanvas { display: block; width: 100%; aspect-ratio: 1200 / 480; border: 3px dashed #F59E0B; border-radius: 18px; background: #FFFDF5 repeating-linear-gradient(transparent 0 calc(50% - 1px), #F3E3BF calc(50% - 1px) 50%, transparent 50%); touch-action: none; cursor: crosshair; }
+  .hp-btns { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-top: 14px; } .hp-btns button { min-height: 72px; border-radius: 18px; border: 0; font-size: 24px; font-weight: 900; cursor: pointer; }
+  .hp-clr { background: #F3F4F6; color: #111; } .hp-ok { background: #1A5CFF; color: #fff; } .hp-x { display: block; margin: 12px auto 0; border: 0; background: none; font-size: 18px; font-weight: 800; color: #666; cursor: pointer; padding: 8px 20px; }
+  .hp-busy { position: absolute; inset: 0; border-radius: 24px; background: rgba(255,255,255,.8); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; }
+  .tv-hand-b { font-style: normal; font-size: 12px; background: #F59E0B; color: #fff; border-radius: 999px; padding: 2px 8px; margin-left: 4px; }
+  .tv-hand { margin: 0 0 12px; padding: 12px; border-radius: 14px; background: #FFF7E6; border: 2px solid #F59E0B; } .tv-hand-h { font-size: 14px; color: #92400E; margin-bottom: 8px; }
+  .tv-hand img { display: block; width: 100%; border-radius: 10px; background: #fff; border: 1px solid #F3E3BF; } .tv-hand-in { display: flex; gap: 6px; margin-top: 8px; } .tv-hand-in input { flex: 1; min-width: 0; height: 44px; border-radius: 10px; border: 2px solid #F59E0B; padding: 0 12px; font-size: 16px; background: #fff !important; color: #111 !important; -webkit-text-fill-color: #111 !important; }
+  .tv-hand-in button { height: 44px; border: 0; border-radius: 10px; background: #F59E0B; color: #fff; font-weight: 900; padding: 0 14px; cursor: pointer; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -3345,7 +3389,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-meet5"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-hand1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -4339,7 +4383,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     if (q.type === "text") {
       var listening = state.listeningField === q.k;
       body = '<div class="ez-text"><input id="input-' + q.k + '" type="text" value="' + esc(v) + '" placeholder="' + esc(q.ph || "") + '" oninput="App.setField(\'' + q.k + '\', this.value)" onkeydown="if(event.key===\'Enter\'&&!event.isComposing){this.blur();App.ezNext();}" autocomplete="off">' +
-        '<button type="button" id="mic-' + q.k + '" class="ez-mic' + (listening ? ' on' : '') + '" onclick="App.startVoiceInput(\'' + q.k + '\')">' + (listening ? '🔴<small>듣고 있어요</small>' : '🎤<small>말로 하기</small>') + '</button></div>' +
+        '<button type="button" id="mic-' + q.k + '" class="ez-mic' + (listening ? ' on' : '') + '" onclick="App.startVoiceInput(\'' + q.k + '\')">' + (listening ? '🔴<small>듣고 있어요</small>' : '🎤<small>말로 하기</small>') + '</button>' +
+        '<button type="button" class="ez-mic ez-hand" onclick="App.handOpen(\'' + q.k + '\', \'' + esc(q.t).replace(/'/g, "") + '\')">✍️<small>손으로 쓰기</small></button></div>' +
         (q.chips ? '<div class="ez-chips">' + q.chips.map(function (t) { return '<button type="button" onclick="App.ezSet(\'' + q.k + '\', \'' + t + '\')">' + t + '</button>'; }).join('') + '</div>' : '');
     } else if (q.type === "num") {
       var shown = v, read = q.fmt === "birth" ? ezBirthRead(v) : "";
@@ -6549,6 +6594,24 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       '</div></div>';
   }
 
+  function renderHandPad() {
+    var H = state.handPad; if (!H) return '';
+    return '<div class="hp-ov"><div class="hp-box"><div class="hp-t">✍️ 손가락으로 크게 써 주세요</div><div class="hp-s">' + esc(H.label || "") + '</div>' +
+      '<canvas id="handCanvas" width="1200" height="480"></canvas>' +
+      '<div class="hp-btns"><button class="hp-clr" onclick="App.handClear()">↺ 지우기</button><button class="hp-ok" onclick="App.handDone()">✓ 다 썼어요</button></div>' +
+      '<button class="hp-x" onclick="App.handClose()">취소</button>' + (H.busy ? '<div class="hp-busy">읽는 중이에요…</div>' : '') + '</div></div>';
+  }
+  function bindHandPad() {
+    var cv = document.getElementById("handCanvas"); if (!cv || cv._bound) return; cv._bound = true;
+    var g = cv.getContext("2d"), st = state.handPad.strokes = state.handPad.strokes || [], cur = null;
+    g.lineWidth = 14; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#111";
+    var pt = function (e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height, t: Date.now() }; };
+    var redraw = function () { g.clearRect(0, 0, cv.width, cv.height); st.forEach(function (s2) { g.beginPath(); s2.forEach(function (p2, i) { if (i) g.lineTo(p2.x, p2.y); else g.moveTo(p2.x, p2.y); }); if (s2.length === 1) g.lineTo(s2[0].x + 0.1, s2[0].y); g.stroke(); }); };
+    redraw();
+    cv.onpointerdown = function (e) { e.preventDefault(); cv.setPointerCapture(e.pointerId); cur = [pt(e)]; st.push(cur); redraw(); };
+    cv.onpointermove = function (e) { if (!cur) return; e.preventDefault(); cur.push(pt(e)); redraw(); };
+    cv.onpointerup = cv.onpointercancel = function () { cur = null; };
+  }
   function renderHelpReasonModal() {
     if (!state.showHelpReasonModal) return '';
     var reasons = [
@@ -6560,9 +6623,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       return '<button class="btn btn-outline" style="margin-bottom:10px; text-align:left; padding:16px 18px;" onclick="App.submitHelpRequest(\'' + esc(r.value).replace(/'/g, "&#39;") + '\')">' + esc(r.label) + '</button>';
     }).join('');
     return '<div class="modal-overlay"><div class="modal-box" style="max-width:360px;">' +
-      '<div class="modal-title" style="justify-content:center;">🙋 어떤 게 어려우신가요?</div>' +
+      '<div class="modal-title" style="justify-content:center;flex-direction:column;text-align:center;gap:4px;">✅ 복지관에 요청했어요<small style="font-size:15px;font-weight:600;color:#555;">어떤 게 어려우세요? <b>안 골라도 돼요</b></small></div>' +
       '<div style="display:flex; flex-direction:column;">' + btns + '</div>' +
-      '<button class="staff-link" onclick="App.closeHelpReasonModal()">취소</button>' +
+      '<button class="btn btn-primary" style="margin-top:4px;" onclick="App.closeHelpReasonModal()">그냥 기다릴게요</button>' +
       '</div></div>';
   }
 
@@ -8020,7 +8083,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var tb = function (ico, label, on, cls) { return '<button class="tv-tb' + (cls ? ' ' + cls : '') + '" onclick="' + on + '"><span>' + ico + '</span><small>' + label + '</small></button>'; };
     var rejectBanner = (r.remoteRejectReason && r.remoteRejectReason.ts && (Date.now() - r.remoteRejectReason.ts) < 15000) ? '<div class="tv-warn">⚠ 방금 시도가 반영되지 않았어요: ' + esc(r.remoteRejectReason.message || "") + '</div>' : '';
     var chatLog = window._helpChatLogs[r.id] || [], msgId = "help_msg_" + r.id;
-    var chat = '<div class="tv-chatlog" id="tvchat_' + r.id + '">' + (chatLog.length ? chatLog.map(function (m) { var me2 = m.from === "staff"; return '<div class="tv-msg' + (me2 ? ' me' : '') + '"><small>' + (me2 ? '나' : '어르신') + '</small>' + (m.type === "voice" ? '<audio src="' + m.audio + '" controls></audio>' : '<span>' + esc(m.text) + '</span>') + '</div>'; }).join('') : '<div class="tv-empty">아직 나눈 대화가 없어요.<br>보낸 글은 어르신 화면 가운데 크게 떠요.</div>') + '</div>' +
+    var hd = r.hand && r.hand.img ? '<div class="tv-hand"><div class="tv-hand-h">✍️ 어르신이 손으로 쓰셨어요 — <b>' + esc(r.hand.label || r.hand.k) + '</b></div><img src="' + r.hand.img + '" alt="손글씨"><div class="tv-hand-in"><input id="tvhand_' + r.id + '" placeholder="보고 그대로 적어 주세요" onkeydown="if(event.key===\'Enter\') App.tvHandSet(\'' + r.id + '\')"><button onclick="App.tvHandSet(\'' + r.id + '\')">어르신 화면에 넣기</button></div></div>' : '';
+    var chat = hd + '<div class="tv-chatlog" id="tvchat_' + r.id + '">' + (chatLog.length ? chatLog.map(function (m) { var me2 = m.from === "staff"; return '<div class="tv-msg' + (me2 ? ' me' : '') + '"><small>' + (me2 ? '나' : '어르신') + '</small>' + (m.type === "voice" ? '<audio src="' + m.audio + '" controls></audio>' : '<span>' + esc(m.text) + '</span>') + '</div>'; }).join('') : '<div class="tv-empty">아직 나눈 대화가 없어요.<br>보낸 글은 어르신 화면 가운데 크게 떠요.</div>') + '</div>' +
       '<div class="tv-presets">' + state.helpMessagePresets.map(function (msg) { return '<button onclick="App.sendStaffChatText(\'' + r.id + '\',\'' + esc(msg).replace(/'/g, "&#39;") + '\')">' + esc(msg) + '</button>'; }).join('') + '</div>' +
       '<div class="tv-send"><input id="' + msgId + '" placeholder="메시지 입력 후 Enter" onkeydown="if(event.key===\'Enter\') App.sendStaffChatText(\'' + r.id + '\', this.value)"><button onclick="App.sendStaffChatText(\'' + r.id + '\', document.getElementById(\'' + msgId + '\').value)">전송</button></div>' +
       '<button class="tv-voice' + (state.isRecordingStaffVoice === r.id ? ' rec' : '') + '" onclick="App.toggleStaffVoiceRecording(\'' + r.id + '\')">' + (state.isRecordingStaffVoice === r.id ? '🔴 녹음 중 — 눌러서 보내기' : '🎙️ 목소리로 말하기') + '</button>';
@@ -8101,7 +8165,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var mine = acceptedByMe[0];
     var incoming = pending.map(function (r) {
       var stepLabel = ["내 정보", "과목 고르기", "확인·서명"][((r.step || 1) - 1)] || "-";
-      return '<div class="tv-in-card"><div class="tv-ava">' + esc((r.name || "?").slice(0, 1)) + '<i></i></div><div class="tv-in-t"><b>' + esc(r.name || "(이름 아직 없음)") + ' 어르신</b><small>⏱ ' + elapsedTimeText(r.requestedAt) + ' · ' + stepLabel + ' 화면에서 요청</small></div>' +
+      return '<div class="tv-in-card"><div class="tv-ava">' + esc((r.name || "?").slice(0, 1)) + '<i></i></div><div class="tv-in-t"><b>' + esc(r.name || "(이름 아직 없음)") + ' 어르신' + (r.hand && r.hand.img ? ' <em class="tv-hand-b">✍️ 손글씨</em>' : '') + '</b><small>⏱ ' + elapsedTimeText(r.requestedAt) + ' · ' + stepLabel + ' 화면에서 요청' + (r.reason ? ' · ' + esc(r.reason) : '') + '</small></div>' +
         '<button class="tv-accept" onclick="App.acceptHelpAndCall(\'' + r.id + '\')">연결 수락</button></div>';
     }).join('');
     if (active.length === 0) {
@@ -11428,6 +11492,41 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     ["dv_info", "▸ 구분: 운영 방안 · 공지사항", 1], ["journey", "수강신청 ~ 개강 일정", 1], ["event", "행사 안내", 1], ["ask", "반장님 부탁 일정", 1], ["rules", "등록 · 페널티 규정", 1], ["coop", "출결 · 행정 협조", 1], ["notice", "핵심 공지사항", 1], ["next", "다음 학기 접수", 1], ["city", "시청 만족도 조사", 1],
     ["leaders", "반장 소개", 1], ["qna", "Q&A", 1], ["closing", "마무리 (감사합니다)", 1]
   ];
+  var MT_FIELD_PG = { kicker: "cover", title: "cover", subtitle: "cover", pills: "cover", date: "cover", place: "cover", greeter: "greet", greeting: "greet",
+    progTitle: "programs", progSub: "programs", progLife: "programs", progHobby: "programs", attGoal: "attRing", attLife: "attBars", attHobby: "attBars", attPrev: "attCompare", attNote: "attCompare",
+    svTitle: "dv_res", svPeriod: "overview", svMethod: "overview", svPurpose: "overview", svContent: "overview", nLife: "overview", nHobby: "overview", compGender: "comp", compAge: "comp", routesLife: "routes", routesHobby: "routes", respCourse: "respCourse",
+    fullLife: "donut", fullHobby: "donut", bestNote: "best", dist1Title: "dist", dist1Sub: "dist", dist1: "dist", dist2Title: "dist", dist2Sub: "dist", dist2: "dist", lifeVery: "catsum", hobbyVery: "catsum", lifeImprove: "catsum", hobbyImprove: "catsum",
+    opSub: "op", opinions: "op", opClassSub: "opClass", opClass: "opClass", wishSub: "wish", wishTotal: "wish", wish: "wish", planSub: "plan", plan: "plan",
+    journeyTitle: "journey", journeySub: "journey", journey: "journey", eventName: "event", eventSub: "event", eventPlace: "event", eventDate: "event", eventTimes: "event", eventTeams: "event", asksSub: "ask", asks: "ask", asksNote: "ask",
+    rulesTitle: "rules", rules: "rules", coopTitle: "coop", coop: "coop", notices: "notice", nextTerm: "next", nextNote: "next", city: "city", leaders: "leaders", qnaSub: "qna", closingTop: "closing", closing: "closing", closingSub: "closing" };
+  var MT_PG_FIELD = { cover: "kicker", greet: "greeter", programs: "progLife", attRing: "attLife", attBars: "attLife", attCompare: "attPrev", overview: "svPeriod", comp: "compGender", routes: "routesLife", respCourse: "respCourse", dv_res: "dv_res",
+    donut: "fullLife", dist: "dist1", best: "bestNote", catsum: "lifeImprove", opTop3: "opinions", op: "opinions", opClass: "opClass", wish: "wish", plan: "plan", journey: "journey", event: "eventName", ask: "asks", rules: "rules", coop: "coop",
+    notice: "notices", next: "nextTerm", city: "city", leaders: "leaders", qna: "qnaSub", closing: "closing", dv_prog: "dv_prog", dv_sv: "dv_sv", dv_op: "dv_op", dv_info: "dv_info" };
+  // 칸칸이 입력하는 표 — [제목, 너비, 숫자칸?, 고르기 목록]
+  var MT_GRID = {
+    compGender: [["구분", "1.4fr"], ["평생교육 %", "1fr", 1], ["취미여가 %", "1fr", 1]], compAge: [["연령", "1.4fr"], ["평생교육 %", "1fr", 1], ["취미여가 %", "1fr", 1]],
+    routesLife: [["신청 경로", "3fr"], ["%", "1fr", 1]], routesHobby: [["신청 경로", "3fr"], ["%", "1fr", 1]],
+    respCourse: [["과목", "2fr"], ["응답 인원", "1fr", 1], ["구분", "1fr", 0, ["평생", "취미"]]],
+    fullLife: [["문항", "1.6fr"], ["매우 그렇다", "1fr", 1], ["그렇다", "1fr", 1], ["보통", "1fr", 1], ["아니다", "1fr", 1], ["전혀 아니다", "1fr", 1]],
+    fullHobby: [["문항", "1.6fr"], ["매우 그렇다", "1fr", 1], ["그렇다", "1fr", 1], ["보통", "1fr", 1], ["아니다", "1fr", 1], ["전혀 아니다", "1fr", 1]],
+    dist1: [["항목", "1.3fr"], ["쉬운 설명", "2fr"], ["평생 %", "0.8fr", 1], ["취미 %", "0.8fr", 1]], dist2: [["항목", "1.3fr"], ["쉬운 설명", "2fr"], ["평생 %", "0.8fr", 1], ["취미 %", "0.8fr", 1]],
+    opinions: [["건수", "80px", 1], ["의견 내용 (건수 없으면 '그 밖의 의견')", "1fr"]], opClass: [["건수", "80px", 1], ["의견 내용 (건수 없으면 '그 밖의 의견')", "1fr"]],
+    wish: [["배우고 싶은 프로그램", "2fr"], ["인원", "1fr", 1]], plan: [["제목", "1fr"], ["내용", "2fr"], ["근거", "1.4fr"]],
+    eventTimes: [["시간", "1fr"], ["내용", "2fr"]], eventTeams: [["제목", "1fr"], ["참여 팀", "2.5fr"]],
+    asks: [["날짜", "1.1fr"], ["요일", "0.8fr"], ["할 일", "1.6fr"], ["설명", "1.6fr"]], journey: [["날짜", "1.2fr"], ["할 일", "1.6fr"], ["설명", "1.6fr"]],
+    rules: [["구분", "1fr"], ["조건", "2fr"], ["결과", "2fr"]], coop: [["제목", "1fr"], ["내용", "3fr"]],
+    attLife: [["과목", "2fr"], ["출석률 %", "1fr", 1]], attHobby: [["과목", "2fr"], ["출석률 %", "1fr", 1]], attPrev: [["학기", "1.4fr"], ["평생교육 %", "1fr", 1], ["취미여가 %", "1fr", 1]],
+    leaders: [["과목", "1fr"], ["반장님", "1fr"]], cards: [["제목", "1fr"], ["내용", "2.5fr"]], list: [["내용 (한 칸에 한 줄)", "1fr"]]
+  };
+  var MT_GRID_ETC = { opinions: 1, opClass: 1 };
+  function mtGridHtml(k, label, ph, src, auto, extra) {
+    var cols = MT_GRID[k], etc = MT_GRID_ETC[k], rows = mtLines(src).map(function (l) { var p = l.split("|").map(function (x) { return x.trim(); }); if (etc && !(p.length > 1 && mtNum(p[0]) !== null)) return ["", l.replace(/^\+\s*/, "")]; if (cols.length === 1) return [l]; return p; });
+    var phr = mtLines(ph).map(function (l) { var p = l.split("|").map(function (x) { return x.trim(); }); return etc && !(p.length > 1 && mtNum(p[0]) !== null) ? ["", l] : p; }), min = Math.max(3, phr.length); while (rows.length < min) rows.push([]);
+    var tpl = cols.map(function (cc) { return cc[1]; }).join(" ") + " 34px";
+    var cell = function (cc, v, pv) { if (cc[3]) return '<select class="mt-gc">' + cc[3].map(function (o) { return '<option' + (v === o || (!v && false) ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>'; return '<input class="mt-gc"' + (cc[2] ? ' inputmode="decimal"' : '') + ' value="' + esc(v || "") + '" placeholder="' + esc(pv || "") + '" oninput="App.meetGridIn(this)" onfocus="App.meetGridFocus(this)" onchange="App.meetSave(true)">'; };
+    var row = function (r, i) { return '<div class="mt-gr" style="grid-template-columns:' + tpl + '">' + cols.map(function (cc, j) { return cell(cc, r[j], (phr[i] || [])[j]); }).join('') + '<button class="mt-gdel" title="이 줄 지우기" onclick="App.meetGridDel(this)">✕</button></div>'; };
+    return '<div class="rc-f mt-gw" style="grid-column:1/-1"><span>' + label + (auto ? ' <em class="mt-auto-tag">🔄 자동</em>' : '') + '</span><div class="mt-gt" data-k="' + k + '" data-auto="' + (auto ? 1 : 0) + '"' + (etc ? ' data-etc="1"' : '') + (extra || '') + '><div class="mt-gr mt-gh" style="grid-template-columns:' + tpl + '">' + cols.map(function (cc) { return '<b>' + esc(cc[0]) + '</b>'; }).join('') + '<i></i></div>' + rows.map(row).join('') + '</div><button class="mt-gadd" onclick="App.meetGridAdd(this)">＋ 줄 추가</button></div>';
+  }
   var MT_PG_IDX = {}; MT_PAGES.forEach(function (p, i) { MT_PG_IDX[p[0]] = i; });
   var MT_BOUND = { cover: 1, toc: 1, greet: 1, leaders: 1, qna: 1, closing: 1 };
   function mtPages(c) {
@@ -11665,7 +11764,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var autoTag = function (k) { return AU[k] && !String(c[k] || "").trim() ? ' <em class="mt-auto-tag">🔄 자동</em>' : ''; };
     var phOf = function (k, ph) { return AU[k] && !String(c[k] || "").trim() ? AU[k] : ph; };
     var inp = function (k, label, ph, wide) { ph = phOf(k, ph); label += autoTag(k); return '<label class="rc-f"' + (wide ? ' style="grid-column:1/-1"' : '') + '><span>' + label + '</span><input class="ce-input mt-in" oninput="App.meetLive(this)" onfocus="App.meetLive(this)" onchange="App.meetSave(true)" data-k="' + k + '" value="' + esc(c[k] || "") + '" placeholder="' + esc(ph || "") + '"></label>'; };
-    var ta = function (k, label, ph, rows) { ph = phOf(k, ph); label += autoTag(k); return '<label class="rc-f" style="grid-column:1/-1"><span>' + label + '</span><textarea class="ce-input mt-in" oninput="App.meetLive(this)" onfocus="App.meetLive(this)" onchange="App.meetSave(true)" data-k="' + k + '" rows="' + (rows || 4) + '" placeholder="' + esc(ph || "") + '" style="height:auto;padding:10px;line-height:1.6;">' + esc(k === "leaders" ? (state._meetLeaders || "") : (c[k] || "")) + '</textarea></label>'; };
+    var ta = function (k, label, ph, rows) { if (MT_GRID[k]) { var gsrc = k === "leaders" ? (state._meetLeaders || "") : String(c[k] || "").trim() ? c[k] : (AU[k] || ""); return mtGridHtml(k, String(label).split(" — ")[0], ph, gsrc, !String(c[k] || "").trim() && !!AU[k] && k !== "leaders"); } ph = phOf(k, ph); label += autoTag(k); return '<label class="rc-f" style="grid-column:1/-1"><span>' + label + '</span><textarea class="ce-input mt-in" oninput="App.meetLive(this)" onfocus="App.meetLive(this)" onchange="App.meetSave(true)" data-k="' + k + '" rows="' + (rows || 4) + '" placeholder="' + esc(ph || "") + '" style="height:auto;padding:10px;line-height:1.6;">' + esc(k === "leaders" ? (state._meetLeaders || "") : (c[k] || "")) + '</textarea></label>'; };
     var sec = function (t, sub, body) { return '<div class="xl-card"><div class="xl-title">' + t + (sub ? ' <span class="xl-muted" style="font-weight:600;">' + sub + '</span>' : '') + '</div><div class="acc-form mt-grid">' + body + '</div></div>'; };
     var PL = c.pages, cuM = c.custom || {}, isDv = function (k) { return /^dv_/.test(k) || (cuM[k] && cuM[k].layout === "divider"); };
     var have = function (k) { return k === "wish" ? !!M.wish.length : !!String(M.cfg[k] || "").trim(); };
@@ -11683,19 +11782,20 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         (g[1] && imp[g[1] === "festHwp" ? "fest" : "sv"] ? (function (r) { return '<div class="mt-imp"><b>✔ ' + esc(r.name) + '</b> — ' + r.n + '칸 채움' + (r.notes.length ? '<ul>' + r.notes.map(function (n) { return '<li>⚠ ' + esc(n) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; })(imp[g[1] === "festHwp" ? "fest" : "sv"]) : '') + '</div>';
     }).join('') + '</div><div class="xl-muted" style="margin-top:8px;">한글 파일은 <b>이 컴퓨터 안에서만</b> 읽고 어디에도 올리지 않아요. 숫자는 표의 인원수로 % 를 다시 계산해요. 특정 강사를 가리킬 수 있는 1건짜리 불만은 자동으로 빼요.</div></div>';
     var themeHtml = '<div class="xl-card"><div class="xl-title">🎨 디자인</div><div class="mt-theme">' +
-      [["purple", "💜 보라 파스텔", "2026 상반기 최종본 스타일"], ["cream", "🧡 크림 · 어르신 그림", "2026 하반기 발표본 스타일"]].map(function (t) { var on = (c.theme || "purple") === t[0]; return '<button class="mt-th' + (on ? ' on' : '') + '" onclick="App.meetTheme(\'' + t[0] + '\')"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>'; }).join('') + '</div></div>';
-    var pgHtml = '<div class="xl-card"><div class="xl-title">📑 장 고르기 · 순서 <span class="xl-muted" style="font-weight:600;">체크로 넣고 빼기 · ▲▼로 순서 바꾸기 · 내용이 비어 있으면 자동으로 빠져요</span></div><div class="mt-pgs">' +
+      Object.keys(MT_THEMES).map(function (k) { var t = MT_THEMES[k], on = (c.theme || "purple") === k; return '<button class="mt-th' + (on ? ' on' : '') + '" onclick="App.meetTheme(\'' + k + '\')"><i class="mt-sw">' + t.sw.map(function (x) { return '<em style="background:#' + x + '"></em>'; }).join('') + '</i><b>' + t.name + '</b><small>' + t.sub + '</small></button>'; }).join('') + '</div></div>';
+    try { mtDeck(M); } catch (e) {} var cnt0 = mtDeck.counts || {}, skip0 = mtDeck.skip || {}, emptyN = PL.filter(function (p) { return p.on && (!cnt0[p.k] || skip0[p.k]); }).length;
+    var pgHtml = '<div class="xl-card"><div class="xl-title">📑 장 고르기 · 순서 <span class="xl-muted" style="font-weight:600;">체크로 넣고 빼기 · ▲▼로 순서 바꾸기</span></div>' + (emptyN ? '<div class="mt-pg-note">회색 <b>자료 없음</b> 표시된 ' + emptyN + '개 장은 체크돼 있어도 내용이 없어서 미리보기에서 빠져요. 한글 파일을 올리거나 칸을 채우면 자동으로 생겨요.</div>' : '') + '<div class="mt-pgs">' +
       PL.map(function (p, i) { var cu1 = cuM[p.k], lab = cu1 ? "✏️ " + (cu1.title || "새 장") + (cu1.layout === "divider" ? " (구분)" : "") : ((MT_PAGES[MT_PG_IDX[p.k]] || [])[1] || p.k);
-        return '<div class="mt-pg' + (p.on ? '' : ' off') + (isDv(p.k) ? ' dv' : '') + (cu1 ? ' cu' : '') + '"><label><input type="checkbox"' + (p.on ? ' checked' : '') + ' onchange="App.meetPg(\'' + p.k + '\',\'on\')"><span>' + esc(lab) + (/^dv_/.test(p.k) ? ' <small>“' + esc(mtDvTitle(c, p.k)) + '”</small>' : '') + '</span></label><div class="mt-pg-b"><button title="위로"' + (i ? '' : ' disabled') + ' onclick="App.meetPg(\'' + p.k + '\',\'up\')">▲</button><button title="아래로"' + (i < PL.length - 1 ? '' : ' disabled') + ' onclick="App.meetPg(\'' + p.k + '\',\'down\')">▼</button>' + (cu1 ? '<button class="del" title="지우기" onclick="App.meetPg(\'' + p.k + '\',\'del\')">✕</button>' : '') + '</div></div>'; }).join('') + '</div>' +
+        return '<div class="mt-pg' + (p.on ? '' : ' off') + (isDv(p.k) ? ' dv' : '') + (cu1 ? ' cu' : '') + '"><label><input type="checkbox"' + (p.on ? ' checked' : '') + ' onchange="App.meetPg(\'' + p.k + '\',\'on\')"><span>' + esc(lab) + (/^dv_/.test(p.k) ? ' <small>“' + esc(mtDvTitle(c, p.k)) + '”</small>' : '') + '</span></label>' + (p.on && (!cnt0[p.k] || skip0[p.k]) ? '<em class="mt-pg-empty">자료 없음</em>' : (p.on && cnt0[p.k] > 1 ? '<em class="mt-pg-cnt">' + cnt0[p.k] + '장</em>' : '')) + '<div class="mt-pg-b"><button title="위로"' + (i ? '' : ' disabled') + ' onclick="App.meetPg(\'' + p.k + '\',\'up\')">▲</button><button title="아래로"' + (i < PL.length - 1 ? '' : ' disabled') + ' onclick="App.meetPg(\'' + p.k + '\',\'down\')">▼</button>' + (cu1 ? '<button class="del" title="지우기" onclick="App.meetPg(\'' + p.k + '\',\'del\')">✕</button>' : '') + '</div></div>'; }).join('') + '</div>' +
       '<div class="mt-pgadd"><span>＋ 새 장 넣기:</span><button onclick="App.meetPgAdd(\'list\')">📝 글 목록</button><button onclick="App.meetPgAdd(\'cards\')">🗂️ 카드</button><button onclick="App.meetPgAdd(\'big\')">🔤 큰 글씨 한 장</button><button onclick="App.meetPgAdd(\'divider\')">▸ 구분 페이지</button><button class="ghost" onclick="App.meetPgReset()">↺ 기본 순서로</button></div></div>';
     var cuIds = PL.filter(function (p) { return cuM[p.k]; }).map(function (p) { return p.k; });
     var cuHtml = cuIds.length ? '<div class="xl-card"><div class="xl-title">✏️ 직접 만든 장</div>' + cuIds.map(function (id, n) { var u = cuM[id];
       var f = function (fl, label, ph, area) { return '<label class="rc-f"' + (area ? ' style="grid-column:1/-1"' : '') + '><span>' + label + '</span>' + (area ? '<textarea class="ce-input mt-cu" rows="5" style="height:auto;padding:10px;line-height:1.5;"' : '<input class="ce-input mt-cu"') + ' oninput="App.meetLive(this)" onchange="App.meetSave(true)" data-id="' + id + '" data-f="' + fl + '" placeholder="' + esc(ph) + '"' + (area ? '>' + esc(u[fl] || "") + '</textarea>' : ' value="' + esc(u[fl] || "") + '">') + '</label>'; };
       return '<div class="mt-cub"><div class="mt-cub-h"><b>' + (n + 1) + '. ' + ({ list: "📝 글 목록", cards: "🗂️ 카드", big: "🔤 큰 글씨", divider: "▸ 구분 페이지" }[u.layout] || "📝 글 목록") + '</b><button class="so-mini" onclick="App.meetPg(\'' + id + '\',\'del\')">✕ 지우기</button></div><div class="acc-form mt-grid">' +
         f("title", "제목", "예: 체계적인 수업 진행을 위한 안내") + f("sub", u.layout === "divider" ? "아래 한 줄" : "제목 아래 한 줄", "") +
-        (u.layout === "divider" ? '' : f("body", u.layout === "cards" ? "카드 — 한 줄에 하나 \"제목 | 내용\" (최대 6개)" : u.layout === "big" ? "큰 글씨로 보여 줄 내용" : "내용 — 한 줄에 하나 (최대 8줄)", u.layout === "cards" ? "출결/제적 | 당일 결석 사유 파악 필수\n수시 모니터링 | 수강생 간 마찰·낙상 즉시 공유" : "강의 계획서를 준수해 주세요\n일정 변경은 담당자와 사전 협의", true)) + '</div></div>'; }).join('') + '</div>' : '';
+        (u.layout === "divider" ? '' : u.layout !== "big" ? mtGridHtml(u.layout === "cards" ? "cards" : "list", u.layout === "cards" ? "카드 (최대 6개)" : "내용 (최대 8줄)", u.layout === "cards" ? "출결/제적 | 당일 결석 사유 파악 필수\n수시 모니터링 | 마찰·낙상은 즉시 공유" : "강의 계획서를 지켜 주세요\n일정 변경은 담당자와 미리 협의", u.body || "", false, ' data-id="' + id + '" data-f="body"') : f("body", u.layout === "cards" ? "카드 — 한 줄에 하나 \"제목 | 내용\" (최대 6개)" : u.layout === "big" ? "큰 글씨로 보여 줄 내용" : "내용 — 한 줄에 하나 (최대 8줄)", u.layout === "cards" ? "출결/제적 | 당일 결석 사유 파악 필수\n수시 모니터링 | 수강생 간 마찰·낙상 즉시 공유" : "강의 계획서를 준수해 주세요\n일정 변경은 담당자와 사전 협의", true)) + '</div></div>'; }).join('') + '</div>' : '';
     setTimeout(function () { mtPreviewSoon(0); }, 0);
-    return '<div class="mt-split"><div class="mt-left">' +
+    var advHtml = '' +
       '<div class="xl-card"><div class="xl-title">🎤 반장간담회 자료 만들기</div>' +
         '<div class="xl-note"><b>2026 반장간담회 최종본과 같은 구성</b>으로 만들어져요. <b>📋 필요한 자료</b>에서 한글 파일(만족도 결과 · 행사 계획서)을 올리면 숫자가 자동으로 채워지고, 직접 적을 땐 칸마다 흐리게 적힌 예시처럼 <b>"이름 | 숫자"</b>로 한 줄씩 적으면 돼요. <b>📑 장 고르기</b>에서 장을 넣고 빼고 순서를 바꿀 수 있어요. 비어 있는 장은 자동으로 빠지고, 적은 내용은 칸을 벗어나면 자동 저장돼요 (반장 명단은 개인정보라 저장 안 해요).</div>' +
         '<div class="mt-auto"><div><b>' + (M.nAll || '-') + '</b><span>설문 응답 (평생 ' + (M.nL || 0) + ' · 취미 ' + (M.nH || 0) + ')</span></div><div><b>' + (M.d1.length + M.d2.length) + '</b><span>평가 문항</span></div><div><b>' + (M.wish.length || '-') + '</b><span>희망 프로그램 (' + M.wishFrom + ')</span></div><div><b>' + D.people + '</b><span>앱 신청 어르신</span></div><div><b>' + (D.avgAtt === null ? '-' : D.avgAtt + '%') + '</b><span>앱 평균 출석률</span></div></div>' +
@@ -11745,8 +11845,20 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         ta("notices", "학기 규정·공지 — 한 줄에 하나", "", 3) + ta("city", "시청 만족도 조사 안내 — 한 줄에 하나", "", 2) + ta("leaders", "반장 명단 (저장 안 됨) — \"과목 | 반장님\"", "스마트폰 기초 | 홍길동", 4)) +
       sec("구분 페이지 제목", "(비워 두면 기본 제목)", inp("dv_prog", "프로그램 진행 내용", mtDvTitle({}, "dv_prog")) + inp("dv_sv", "만족도 조사 개요", mtDvTitle({}, "dv_sv")) + inp("dv_res", "만족도 조사 결과", mtDvTitle({}, "dv_res")) + inp("dv_op", "기타 의견 · 희망 프로그램", mtDvTitle({}, "dv_op")) + inp("dv_info", "운영 방안 · 공지사항", mtDvTitle({}, "dv_info"), true) + inp("qnaSub", "Q&A 장 아래 문장", "더 나은 다음 학기를 위해 다양한 의견을 나누는 시간을 갖겠습니다.", true)) +
       cuHtml +
-      sec("7. 마무리", "", inp("closingTop", "마무리 윗줄", "마지막으로 만족도 조사에 참여해 주세요", true) + inp("closing", "큰 글씨", "감사합니다") + inp("closingSub", "아랫줄", "2027년에도 함께 배우고 즐겁게 만나요!")) +
-    '</div><div class="mt-right"><div class="mt-ph"><b>👀 미리보기</b><span id="mtPrevCnt"></span><small>적는 대로 바로 바뀌어요 · 누르면 크게</small></div><div id="mtPrevList" class="mt-pvl"></div></div></div>';
+      sec("7. 마무리", "", inp("closingTop", "마무리 윗줄", "마지막으로 만족도 조사에 참여해 주세요", true) + inp("closing", "큰 글씨", "감사합니다") + inp("closingSub", "아랫줄", "2027년에도 함께 배우고 즐겁게 만나요!"));
+    var sv0 = imp.sv, fe0 = imp.fest, hasSv = have("fullLife") || have("nLife"), hasFe = have("eventName");
+    var sIn = function (k, label, ph) { return '<label class="mt-s-f"><span>' + label + '</span><input class="ce-input mt-in" oninput="App.meetLive(this)" onfocus="App.meetLive(this)" onchange="App.meetSave(true)" data-k="' + k + '" value="' + esc(c[k] || "") + '" placeholder="' + esc(ph) + '"></label>'; };
+    var simpleHtml = '<div class="xl-card mt-simple"><div class="mt-s-t">🎤 반장간담회 자료 — <b>3단계</b>면 끝나요</div>' +
+      '<div class="mt-s-step"><div class="mt-s-n">1</div><div class="mt-s-b"><b>한글 파일 2개 올리기</b><small>숫자는 자동으로 채워져요</small><div class="mt-s-up">' +
+        '<label class="mt-s-file' + (hasSv ? ' ok' : '') + '"><input type="file" accept=".hwp" onchange="App.meetHwp(\'sv\', this)">' + (hasSv ? '✅ ' : '📂 ') + '만족도 조사 결과분석</label>' +
+        '<label class="mt-s-file' + (hasFe ? ' ok' : '') + '"><input type="file" accept=".hwp" onchange="App.meetHwp(\'fest\', this)">' + (hasFe ? '✅ ' : '📂 ') + '행사 진행계획서</label></div>' +
+        [sv0, fe0].filter(Boolean).map(function (r) { return r.notes.length ? '<div class="mt-s-warn">' + r.notes.map(function (n) { return '⚠ ' + esc(n); }).join('<br>') + '</div>' : ''; }).join('') + '</div></div>' +
+      (state._mtAdv ? '' : '<div class="mt-s-step"><div class="mt-s-n">2</div><div class="mt-s-b"><b>이것만 적어 주세요</b><small>한글 파일에 없는 내용이에요</small><div class="mt-s-grid">' +
+        sIn("date", "간담회 날짜 · 시간", "예: 2026. 12. 10.(목) 16:00~17:00") + sIn("place", "장소", "예: 해늘누리") + sIn("greeter", "인사말 하실 분", "예: 김형도 부장") +
+        ta("wish", "희망 프로그램 순위 (한글 파일 그래프 보고 적어 주세요)", "AI 활용 | 409\n색연필화 | 133\n여행영어 | 107") + '</div></div></div>') +
+      '<div class="mt-s-step"><div class="mt-s-n">3</div><div class="mt-s-b"><b>디자인 고르고 받기</b><small>오른쪽 미리보기 그대로 나와요</small><div class="mt-s-th">' + Object.keys(MT_THEMES).map(function (k) { var t = MT_THEMES[k]; return '<button class="' + ((c.theme || "purple") === k ? 'on' : '') + '" onclick="App.meetTheme(\'' + k + '\')"><i class="mt-sw">' + t.sw.map(function (x) { return '<em style="background:#' + x + '"></em>'; }).join('') + '</i>' + t.name + '</button>'; }).join('') + '</div><div class="mt-s-dl"><button onclick="App.meetBuild(\'pptx\')">📊 PPT</button><button onclick="App.meetBuild(\'pdf\')">📄 PDF</button><button onclick="App.meetBuild(\'docx\')">📝 한글·워드</button></div></div></div>' +
+      '<button class="mt-s-adv" onclick="App.meetAdv()">' + (state._mtAdv ? '▲ 자세히 고치기 닫기' : '⚙️ 자세히 고치기 (장 넣고 빼기 · 디자인 · 모든 칸) ▼') + '</button></div>';
+    return '<div class="mt-split"><div class="mt-left">' + simpleHtml + (state._mtAdv ? advHtml : '') + '</div><div class="mt-right"><div class="mt-ph"><b>👀 미리보기</b><span id="mtPrevCnt"></span><small>장을 누르면 그 칸으로 이동 · 두 번 누르면 크게</small></div><div id="mtPrevFilter"></div><div id="mtPrevList" class="mt-pvl"></div></div></div>';
   }
   function mtCollect() {
     var c = mtCfg(), out = { on: {} };
@@ -11754,6 +11866,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     document.querySelectorAll(".mt-on").forEach(function (el) { out.on[el.dataset.k] = el.checked ? 1 : 0; });
     if (out.leaders !== undefined) state._meetLeaders = out.leaders; delete out.leaders;
     var cuo = JSON.parse(JSON.stringify(c.custom || {})); document.querySelectorAll(".mt-cu").forEach(function (el) { if (cuo[el.dataset.id]) cuo[el.dataset.id][el.dataset.f] = el.value; }); out.custom = cuo;
+    document.querySelectorAll(".mt-gt").forEach(function (t) {
+      var v = t.dataset.auto === "1" ? "" : Array.prototype.map.call(t.querySelectorAll(".mt-gr:not(.mt-gh)"), function (r) { var cl = Array.prototype.map.call(r.querySelectorAll(".mt-gc"), function (x) { return String(x.value || "").replace(/[|\n]/g, " ").trim(); }), any = Array.prototype.some.call(r.querySelectorAll("input.mt-gc"), function (x) { return x.value.trim(); }); if (!any) return ""; if (t.dataset.etc && !cl[0]) return cl.slice(1).filter(Boolean).join(" "); while (cl.length > 1 && !cl[cl.length - 1]) cl.pop(); return cl.join(" | "); }).filter(Boolean).join("\n");
+      if (t.dataset.id) { if (cuo[t.dataset.id]) cuo[t.dataset.id][t.dataset.f] = v; } else if (t.dataset.k === "leaders") state._meetLeaders = v; else out[t.dataset.k] = v;
+    }); delete out.leaders;
     if (!Object.keys(out.on).length) delete out.on;
     state.meetCfg = Object.assign({}, c, out); return state.meetCfg;
   }
@@ -11762,9 +11878,23 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   var MTC = { TX: "3A3A3A", MU: "8A8A8A", WH: "FFFFFF", LN: "EFE4D6", G: "4E9A78", P: "D0607A", B: "5F84CC", O: "D99436", V: "A472BE", GT: "EAF5EF", PT: "FBEBEE", BT: "EAF0FB", OT: "FCF1E2", VT: "F4ECF8", CR: "FFF7EC", H: "D0607A" };
   // 2026 상반기 최종본 (보라 · 파스텔) — 평생교육 보라, 취미여가 주황
   var MTC_PU = { TX: "2F2A44", MU: "7C7891", WH: "FFFFFF", LN: "E4DEF5", G: "7B61D9", P: "EE8636", B: "4F8BE0", O: "E0A21C", V: "DE6E9B", GT: "EFEAFD", PT: "FDEFE3", BT: "E7EFFC", OT: "FDF5DE", VT: "FCE9F1", CR: "F7F4FE", H: "6A4FC7" };
-  function mtBg(k) { return { A: MT_ASSETS.bgA, B: MT_ASSETS.bgB, PA: MT_ASSETS.pA, PB: MT_ASSETS.pB }[k] || MT_ASSETS.bgB; }
+  // 디자인 6가지 — purple·cream은 그림 바탕, 나머지는 색 바탕 + 흰 카드 틀
+  var MT_THEMES = {
+    purple: { name: "💜 보라 파스텔", sub: "2026 상반기 최종본", sw: ["B4A9FF", "FFFFFF", "F7C9D6"], pal: MTC_PU, A: "PA", B: "PB", title: "8B7BE3", kick: "E58AA6", dv: "7C55C9", hf: "E4DCFB", hl: "D6CBF7", a: "E0779A", at: "FBE3EA", al: "F2A7BD", arrow: "B9AEE0", rb: "ECE8F5" },
+    cream: { name: "🧡 크림 · 어르신 그림", sub: "2026 하반기 발표본", sw: ["FDF5EC", "D0607A", "4E9A78"], rb: "ECE8F5", a: "E0779A", at: "FBE3EA", hf: "E4DCFB", hl: "C9BBF5", arrow: "B9AEE0", al: "F2A7BD", title: "8B7BE3", kick: "E58AA6", dv: "7C55C9" },
+    mint: { name: "🌿 민트 산뜻", sub: "밝고 깨끗한 느낌", sw: ["8FD9C4", "FFFFFF", "F08C5A"], frame: 1, A: "c:8FD9C4", B: "c:F1FAF6", d1: "FFD36E", d2: "F7B6A0", d3: "7CC7EA", title: "1F9E89", kick: "F08C5A", dv: "137A69", hf: "D9F2EA", hl: "B5E3D5", a: "F08C5A", at: "FDE7DC", al: "F7BFA3", arrow: "9CCFC2", rb: "E3F0EC",
+      pal: { TX: "23343A", MU: "6B7F83", WH: "FFFFFF", LN: "D7EEE6", G: "1F9E89", P: "F08C5A", B: "3D8BD9", O: "E3A21A", V: "8E6CD9", GT: "E3F5EF", PT: "FDEDE4", BT: "E6F0FB", OT: "FDF4DD", VT: "EFEAFB", CR: "F3FAF7", H: "137A69" } },
+    navy: { name: "🏛️ 네이비 단정", sub: "공문서 · 보고용", sw: ["1F3A68", "FFFFFF", "C9A227"], frame: 1, A: "c:1F3A68", B: "c:F4F6FA", d1: "C9A227", d2: "3B6CB5", d3: "8FB3E8", title: "1F3A68", kick: "B08A16", dv: "1F3A68", hf: "E3E9F4", hl: "C7D3E8", a: "B08A16", at: "FBF3DA", al: "E6D49A", arrow: "9AAACB", rb: "E6EAF2",
+      pal: { TX: "1E2433", MU: "6B7280", WH: "FFFFFF", LN: "DDE3EE", G: "2B5CA8", P: "D9822B", B: "3B8EA5", O: "C9A227", V: "7A5AA6", GT: "E6EEF9", PT: "FCEFE2", BT: "E3F2F5", OT: "FBF3DA", VT: "EFEAF6", CR: "F6F8FC", H: "1F3A68" } },
+    coral: { name: "🌸 코랄 따뜻", sub: "부드럽고 화사하게", sw: ["F7A99A", "FFFFFF", "3F9C8F"], frame: 1, A: "c:F7A99A", B: "c:FFF7F3", d1: "FFD9A0", d2: "9ED8CF", d3: "FFFFFF", title: "E2725B", kick: "3F9C8F", dv: "C9553F", hf: "FDE3DC", hl: "F6C2B5", a: "3F9C8F", at: "DDF1EE", al: "A8D8D0", arrow: "F0B3A5", rb: "F8E8E3",
+      pal: { TX: "3A2A27", MU: "8A7470", WH: "FFFFFF", LN: "F3DDD6", G: "E2725B", P: "3F9C8F", B: "4F86C6", O: "E0A21C", V: "B5679E", GT: "FDE9E4", PT: "E2F3F0", BT: "E7EFFA", OT: "FDF4DD", VT: "F8E9F3", CR: "FFF8F5", H: "C9553F" } },
+    brutal: { name: "⬛ 블랙 테두리", sub: "네오 브루탈 · 눈에 확", sw: ["FFE15C", "111111", "A9DEC7"], frame: 1, brut: 1, A: "c:FFE15C", B: "c:FAF8F0", d1: "A9DEC7", d2: "FF8FA3", d3: "8EC5FF", title: "111111", kick: "F2542D", dv: "111111", hf: "A9DEC7", hl: "111111", a: "111111", at: "FFE15C", al: "111111", arrow: "111111", rb: "EEEEEE",
+      pal: { TX: "111111", MU: "555555", WH: "FFFFFF", LN: "111111", G: "1F6FEB", P: "F2542D", B: "2A9D8F", O: "E09F00", V: "8338EC", GT: "DCEBFF", PT: "FFE2DA", BT: "D9F2EE", OT: "FFF3C4", VT: "EDE1FF", CR: "FFFDF2", H: "111111" } }
+  };
+  function mtBg(k) { if (/^c:/.test(k || "")) return null; return { A: MT_ASSETS.bgA, B: MT_ASSETS.bgB, PA: MT_ASSETS.pA, PB: MT_ASSETS.pB }[k] || MT_ASSETS.bgB; }
+  function mtBgColor(k) { return /^c:/.test(k || "") ? k.slice(2) : null; }
   function mtDeck(M) {
-    var c = M.cfg, D = M.D, PU = c.theme !== "cream", C = PU ? MTC_PU : MTC, A = MT_ASSETS, org = state.branding.name || "김포시북부노인복지관";
+    var c = M.cfg, D = M.D, TH = MT_THEMES[c.theme] || MT_THEMES.purple, PU = c.theme !== "cream", C = PU ? TH.pal : MTC, A = MT_ASSETS, org = state.branding.name || "김포시북부노인복지관";
     var NC = [C.G, C.P, C.B, C.O, C.G, C.V, C.P, C.B, C.O, C.V], NT = [C.GT, C.PT, C.BT, C.OT, C.GT, C.VT];
     var pages = c.pages || mtPages(c), cu = c.custom || {};
     var run = function (skip) {
@@ -11775,23 +11905,26 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var Id = function (img, x, y, w, h) { if (!PU) I(img, x, y, w, h); };
     var E = function (x, y, d, fill, txt, tc, sz) { cur.ops.push({ t: "ell", x: x, y: y, w: d, h: d, fill: fill, line: fill, lw: 0 }); if (txt !== undefined) T(txt, { x: x, y: y, w: d, h: d, size: sz || 11, bold: true, color: tc || C.WH, align: "center", valign: "middle" }); };
     var ARC = function (x, y, d, a0, a1, th, fill) { cur.ops.push({ t: "arc", x: x, y: y, w: d, h: d, a0: a0, a1: a1, th: th, fill: fill }); };
-    var ring = function (x, y, d, p, col, th, bg) { ARC(x, y, d, 0, 360, th || 0.24, bg || "ECE8F5"); if (p > 0) ARC(x, y, d, 0, Math.min(359.9, p * 3.6), th || 0.24, col); };
-    var card = function (x, y, w, h, fill, o) { R(x, y, w, h, fill || C.WH, Object.assign({ shadow: true, r: 0.2 }, o || {})); };
+    var ring = function (x, y, d, p, col, th, bg) { ARC(x, y, d, 0, 360, th || 0.24, bg || TH.rb); if (p > 0) ARC(x, y, d, 0, Math.min(359.9, p * 3.6), th || 0.24, col); };
+    var card = function (x, y, w, h, fill, o) { if (TH.brut) { R(x + 0.07, y + 0.07, w, h, "111111", { r: 0.2, line: "111111", lw: 0 }); R(x, y, w, h, fill || C.WH, Object.assign({ r: 0.2 }, o || {}, { line: "111111", lw: 1.5 })); return; } R(x, y, w, h, fill || C.WH, Object.assign({ shadow: true, r: 0.2 }, o || {})); };
     var pill = function (text, x, y, fill, color, w, h, sz) { h = h || 0.36; w = w || Math.max(0.9, 0.17 * String(text).length + 0.45); R(x, y, w, h, fill, { r: h / 2, line: fill, lw: 0 }); T(text, { x: x, y: y, w: w, h: h, size: sz || 11, bold: true, color: color, align: "center", valign: "middle" }); return w; };
-    var newSlide = function (bg) { cur = { ops: [], bg: (PU ? "P" : "") + (bg || "B") }; slides.push(cur); return cur; };
+    var newSlide = function (bg) { bg = bg || "B"; cur = { ops: [], bg: PU ? TH[bg] : bg }; slides.push(cur);
+      if (TH.frame) { if (bg === "A") { E(-0.6, 4.9, 2.6, TH.d2); E(11.3, -0.7, 2.4, TH.d1); if (TH.brut) R(0.64, 0.6, 12.2, 6.5, "111111", { r: 0.35, line: "111111", lw: 0 }); R(0.5, 0.45, 12.2, 6.5, "FFFFFF", { r: 0.35, line: TH.brut ? "111111" : "FFFFFF", lw: TH.brut ? 2.25 : 0 }); E(11.75, 0.28, 0.55, TH.d3 === "FFFFFF" ? TH.d1 : TH.d3); E(0.85, 0.75, 0.42, TH.d2); }
+        else { R(0, 0, 13.333, 0.1, TH.d1, { r: 0, line: TH.d1, lw: 0 }); E(12.75, 6.95, 0.9, TH.d2); E(12.45, 7.15, 0.45, TH.d3 === "FFFFFF" ? TH.d1 : TH.d3); } }
+      return cur; };
     var trunc = function (t, n) { t = String(t || ""); return t.length > n ? t.slice(0, n) + "…" : t; };
     var head = function (title, sub) {
       newSlide("B"); cur.title = title;
-      if (PU) { var tw = Math.min(12.3, 0.33 * String(title).length + 1.0); R(0.45, 0.32, tw, 0.66, "E4DCFB", { r: 0.33, line: "D6CBF7", lw: 1 }); T(title, { x: 0.45, y: 0.32, w: tw, h: 0.66, size: 22, bold: true, color: C.H, align: "center", valign: "middle" }); if (sub) T(sub, { x: 0.6, y: 1.0, w: 12, h: 0.34, size: 12.5, bold: true, color: C.TX }); return; }
+      if (PU) { var tw = Math.min(12.3, 0.33 * String(title).length + 1.0); R(0.45, 0.32, tw, 0.66, TH.hf, { r: 0.33, line: TH.hl, lw: 1 }); T(title, { x: 0.45, y: 0.32, w: tw, h: 0.66, size: 22, bold: true, color: C.H, align: "center", valign: "middle" }); if (sub) T(sub, { x: 0.6, y: 1.0, w: 12, h: 0.34, size: 12.5, bold: true, color: C.TX }); return; }
       E(0.45, 0.4, 0.44, C.P, String(secNo).padStart(2, "0"), C.WH, 11); T(title, { x: 1.02, y: 0.33, w: 10.8, h: 0.5, size: 22, bold: true, valign: "middle" }); if (sub) T(sub, { x: 1.04, y: 0.82, w: 11, h: 0.32, size: 11, color: C.MU }); I(leafAlt++ % 2 ? A.lf2 : A.lf1, 12.55, 0.12, 0.5, 1.0);
     };
     var divider = function (title, sub, who) {
       secNo++; newSlide("A"); cur.title = title; var k = secNo % 2;
       if (PU) {
-        pill(String(secNo).padStart(2, "0"), 6.17, 1.25, "FBE3EA", "E0779A", 1.0, 0.42, 14);
+        pill(String(secNo).padStart(2, "0"), 6.17, 1.25, TH.at, TH.a, 1.0, 0.42, 14);
         var big = String(title).length > 12 && String(title).indexOf("\n") < 0 ? String(title).replace(/^(.{6,14}?)\s(.+)$/, "$1\n$2") : String(title);
-        T(big, { x: 1.2, y: 1.85, w: 10.9, h: 2.4, size: big.length > 30 ? 36 : 44, bold: true, color: "7C55C9", align: "center", valign: "middle" });
-        if (sub) T(sub, { x: 1.2, y: 4.35, w: 10.9, h: 0.75, size: who ? 20 : 26, bold: true, color: "3B3060", align: "center", valign: "middle" });
+        T(big, { x: 1.2, y: 1.85, w: 10.9, h: 2.4, size: big.length > 30 ? 36 : 44, bold: true, color: TH.dv, align: "center", valign: "middle" });
+        if (sub) T(sub, { x: 1.2, y: 4.35, w: 10.9, h: 0.75, size: who ? 20 : 26, bold: true, color: C.TX, align: "center", valign: "middle" });
         if (who) T(who, { x: 1.2, y: 5.1, w: 10.9, h: 0.5, size: 16, color: C.MU, align: "center", valign: "middle" });
         return;
       }
@@ -11809,12 +11942,12 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     PG.cover = function () {
       newSlide("A"); cur.title = "표지";
       if (PU) {
-        if (c.kicker) T(c.kicker, { x: 1.2, y: 1.3, w: 10.9, h: 0.5, size: 20, bold: true, color: "E58AA6", align: "center", valign: "middle" });
-        T(c.title || "반장간담회", { x: 1.2, y: 1.8, w: 10.9, h: 1.35, size: 60, bold: true, color: "8B7BE3", align: "center", valign: "middle" });
+        if (c.kicker) T(c.kicker, { x: 1.2, y: 1.3, w: 10.9, h: 0.5, size: 20, bold: true, color: TH.kick, align: "center", valign: "middle" });
+        T(c.title || "반장간담회", { x: 1.2, y: 1.8, w: 10.9, h: 1.35, size: 60, bold: true, color: TH.title, align: "center", valign: "middle" });
         if (c.subtitle) T(c.subtitle, { x: 1.2, y: 3.2, w: 10.9, h: 0.55, size: 20, bold: true, color: "222222", align: "center", valign: "middle" });
         var meta = [c.date || c.time ? "일시 : " + [c.date, c.time].filter(Boolean).join(" ") : "", c.place ? "장소 : " + c.place : ""].filter(Boolean).join("   /   ");
         R(2.4, 4.0, 8.5, 0.02, "BDBDBD", { r: 0, line: "BDBDBD", lw: 0 }); if (meta) T(meta, { x: 2.4, y: 4.08, w: 8.5, h: 0.5, size: 15, color: "555555", align: "center", valign: "middle" }); R(2.4, 4.64, 8.5, 0.02, "BDBDBD", { r: 0, line: "BDBDBD", lw: 0 });
-        T(org, { x: 1.2, y: 5.15, w: 10.9, h: 0.45, size: 16, bold: true, color: "E58AA6", align: "center", valign: "middle" });
+        T(org, { x: 1.2, y: 5.15, w: 10.9, h: 0.45, size: 16, bold: true, color: TH.kick, align: "center", valign: "middle" });
         return;
       }
       I(A.lf1, 0.15, 0.1, 0.65, 1.3); I(A.lf2, 12.5, 0.1, 0.65, 1.3);
@@ -11829,7 +11962,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       I(A.gm, 0.0, 3.4, 3.5, 4.08); I(A.gp, 9.9, 3.4, 3.5, 4.08);
     };
     PG.toc = function () {
-      if (PU) { newSlide("B"); cur.title = "목차"; T("오늘 함께 나눌 이야기", { x: 0.6, y: 0.45, w: 12.1, h: 0.75, size: 30, bold: true, color: "2F2A44", align: "center", valign: "middle" }); }
+      if (PU) { newSlide("B"); cur.title = "목차"; T("오늘 함께 나눌 이야기", { x: 0.6, y: 0.45, w: 12.1, h: 0.75, size: 30, bold: true, color: C.TX, align: "center", valign: "middle" }); }
       else { newSlide("A"); cur.title = "목차"; card(4.0, 0.6, 5.35, 4.9, C.CR, { line: "F1E3C8" }); I(A.fl1, 5.55, 0.88, 0.32, 0.32); T("목차", { x: 4.0, y: 0.8, w: 5.35, h: 0.5, size: 20, bold: true, align: "center", valign: "middle" }); I(A.fl2, 7.48, 0.88, 0.32, 0.32); I(A.lf1, 1.9, 2.3, 0.85, 1.7); I(A.gp, 10.6, 3.6, 3.2, 3.73); }
       tocSlide = cur;
     };
@@ -11869,7 +12002,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         card(3.95, 1.45, 8.75, 5.3, C.WH); var n = Math.min(rows.length, 26), x0 = 4.3, cw = 8.1, gap = cw / n, bw = gap * 0.6, base = 5.75, top = 2.05, hg = base - top;
         [0, 25, 50, 75, 100].forEach(function (v) { var yy = base - hg * v / 100; R(x0, yy, cw, 0.01, "EEEAF5", { r: 0, line: "EEEAF5", lw: 0 }); T(v + "", { x: 3.95, y: yy - 0.13, w: 0.32, h: 0.26, size: 8, color: C.MU, align: "right", valign: "middle" }); });
         rows.slice(0, n).forEach(function (r, i) { var hh = Math.max(0.02, hg * Math.min(100, r.v) / 100), xx = x0 + i * gap + (gap - bw) / 2; R(xx, base - hh, bw, hh, r.v >= goal ? g[2] : "CFC8DE", { r: Math.min(0.06, bw / 2), line: r.v >= goal ? g[2] : "CFC8DE", lw: 0 }); T(Math.round(r.v) + "", { x: xx - 0.15, y: base - hh - 0.27, w: bw + 0.3, h: 0.25, size: n > 18 ? 7.5 : 9, bold: true, color: r.v >= goal ? g[2] : C.MU, align: "center", valign: "middle" }); T(trunc(r.k, n > 18 ? 6 : 8), { x: x0 + i * gap, y: base + 0.06, w: gap, h: 0.75, size: n > 18 ? 7 : 8.5, align: "center", valign: "top" }); });
-        var yg = base - hg * goal / 100; R(x0, yg, cw, 0.025, "E0779A", { r: 0, line: "E0779A", lw: 0 }); pill("목표 " + goal + "%", x0 + 0.05, yg - 0.17, "E0779A", "FFFFFF", 0.95, 0.3, 9.5);
+        var yg = base - hg * goal / 100; R(x0, yg, cw, 0.025, TH.a, { r: 0, line: TH.a, lw: 0 }); pill("목표 " + goal + "%", x0 + 0.05, yg - 0.17, TH.a, "FFFFFF", 0.95, 0.3, 9.5);
       });
     };
     PG.attCompare = function () {
@@ -11947,7 +12080,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         head(g[0], (g[1] || "") + " ('그렇다' + '매우 그렇다' 비율)");
         T("평가 항목", { x: 0.85, y: 1.45, w: 3, h: 0.32, size: 10.5, color: C.MU, valign: "middle" }); colHead(1.45, [8.6, 10.9], ["평생교육", "취미여가"]);
         var rh = Math.min(0.86, 4.8 / rows.length);
-        rows.forEach(function (r, i) { var y = 1.92 + i * rh, H = rh - 0.14, isHi = r === hi && rows.length > 2, isLo = r === lo && rows.length > 2; R(0.6, y, 12.1, H, isHi ? (PU ? "F4F0FF" : "FFF8EC") : C.WH, { r: Math.min(0.3, H / 2), line: isHi ? (PU ? "C9BBF5" : "F0C98A") : C.LN, lw: isHi ? 1.25 : 0.75, shadow: true });
+        rows.forEach(function (r, i) { var y = 1.92 + i * rh, H = rh - 0.14, isHi = r === hi && rows.length > 2, isLo = r === lo && rows.length > 2; R(0.6, y, 12.1, H, isHi ? (PU ? "F4F0FF" : "FFF8EC") : C.WH, { r: Math.min(0.3, H / 2), line: isHi ? (PU ? TH.hl : "F0C98A") : C.LN, lw: isHi ? 1.25 : 0.75, shadow: true });
           T(r.k, { x: 0.9, y: y + (r.d ? 0.06 : 0), w: 4.4, h: r.d ? H * 0.55 : H, size: 13.5, bold: true, color: isHi ? (PU ? C.H : C.O) : C.TX, valign: "middle" }); if (r.d) T("“" + r.d + "”", { x: 0.9, y: y + H * 0.52, w: 5.2, h: H * 0.42, size: 9.5, color: C.MU, valign: "middle" });
           if (isHi || isLo) pill(isHi ? "가장 높음" : "상대적 낮음", 5.6, y + H / 2 - 0.15, isHi ? C.OT : "F2F2F2", isHi ? C.O : C.MU, 0.95, 0.3, 9);
           T(mtPct(r.a), { x: 7.6, y: y, w: 2, h: H, size: 17, bold: true, color: C.G, align: "center", valign: "middle" }); T(mtPct(r.b), { x: 9.9, y: y, w: 2, h: H, size: 17, bold: true, color: C.P, align: "center", valign: "middle" }); });
@@ -12006,9 +12139,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       head(c.journeyTitle || "수강신청부터 개강까지의 여정", c.journeySub || "");
       var x0 = 0.9, cw = 11.5, gap = cw / n, d = 1.35, cols = [C.G, C.B, C.V, C.O, C.P, "3FA58A"];
       R(x0, 3.33, cw, 0.14, C.GT, { r: 0.07, line: C.GT, lw: 0 });
-      rows.forEach(function (r, i) { var cx = x0 + gap * i + gap / 2; pill(r[0] || "", cx - Math.min(gap - 0.1, 2.0) / 2, 1.75, "FBE3EA", "D0507A", Math.min(gap - 0.1, 2.0), 0.46, (r[0] || "").length > 12 ? 10.5 : 12.5);
+      rows.forEach(function (r, i) { var cx = x0 + gap * i + gap / 2; pill(r[0] || "", cx - Math.min(gap - 0.1, 2.0) / 2, 1.75, TH.at, TH.a, Math.min(gap - 0.1, 2.0), 0.46, (r[0] || "").length > 12 ? 10.5 : 12.5);
         E(cx - d / 2, 2.72, d, C.WH); cur.ops.push({ t: "rect", x: cx - d / 2, y: 2.72, w: d, h: d, fill: "FFFFFF", line: cols[i % 6], lw: 2.5, r: d / 2, noFill: true }); T(String(i + 1), { x: cx - d / 2, y: 2.72, w: d, h: d, size: 30, bold: true, color: cols[i % 6], align: "center", valign: "middle" });
-        if (i < n - 1) T("›", { x: cx + d / 2, y: 3.0, w: gap - d, h: 0.8, size: 30, bold: true, color: "B9AEE0", align: "center", valign: "middle" });
+        if (i < n - 1) T("›", { x: cx + d / 2, y: 3.0, w: gap - d, h: 0.8, size: 30, bold: true, color: TH.arrow, align: "center", valign: "middle" });
         T(r[1] || "", { x: cx - gap / 2 + 0.05, y: 4.3, w: gap - 0.1, h: 1.1, size: 16, bold: true, align: "center", valign: "top" }); if (r[2]) T(r[2], { x: cx - gap / 2 + 0.05, y: 5.3, w: gap - 0.1, h: 0.9, size: 13, color: C.MU, align: "center", valign: "top" }); });
     };
     PG.event = function () {
@@ -12030,9 +12163,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     PG.rules = function () {
       var rows = M.rules.slice(0, 4); if (!rows.length) return; head(c.rulesTitle || "공정한 교육 기회를 위한 등록 및 페널티 규정", "");
       var h = Math.min(1.25, (5.1 - (rows.length - 1) * 0.25) / rows.length);
-      rows.forEach(function (r, i) { var y = 1.55 + i * (h + 0.25); R(0.6, y, 2.6, h, "E4DCFB", { r: 0.18, line: "C9BBF5", lw: 1.25 }); T("[" + (r[0] || "") + "]", { x: 0.6, y: y, w: 2.6, h: h, size: 16, bold: true, color: C.H, align: "center", valign: "middle" });
-        T("›", { x: 3.2, y: y, w: 0.6, h: h, size: 30, bold: true, color: "B9AEE0", align: "center", valign: "middle" }); R(3.8, y, 4.1, h, C.WH, { r: 0.18, line: "C9BBF5", lw: 1.25, shadow: true }); T(r[1] || "", { x: 3.95, y: y, w: 3.8, h: h, size: 14.5, bold: true, align: "center", valign: "middle" });
-        T("›", { x: 7.9, y: y, w: 0.6, h: h, size: 30, bold: true, color: "B9AEE0", align: "center", valign: "middle" }); R(8.5, y, 4.2, h, i % 2 ? C.VT : C.GT, { r: 0.18, line: i % 2 ? C.V : "3FA58A", lw: 1.5 }); T(r[2] || "", { x: 8.65, y: y, w: 3.9, h: h, size: 14.5, bold: true, align: "center", valign: "middle" }); });
+      rows.forEach(function (r, i) { var y = 1.55 + i * (h + 0.25); R(0.6, y, 2.6, h, TH.hf, { r: 0.18, line: TH.hl, lw: 1.25 }); T("[" + (r[0] || "") + "]", { x: 0.6, y: y, w: 2.6, h: h, size: 16, bold: true, color: C.H, align: "center", valign: "middle" });
+        T("›", { x: 3.2, y: y, w: 0.6, h: h, size: 30, bold: true, color: TH.arrow, align: "center", valign: "middle" }); R(3.8, y, 4.1, h, C.WH, { r: 0.18, line: TH.hl, lw: 1.25, shadow: true }); T(r[1] || "", { x: 3.95, y: y, w: 3.8, h: h, size: 14.5, bold: true, align: "center", valign: "middle" });
+        T("›", { x: 7.9, y: y, w: 0.6, h: h, size: 30, bold: true, color: TH.arrow, align: "center", valign: "middle" }); R(8.5, y, 4.2, h, i % 2 ? C.VT : C.GT, { r: 0.18, line: i % 2 ? C.V : "3FA58A", lw: 1.5 }); T(r[2] || "", { x: 8.65, y: y, w: 3.9, h: h, size: 14.5, bold: true, align: "center", valign: "middle" }); });
     };
     PG.coop = function () {
       var rows = M.coop.slice(0, 6); if (!rows.length) return; head(c.coopTitle || "출결 관리 및 행정 협조 요청", "");
@@ -12045,12 +12178,12 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     PG.leaders = function () { toc.push("반장 소개"); divider("반장 소개", M.leaders.length ? M.leaders.length + "분의 반장님" : ""); if (M.leaders.length) for (var lp = 0; lp < Math.ceil(M.leaders.length / 16) && lp < 3; lp++) { head("이번 학기 반장님" + (M.leaders.length > 16 ? " (" + (lp + 1) + ")" : ""), "늘 앞장서 주셔서 감사합니다"); M.leaders.slice(lp * 16, lp * 16 + 16).forEach(function (r, i) { var x = 0.55 + (i % 4) * 3.08, y = 1.55 + Math.floor(i / 4) * 1.3; card(x, y, 2.9, 1.1, C.WH); T(trunc(r[0], 12), { x: x + 0.2, y: y + 0.12, w: 2.5, h: 0.35, size: 10.5, color: NC[i % NC.length], bold: true }); T(r[1] || "", { x: x + 0.2, y: y + 0.45, w: 2.5, h: 0.55, size: 18, bold: true, valign: "middle" }); }); } };
     PG.qna = function () {
       newSlide("A"); cur.title = "Q&A";
-      if (PU) { T("Q&A 및 질의응답", { x: 1.2, y: 1.7, w: 10.9, h: 1.3, size: 54, bold: true, color: "8B7BE3", align: "center", valign: "middle" }); T(c.qnaSub || "더 나은 다음 학기를 위해\n다양한 의견을 나누는 시간을 갖겠습니다.", { x: 1.2, y: 3.2, w: 10.9, h: 1.1, size: 20, bold: true, color: "2F2A44", align: "center", valign: "middle" }); T(org, { x: 1.2, y: 4.75, w: 10.9, h: 0.45, size: 16, bold: true, color: "E58AA6", align: "center", valign: "middle" }); return; }
+      if (PU) { T("Q&A 및 질의응답", { x: 1.2, y: 1.7, w: 10.9, h: 1.3, size: 54, bold: true, color: TH.title, align: "center", valign: "middle" }); T(c.qnaSub || "더 나은 다음 학기를 위해\n다양한 의견을 나누는 시간을 갖겠습니다.", { x: 1.2, y: 3.2, w: 10.9, h: 1.1, size: 20, bold: true, color: C.TX, align: "center", valign: "middle" }); T(org, { x: 1.2, y: 4.75, w: 10.9, h: 0.45, size: 16, bold: true, color: TH.kick, align: "center", valign: "middle" }); return; }
       card(3.4, 1.55, 6.5, 3.35, C.WH); T("Q & A", { x: 3.4, y: 2.1, w: 6.5, h: 1.2, size: 54, bold: true, color: C.B, align: "center", valign: "middle" }); T("궁금하신 점을 편하게 말씀해 주세요", { x: 3.4, y: 3.5, w: 6.5, h: 0.5, size: 16, bold: true, align: "center" }); I(A.gm, 0.0, 3.4, 3.5, 4.08); I(A.gp, 9.9, 3.4, 3.5, 4.08);
     };
     PG.closing = function () {
       secNo++; toc.push(c.closingTop ? "만족도 조사" : "마무리"); newSlide("A"); cur.title = "마무리";
-      if (PU) { if (c.closingTop) T(c.closingTop, { x: 1.2, y: 1.35, w: 10.9, h: 0.5, size: 18, bold: true, color: "E58AA6", align: "center", valign: "middle" }); T(c.closing || "감사합니다", { x: 1.2, y: 1.9, w: 10.9, h: 1.3, size: 58, bold: true, color: "8B7BE3", align: "center", valign: "middle" }); if (c.closingSub) T(c.closingSub, { x: 1.2, y: 3.35, w: 10.9, h: 0.6, size: 20, bold: true, color: "2F2A44", align: "center", valign: "middle" }); T(org, { x: 1.2, y: 4.75, w: 10.9, h: 0.45, size: 16, bold: true, color: "E58AA6", align: "center", valign: "middle" }); return; }
+      if (PU) { if (c.closingTop) T(c.closingTop, { x: 1.2, y: 1.35, w: 10.9, h: 0.5, size: 18, bold: true, color: TH.kick, align: "center", valign: "middle" }); T(c.closing || "감사합니다", { x: 1.2, y: 1.9, w: 10.9, h: 1.3, size: 58, bold: true, color: TH.title, align: "center", valign: "middle" }); if (c.closingSub) T(c.closingSub, { x: 1.2, y: 3.35, w: 10.9, h: 0.6, size: 20, bold: true, color: C.TX, align: "center", valign: "middle" }); T(org, { x: 1.2, y: 4.75, w: 10.9, h: 0.45, size: 16, bold: true, color: TH.kick, align: "center", valign: "middle" }); return; }
       I(A.lf1, 0.15, 0.1, 0.65, 1.3); I(A.lf2, 12.5, 0.1, 0.65, 1.3); card(3.25, 1.0, 6.85, 3.7, C.WH);
       I(A.gmh, 5.95, 1.25, 0.48, 0.48); E(6.5, 1.25, 0.48, C.P, String(secNo).padStart(2, "0"), C.WH, 12); I(A.gph, 7.05, 1.25, 0.48, 0.48);
       if (c.closingTop) T(c.closingTop, { x: 3.25, y: 1.88, w: 6.85, h: 0.38, size: 13, bold: true, color: C.P, align: "center" });
@@ -12072,19 +12205,19 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     pages.forEach(function (p) {
       if (!p.on || skip[p.k]) return; var st = slides.length;
       try { if (cu[p.k]) custom(p.k); else if (PG[p.k]) PG[p.k](); } catch (e) { console.warn("장 만들기 오류", p.k, e); }
-      counts[p.k] = slides.length - st;
+      counts[p.k] = slides.length - st; for (var q = st; q < slides.length; q++) slides[q].pk = p.k;
     });
     if (tocSlide) {
       cur = tocSlide;
       if (PU) { var n = toc.length, per = n > 8 ? 5 : 4, rn = Math.ceil(n / per), w = (12.1 - (per - 1) * 0.3) / per, h = Math.min(1.6, (5.0 - (rn - 1) * 0.6) / rn), y0 = 1.85 + (5.0 - rn * h - (rn - 1) * 0.6) / 2;
-        toc.forEach(function (t2, i) { var r = Math.floor(i / per), inRow = Math.min(per, n - r * per), x = 0.6 + (12.1 - inRow * w - (inRow - 1) * 0.3) / 2 + (i % per) * (w + 0.3), y = y0 + r * (h + 0.6); R(x, y, w, h, C.WH, { r: 0.18, line: "F2A7BD", lw: 1.5, shadow: true }); E(x + w / 2 - 0.28, y - 0.28, 0.56, "FBE3EA", (i + 1) + ".", "E0779A", 15); T(t2, { x: x + 0.15, y: y + 0.25, w: w - 0.3, h: h - 0.35, size: t2.length > 14 ? 13.5 : 16, bold: true, align: "center", valign: "middle" }); }); }
+        toc.forEach(function (t2, i) { var r = Math.floor(i / per), inRow = Math.min(per, n - r * per), x = 0.6 + (12.1 - inRow * w - (inRow - 1) * 0.3) / 2 + (i % per) * (w + 0.3), y = y0 + r * (h + 0.6); R(x, y, w, h, C.WH, { r: 0.18, line: TH.al, lw: 1.5, shadow: true }); E(x + w / 2 - 0.28, y - 0.28, 0.56, TH.at, (i + 1) + ".", TH.a, 15); T(t2, { x: x + 0.15, y: y + 0.25, w: w - 0.3, h: h - 0.35, size: t2.length > 14 ? 13.5 : 16, bold: true, align: "center", valign: "middle" }); }); }
       else { var sp = Math.min(0.6, 3.9 / Math.max(1, toc.length)); toc.forEach(function (t2, i) { var y = 1.55 + i * sp; E(4.55, y, 0.4, NC[i % NC.length], String(i + 1).padStart(2, "0"), C.WH, 10); T(t2, { x: 5.12, y: y, w: 4.1, h: 0.4, size: 15, bold: true, valign: "middle" }); }); }
     }
     return { slides: slides, counts: counts };
     };
     // 1차로 그려 보고, 뒤따르는 장이 하나도 없는 구분 페이지는 빼고 다시 그려요
-    var first = run({}), skip = {}, isDiv = function (k) { return /^dv_/.test(k) || (cu[k] && cu[k].layout === "divider"); };
-    pages.forEach(function (p, i) { if (!p.on || !isDiv(p.k)) return; var has = false; for (var j = i + 1; j < pages.length; j++) { var q = pages[j]; if (isDiv(q.k) || MT_BOUND[q.k]) break; if (q.on && first.counts[q.k]) { has = true; break; } } if (!has && !(cu[p.k])) skip[p.k] = 1; });
+    var first = run({}), skip = {}; mtDeck.counts = first.counts; var isDiv = function (k) { return /^dv_/.test(k) || (cu[k] && cu[k].layout === "divider"); };
+    mtDeck.skip = skip; pages.forEach(function (p, i) { if (!p.on || !isDiv(p.k)) return; var has = false; for (var j = i + 1; j < pages.length; j++) { var q = pages[j]; if (isDiv(q.k) || MT_BOUND[q.k]) break; if (q.on && first.counts[q.k]) { has = true; break; } } if (!has && !(cu[p.k])) skip[p.k] = 1; });
     return Object.keys(skip).length ? run(skip).slides : first.slides;
   }
   function mtFileBase(c) { var t = ((c.kicker || "") + " " + (c.title || "반장간담회")).trim(); return t.replace(/[\\/:*?"<>|·]/g, " ").replace(/\s+/g, "_").replace(/^_|_$/g, "") || "반장간담회"; }
@@ -12092,7 +12225,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var pptx = new PptxGenJS(); pptx.defineLayout({ name: "W", width: 13.33, height: 7.5 }); pptx.layout = "W"; pptx.title = (c.kicker || "") + " " + (c.title || ""); pptx.author = state.branding.name || "복지관";
     var F = "맑은 고딕", SH = { type: "outer", color: "A08060", opacity: 0.18, blur: 8, offset: 2, angle: 90 };
     slides.forEach(function (sd) {
-      var s = pptx.addSlide(); s.background = { data: mtBg(sd.bg) };
+      var s = pptx.addSlide(); s.background = mtBgColor(sd.bg) ? { color: mtBgColor(sd.bg) } : { data: mtBg(sd.bg) };
       sd.ops.forEach(function (o) {
         if (o.t === "rect") { if (o.noFill) s.addShape(pptx.ShapeType.roundRect, { x: o.x, y: o.y, w: o.w, h: o.h, rectRadius: o.r || 0, fill: { type: "none" }, line: { color: o.line, width: o.lw } }); else s.addShape(o.r ? pptx.ShapeType.roundRect : pptx.ShapeType.rect, Object.assign({ x: o.x, y: o.y, w: o.w, h: o.h, rectRadius: o.r || 0, fill: { color: o.fill }, line: o.lw ? { color: o.line, width: o.lw } : { type: "none" } }, o.shadow ? { shadow: SH } : {})); }
         else if (o.t === "arc") { var ao = function (a0, a1) { s.addShape(pptx.ShapeType.blockArc, { x: o.x, y: o.y, w: o.w, h: o.h, fill: { color: o.fill }, line: { type: "none" }, angleRange: [(a0 + 270) % 360, (a1 + 270) % 360], arcThicknessRatio: o.th }); }; if (o.a1 - o.a0 >= 359.5) { ao(0, 179.9); ao(180, 359.9); } else ao(o.a0, o.a1); }
@@ -12105,14 +12238,14 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
   var _mtImgCache = {};
   function mtImgs(slides) {
-    var srcs = {}; slides.forEach(function (sd) { srcs[mtBg(sd.bg)] = 1; sd.ops.forEach(function (o) { if (o.t === "img") srcs[o.data] = 1; }); });
+    var srcs = {}; slides.forEach(function (sd) { if (mtBg(sd.bg)) srcs[mtBg(sd.bg)] = 1; sd.ops.forEach(function (o) { if (o.t === "img") srcs[o.data] = 1; }); });
     return Promise.all(Object.keys(srcs).map(function (src) { if (_mtImgCache[src]) return _mtImgCache[src]; return new Promise(function (res) { var im = new Image(); im.onload = function () { _mtImgCache[src] = im; res(im); }; im.onerror = function () { res(null); }; im.src = src; }); })).then(function () { return _mtImgCache; });
   }
   function mtDrawSlide(g, sd, S, cache) {
     var W = 13.333 * S, H = 7.5 * S, hex = function (h) { return "#" + h; }, font = function (pt, b) { return (b ? "700 " : "400 ") + (pt * S / 72).toFixed(2) + 'px "Malgun Gothic","맑은 고딕",Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif'; };
     var rr = function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
     var wrap = function (text, w) { var out = []; String(text).split("\n").forEach(function (para) { var line = ""; Array.from(para).forEach(function (ch) { if (g.measureText(line + ch).width > w && line) { var sp = line.lastIndexOf(" "); if (sp > 0 && ch !== " ") { out.push(line.slice(0, sp)); line = line.slice(sp + 1) + ch; } else { out.push(line); line = ch === " " ? "" : ch; } } else line += ch; }); out.push(line); }); return out; };
-    var bgi = cache[mtBg(sd.bg)]; if (bgi) g.drawImage(bgi, 0, 0, W, H); else { g.fillStyle = "#FDF5EC"; g.fillRect(0, 0, W, H); }
+    var bgi = mtBg(sd.bg) ? cache[mtBg(sd.bg)] : null; if (mtBgColor(sd.bg)) { g.fillStyle = "#" + mtBgColor(sd.bg); g.fillRect(0, 0, W, H); } else if (bgi) g.drawImage(bgi, 0, 0, W, H); else { g.fillStyle = "#FDF5EC"; g.fillRect(0, 0, W, H); }
     sd.ops.forEach(function (o) {
       var x = o.x * S, y = o.y * S, w = o.w * S, h = o.h * S;
       if (o.t === "rect") { rr(x, y, w, h, (o.r || 0) * S); if (!o.noFill) { g.save(); if (o.shadow) { g.shadowColor = "rgba(160,128,96,.22)"; g.shadowBlur = S * 0.13; g.shadowOffsetY = S * 0.025; } g.fillStyle = hex(o.fill); g.fill(); g.restore(); } if (o.lw) { g.lineWidth = o.lw * S / 72; g.strokeStyle = hex(o.line); g.stroke(); } }
@@ -12134,30 +12267,23 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var cnt = document.getElementById("mtPrevCnt"); if (cnt) cnt.textContent = slides.length + "장";
     while (box.children.length > slides.length) box.removeChild(box.lastChild);
     slides.forEach(function (sd, i) {
-      var el = box.children[i]; if (!el || !el.classList.contains("mt-pv")) { el = document.createElement("div"); el.className = "mt-pv"; el.innerHTML = '<span></span><canvas></canvas>'; el.onclick = function () { el.classList.toggle("big"); }; box.appendChild(el); }
+      var el = box.children[i]; if (!el || !el.classList.contains("mt-pv")) { el = document.createElement("div"); el.className = "mt-pv"; el.innerHTML = '<span></span><canvas></canvas>'; el.onclick = function () { App.meetJump(el.dataset.pk); }; el.ondblclick = function () { el.classList.toggle("big"); }; box.appendChild(el); }
       var cv = el.querySelector("canvas"), sig = S + "|" + sd.bg + "|" + JSON.stringify(sd.ops.filter(function (o) { return o.t !== "img"; })) + "|" + sd.ops.filter(function (o) { return o.t === "img"; }).map(function (o) { return o.x + "," + o.y + "," + o.data.length; }).join(";");
-      el.querySelector("span").textContent = (i + 1);
+      el.querySelector("span").textContent = (i + 1); el.dataset.pk = sd.pk || ""; el.title = "누르면 이 장의 칸으로 이동 · 두 번 누르면 크게";
       if (cv._sig === sig) return; cv._sig = sig;
       cv.width = Math.round(13.333 * S); cv.height = Math.round(7.5 * S); mtDrawSlide(cv.getContext("2d"), sd, S, cache);
     });
-    var fk = state._mtFocusKey; if (fk) {
-      var MAP = { kicker: 0, title: 0, subtitle: 0, pills: 0, date: 0, place: 0, greeter: "인사말", greeting: "인사말", svTitle: "만족도 조사 결과", svPeriod: "조사 개요", svMethod: "조사 개요", svPurpose: "조사 개요", svContent: "조사 개요", nLife: "조사 개요", nHobby: "조사 개요",
-        compGender: "참여 어르신", compAge: "참여 어르신", routesLife: "경로 (평생", routesHobby: "경로 (취미", respCourse: "과목별 응답", dist1Title: "@d1", dist1Sub: "@d1", dist1: "@d1", dist2Title: "@d2", dist2Sub: "@d2", dist2: "@d2",
-        lifeVery: "평생교육 한눈에", lifeImprove: "평생교육 한눈에", hobbyVery: "취미여가 한눈에", hobbyImprove: "취미여가 한눈에", opSub: "운영에 대한", opinions: "운영에 대한", opClassSub: "강사 · 수업", opClass: "강사 · 수업",
-        wishSub: "배우고 싶은", wishTotal: "배우고 싶은", wish: "배우고 싶은", planSub: "향후 계획", plan: "향후 계획", eventName: "@ev", eventSub: "@ev", eventPlace: "@ev", eventDate: "@ev", eventTimes: "@ev", eventTeams: "@ev",
-        asksSub: "부탁드리는", asks: "부탁드리는", asksNote: "부탁드리는", nextTerm: "다음 학기", nextNote: "다음 학기", notices: "규정", city: "시청", leaders: "반장", closingTop: -1, closing: -1, closingSub: -1,
-        progTitle: "@prog", progSub: "@prog", progLife: "@prog", progHobby: "@prog", attGoal: "목표 달성", attLife: "평생교육 과목별 출석률", attHobby: "취미여가 과목별 출석률", attPrev: "출석률 비교", attNote: "출석률 비교",
-        fullLife: "[평생교육] 문항별", fullHobby: "[취미여가] 문항별", bestNote: "만족", journeyTitle: "@jr", journeySub: "@jr", journey: "@jr", rulesTitle: "@ru", rules: "@ru", coopTitle: "@co", coop: "@co", qnaSub: "Q&A",
-        dv_prog: "@dv_prog", dv_sv: "@dv_sv", dv_res: "@dv_res", dv_op: "@dv_op", dv_info: "@dv_info" }, m = MAP[fk], c2 = mtCfg(), idx = -1;
-      if (m === 0) idx = 0; else if (m === -1) idx = slides.length - 1; else if (m) { var needle = m === "@d1" ? c2.dist1Title : m === "@d2" ? c2.dist2Title : m === "@ev" ? c2.eventName : m === "@prog" ? (c2.progTitle || "프로그램 진행 내용") : m === "@jr" ? (c2.journeyTitle || "여정") : m === "@ru" ? (c2.rulesTitle || "규정") : m === "@co" ? (c2.coopTitle || "협조") : /^@dv_/.test(m) ? mtDvTitle(c2, m.slice(1)).slice(0, 8) : m; slides.forEach(function (sd, i) { if (idx < 0 && sd.title && needle && sd.title.indexOf(needle) >= 0 && !(sd.ops[0] && sd.bg === "A" && m !== "인사말" && m !== "반장")) idx = i; }); if (idx < 0) slides.forEach(function (sd, i) { if (idx < 0 && sd.title && needle && sd.title.indexOf(needle) >= 0) idx = i; }); }
-      Array.prototype.forEach.call(box.children, function (el, i) { el.classList.toggle("hot", i === idx); });
-      if (idx >= 0 && state._mtScrolledFor !== fk + idx) { state._mtScrolledFor = fk + idx; var tgt = box.children[idx]; if (tgt) box.scrollTo({ top: tgt.offsetTop - box.offsetTop - 8, left: tgt.offsetLeft - box.offsetLeft - 8, behavior: "smooth" }); }
-    }
+    var fk = state._mtFocusKey, pg = fk ? (MT_FIELD_PG[fk] || fk) : "", hit = [];
+    if (pg) slides.forEach(function (sd, i) { if (sd.pk === pg) hit.push(i); });
+    var fbar = document.getElementById("mtPrevFilter");
+    Array.prototype.forEach.call(box.children, function (el, i) { var show = !hit.length || hit.indexOf(i) >= 0; el.style.display = show ? "" : "none"; el.classList.toggle("hot", hit.length > 0 && show); });
+    if (fbar) fbar.innerHTML = hit.length ? '<div class="mt-pf"><span>📍 <b>' + esc((MT_PAGES[MT_PG_IDX[pg]] || [])[1] || ((mtCfg().custom || {})[pg] || {}).title || "이 장") + '</b> ' + (hit.length > 1 ? hit.length + '장' : '') + '만 보는 중</span><button onclick="App.meetShowAll()">전체 보기</button></div>' : (pg && !hit.length && fk ? '<div class="mt-pf off"><span>이 칸이 들어가는 장은 아직 내용이 없어서 안 보여요</span></div>' : '');
+    if (hit.length) box.scrollTop = 0;
   }
   async function mtToPdf(slides, c) {
     var S = 120, W = 1600, H = 900, cache = await mtImgs(slides);
     var load = function (src) { if (cache[src]) return Promise.resolve(cache[src]); return new Promise(function (res) { var im = new Image(); im.onload = function () { cache[src] = im; res(im); }; im.onerror = function () { res(null); }; im.src = src; }); };
-    var srcs = {}; slides.forEach(function (sd) { srcs[mtBg(sd.bg)] = 1; sd.ops.forEach(function (o) { if (o.t === "img") srcs[o.data] = 1; }); });
+    var srcs = {}; slides.forEach(function (sd) { if (mtBg(sd.bg)) srcs[mtBg(sd.bg)] = 1; sd.ops.forEach(function (o) { if (o.t === "img") srcs[o.data] = 1; }); });
     await Promise.all(Object.keys(srcs).map(load));
     var hex = function (h) { return "#" + h; }, font = function (pt, b) { return (b ? "700 " : "400 ") + Math.round(pt * S / 72) + 'px "Malgun Gothic","맑은 고딕",Pretendard,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif'; };
     var rr = function (g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
@@ -12366,6 +12492,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       },
       // 수요조사
       openSurveyPreview: function () { var u = location.origin + location.pathname + "?survey"; window.open(u, "_blank"); },
+      meetAdv: function () { mtCollect(); state._mtAdv = !state._mtAdv; render(); },
       meetTheme: function (v) { mtCollect(); state.meetCfg.theme = v; render(); App.meetSave(true); },
       meetPg: function (k, act) {
         var c = mtCollect(), P = c.pages.slice(), i = P.findIndex(function (p) { return p.k === k; }), t; if (i < 0) return;
@@ -12398,7 +12525,19 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
           render(); App.meetSave(true); pushWorkLog("반장간담회 자료: 한글 파일에서 " + keys.length + "칸 채움", 1); showToast("✅ " + keys.length + "칸을 채웠어요" + (R.notes.length ? " · 확인할 것 " + R.notes.length + "개" : ""));
         } catch (e) { alert("❌ 한글 파일 읽기 실패: " + e.message); }
       },
-      meetLive: function (el) { mtCollect(); if (el && el.dataset) state._mtFocusKey = el.dataset.k; mtPreviewSoon(); },
+      meetLive: function (el) { mtCollect(); if (el && el.dataset && (el.dataset.k || el.dataset.id)) state._mtFocusKey = el.dataset.id || el.dataset.k; mtPreviewSoon(el && el.type === "focus" ? 0 : undefined); },
+      meetGridIn: function (el) { var t = el.closest(".mt-gt"); if (!t) return; t.dataset.auto = "0"; App.meetLive(t); },
+      meetGridFocus: function (el) { var t = el.closest(".mt-gt"); if (!t) return; state._mtFocusKey = t.dataset.id || t.dataset.k; mtPreviewSoon(0); },
+      meetGridAdd: function (btn) { var t = btn.previousElementSibling, rs = t.querySelectorAll(".mt-gr:not(.mt-gh)"), r = rs[rs.length - 1].cloneNode(true); r.querySelectorAll("input").forEach(function (x) { x.value = ""; x.placeholder = ""; }); t.appendChild(r); var f = r.querySelector("input"); if (f) f.focus(); },
+      meetGridDel: function (btn) { var r = btn.closest(".mt-gr"), t = btn.closest(".mt-gt"); if (t.querySelectorAll(".mt-gr:not(.mt-gh)").length > 1) r.remove(); else r.querySelectorAll("input").forEach(function (x) { x.value = ""; }); t.dataset.auto = "0"; App.meetLive(t); App.meetSave(true); },
+      meetShowAll: function () { state._mtFocusKey = null; mtPreviewSoon(0); },
+      meetJump: function (pk) {
+        if (!pk) return; if (pk === "toc") { showToast("목차는 장 제목(구분 페이지)으로 자동으로 만들어져요"); return; }
+        var cu1 = (mtCfg().custom || {})[pk], f = MT_PG_FIELD[pk], sel = cu1 ? '.mt-cu[data-id="' + pk + '"][data-f="title"]' : f ? '.mt-in[data-k="' + f + '"], .mt-gt[data-k="' + f + '"] input.mt-gc' : "";
+        if (!sel) { showToast("이 장은 수강신청 앱 숫자로 자동으로 만들어져요"); return; }
+        var go = function () { var el = document.querySelector(sel); if (!el) return false; el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("mt-flash"); setTimeout(function () { el.classList.remove("mt-flash"); }, 1600); el.focus({ preventScroll: true }); state._mtFocusKey = cu1 ? pk : f; mtPreviewSoon(0); return true; };
+        if (!go()) { mtCollect(); state._mtAdv = true; render(); setTimeout(go, 150); }
+      },
       meetSave: async function (quiet) {
         var c = mtCollect(), data = JSON.parse(JSON.stringify(c));
         try { await setDoc(doc(db, "settings", "meetingDeck"), data); if (!quiet) showToast("저장했어요."); } catch (e) { if (!quiet) alert("❌ " + e.message); }
@@ -13135,7 +13274,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     html += renderCorrectionModal();
     html += renderQrCodeModal();
     html += renderChatPopup();
-    html += renderHelpReasonModal();
+    html += renderHelpReasonModal(); html += renderHandPad(); if (state.handPad) setTimeout(bindHandPad, 0);
     html += renderResolveTagModal();
     html += renderFwPopup();
     html += renderPrivacyConsentModal();
@@ -14800,24 +14939,35 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
 
     requestHelp: function () {
       if (state.helpRequestId) { showToast("이미 도움을 요청하셨어요. 잠시만 기다려주세요."); return; }
-      var fc = state.formConfig.fields;
-      if (!state.form.name || !state.form.name.trim()) {
-        showToast("복지관 문의 전에 성함을 먼저 입력해주세요.");
-        speakText("복지관 문의 전에 성함을 먼저 입력해주세요.");
-        return;
+      // 이름·전화번호 없이 바로 요청 — 어떤 게 어려운지는 보낸 뒤에 골라도 되고 안 골라도 돼요
+      App.submitHelpRequest("").then(function () { if (state.helpRequestId) { state.showHelpReasonModal = true; render(); } });
+    },
+    handOpen: function (k, label) { state.handPad = { k: k, label: label || "", strokes: [] }; render(); speakText("손가락으로 크게 써 주세요."); },
+    handClose: function () { state.handPad = null; render(); },
+    handClear: function () { if (!state.handPad) return; state.handPad.strokes = []; var cv = document.getElementById("handCanvas"); if (cv) { cv._bound = false; bindHandPad(); } },
+    handDone: async function () {
+      var H = state.handPad; if (!H || !H.strokes.length) { showToast("먼저 손가락으로 써 주세요"); return; }
+      var cv = document.getElementById("handCanvas"), text = "";
+      // 1) 기기에 손글씨 인식 기능이 있으면 바로 글자로 바꿔요
+      if (navigator.createHandwritingRecognizer) {
+        try { H.busy = true; render(); var rec = await navigator.createHandwritingRecognizer({ languages: ["ko"] }), dr = rec.startDrawing({ recognitionType: "text", inputType: "touch" });
+          H.strokes.forEach(function (s2) { var hs = new HandwritingStroke(); s2.forEach(function (p2) { hs.addPoint({ x: p2.x, y: p2.y, t: p2.t }); }); dr.addStroke(hs); });
+          var pr = await dr.getPrediction(); dr.clear(); if (pr && pr[0] && pr[0].text) text = String(pr[0].text).trim(); } catch (e) {}
+        H.busy = false;
       }
-      if (fc.phone.visible && (!state.form.phone || !state.form.phone.trim())) {
-        showToast("복지관 문의 전에 전화번호를 먼저 입력해주세요.");
-        speakText("복지관 문의 전에 전화번호를 먼저 입력해주세요.");
-        return;
-      }
-      state.showHelpReasonModal = true;
-      render();
-      speakText("어떤 게 어려우신지 골라주세요.");
+      if (text) { state.handPad = null; App.setField(H.k, text); render(); mirrorHelpState(true); showToast("'" + text + "'(으)로 적었어요. 틀리면 다시 써 주세요"); speakText(text + " 맞으시면 다음을 눌러주세요."); return; }
+      // 2) 인식 기능이 없으면 쓴 그림을 복지관 선생님께 보내서 대신 적어 드려요
+      var sm = document.createElement("canvas"); sm.width = 600; sm.height = 240; var sg = sm.getContext("2d"); sg.fillStyle = "#fff"; sg.fillRect(0, 0, 600, 240); if (cv) sg.drawImage(cv, 0, 0, 600, 240);
+      var hand = { k: H.k, label: H.label || "", img: sm.toDataURL("image/jpeg", 0.6), at: Date.now() };
+      state.handPad = null; render();
+      await App.submitHelpRequest("손글씨로 적었어요 — '" + (H.label || "") + "' 칸을 대신 적어 주세요", { hand: hand });
+      state.showHelpReasonModal = false; render();
+      showToast("복지관 선생님께 보냈어요. 대신 적어 드릴게요 🙂"); speakText("복지관 선생님이 대신 적어 드릴게요. 잠시만 기다려 주세요.");
     },
     closeHelpReasonModal: function () { state.showHelpReasonModal = false; render(); },
-    submitHelpRequest: async function (reason) {
+    submitHelpRequest: async function (reason, extra) {
       state.showHelpReasonModal = false;
+      if (state.helpRequestId) { var up = Object.assign({}, extra || {}); if (reason) up.reason = reason; render(); if (Object.keys(up).length) { try { await updateDoc(doc(db, "help_requests", state.helpRequestId), up); if (reason) showToast("복지관에 전했어요: " + reason); } catch (e) {} } return; }
       var id = uid();
       var record = {
         id: id,
@@ -14828,13 +14978,14 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         status: "pending", requestedAt: new Date().toISOString(),
         acceptedBy: null, reason: reason || ""
       };
+      if (extra) Object.assign(record, extra);
       try {
         await setDoc(doc(db, "help_requests", id), record);
         state.helpRequestId = id;
         state.helpStatus = "pending";
         subscribeHelpRequest(id);
         render();
-        speakText("도움 요청을 보냈어요. 잠시만 기다려주세요.");
+        speakText("복지관에 도움을 요청했어요. 잠시만 기다려주세요.");
         sendHelpNotification(record);
       } catch (e) {
         alert("❌ 요청 실패: " + e.message);
@@ -16489,6 +16640,11 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     },
     tvSet: function (id, key) { var el = document.getElementById("tvin_" + id); if (el) App.remoteSetField(id, key, el.value); },
     tvSide: function (t) { state.tvSide = t; render(); },
+    tvHandSet: async function (id) {
+      var rec = state.helpRequests.find(function (x) { return x.id === id; }), el = document.getElementById("tvhand_" + id); if (!rec || !rec.hand || !el || !el.value.trim()) return;
+      await App.remoteSetField(id, rec.hand.k, el.value.trim());
+      updateLocalHelpRequest(id, { hand: null }); try { await updateDoc(doc(db, "help_requests", id), { hand: null }); } catch (e) {} render();
+    },
     remoteSetField: async function (id, key, value) {
       var patch = {}; patch[key] = value;
       updateLocalHelpRequest(id, patch);
