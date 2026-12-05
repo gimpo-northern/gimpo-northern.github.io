@@ -3717,7 +3717,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-name1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-refund3"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -18054,6 +18054,130 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
 
   // ---------- 3) 환불명단 (데스크톱 parse_refund_sheet 그대로) ----------
   var REFUND_ALL_CANDIDATES = ["이름", "성명", "회원명", "이용자명", "고객명", "회원번호", "접수번호", "번호", "환불일자", "취소일자", "취소일", "신청취소일", "환불신청일", "개강일", "개강일자", "수업시작일", "시작일", "과목명", "프로그램명", "강좌명", "수강과목", "전화번호", "휴대폰번호", "연락처", "생년월일", "생일"];
+  // 🧾 복지관 프로그램(엔컴) '이용자별 프로그램 입금현황' 엑셀 — 2026-12-05
+  //  · 한 사람 밑에 여러 과목 줄이 이어지고(이름 칸 비어 있음), 페이지마다 제목 줄이 다시 나와요.
+  //  · 환불일(또는 환불액)이 있는 줄만 환불로 봐요.
+  //  · 학기 거르기: 상반기 접수 때는 '(하반기)' 과목, 하반기 접수 때는 '(상반기)' 과목의 환불만 페널티.
+  function refundTermTag() { var t = termName(); if (/상반기/.test(t)) return "(하반기)"; if (/하반기/.test(t)) return "(상반기)"; var m = new Date().getMonth() + 1; return (m >= 11 || m <= 4) ? "(하반기)" : "(상반기)"; }
+  // 과목명 글자가 깨져 '?'로 나오는 경우도 봐요: (하반?)·(하?기) → 해당, (?반기) → 확인 필요
+  function refundTagMatch(prog, tag) {
+    if (!tag) return "yes";
+    var p = String(prog || "").replace(/\s/g, ""), want = tag.replace(/[()\s]/g, ""), other = want === "하반기" ? "상반기" : "하반기";
+    if (p.indexOf(want) !== -1) return "yes";
+    if (p.indexOf(other) !== -1) return "no";
+    var m = p.match(/^[(（\[]?([^)）\]]{2,4})[)）\]]/) || p.match(/^([하상?][반?][기?])/);
+    if (m) {
+      var c = m[1];
+      if (/^[하상?][반?][기?]$/.test(c)) { if (c[0] === want[0]) return "yes"; if (c[0] === other[0]) return "no"; return "maybe"; }
+    }
+    return p.indexOf("?") !== -1 && /^[(（\[?]/.test(p) ? "maybe" : "no";
+  }
+  // 큰 엑셀(10만 줄 이상)·예전 형식(.xls)·CSV는 빠른 엑셀 도구(SheetJS)로 읽어요. 못 불러오면 원래 방식으로.
+  async function refundReadRows(f) {
+    try {
+      await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", function () { return typeof XLSX !== "undefined" && XLSX.read; });
+      var buf = await f.arrayBuffer(), opt = { type: "array", cellDates: true, dense: true, cellFormula: false, cellHTML: false, cellStyles: false };
+      if (/\.csv$/i.test(f.name)) { var txt; try { txt = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { txt = new TextDecoder("euc-kr").decode(buf); } opt = { type: "string", cellDates: true, dense: true }; buf = txt; }
+      var wb = XLSX.read(buf, opt), names = wb.SheetNames.slice();
+      // 시트가 여러 개면(프로그램목록·회원정보_이력·환불이력) '환불' 시트를 먼저 봐요
+      names.sort(function (a, b) { return (/환불/.test(b) ? 1 : 0) - (/환불/.test(a) ? 1 : 0); });
+      var first = null;
+      for (var si = 0; si < names.length; si++) {
+        var rows = XLSX.utils.sheet_to_json(wb.Sheets[names[si]], { header: 1, raw: true, defval: "", blankrows: false });
+        if (!first) first = rows;
+        var top = rows.slice(0, 40).map(function (r) { return r.join(" "); }).join(" ");
+        if (/환불일/.test(top)) return rows;
+      }
+      return first || [];
+    } catch (e) {
+      if (/\.(xls|csv)$/i.test(f.name)) throw new Error("이 파일을 읽지 못했어요. 엑셀에서 '다른 이름으로 저장 → .xlsx'로 바꿔서 올려주세요. (" + e.message + ")");
+      var wb2 = await xlReadFile(f), wss = wb2.worksheets.slice().sort(function (a, b) { return (/환불/.test(b.name) ? 1 : 0) - (/환불/.test(a.name) ? 1 : 0); });
+      for (var wi = 0; wi < wss.length; wi++) { var rr = xlSheetRows(wss[wi]); if (/환불일/.test(rr.slice(0, 40).map(function (r) { return (r || []).map(xlStr).join(" "); }).join(" "))) return rr; }
+      return xlSheetRows(wb2.worksheets[0]);
+    }
+  }
+  // 🧾 복지관 프로그램 '반별환불현황'(환불이력 시트) — 2026-12-05
+  //  ◆ 프로그램:(상반기)일본어 초급(BAA01) 줄 아래로 환불한 사람이 한 줄씩 나와요. 줄마다 = 환불(취소) 1건.
+  function parseClassRefundRows(allRows, tag, inclMaybe) {
+    var hIdx = -1, header = [], isClass = false;
+    for (var i = 0; i < Math.min(40, allRows.length); i++) {
+      var raw = (allRows[i] || []).map(function (c) { return xlStr(c); }), t = raw.map(function (x) { return x.replace(/\s/g, ""); });
+      if (raw.join(" ").replace(/\s/g, "").indexOf("반별환불") !== -1) isClass = true;
+      if (hIdx < 0 && t.indexOf("환불일자") !== -1 && t.indexOf("이용자명") !== -1) { hIdx = i; header = t; if (t.indexOf("환불시작일") !== -1) isClass = true; }
+    }
+    if (hIdx < 0 || !isClass) return null;
+    var col = function (re) { for (var k = 0; k < header.length; k++) if (re.test(header[k])) return k; return null; };
+    var nameC = col(/^이용자명$/), numC = col(/^(접수번호|이용자번호|회원번호)$/), phoneC = col(/전화|연락처|휴대폰/), progC = col(/^프로그램명$/),
+        rdC = col(/^환불일자$/), raC = col(/^환불(액|금액)/), birthC = col(/^생년월일/);
+    var curProg = "", people = {}, list = [], maybe = [], maybeKeys = {}, rowCount = 0, otherTerm = 0;
+    var tagNorm = String(tag || "").replace(/\s/g, "");
+    for (var r = hIdx + 1; r < allRows.length; r++) {
+      var row = allRows[r] || [];
+      var g = function (c) { return c !== null && c < row.length ? xlStr(row[c]) : ""; };
+      var a0 = xlStr(row[0]);
+      var joined = row.map(function (c) { return xlStr(c); }).join(" ");
+      var pm = joined.match(/프로그램\s*:\s*(.+?)\s*(\([A-Z]{2,}\d+\))?\s*$/);
+      if (/◆/.test(joined) || pm) { if (pm) curProg = pm[1].replace(/\([A-Z]{2,}\d+\)\s*$/, "").trim(); continue; }
+      if (/합계|소계|반별환불|기\s*간\s*:/.test(joined) && !g(nameC).match(/^[가-힣?]{2,5}$/)) continue;
+      var nm = g(nameC); if (!nm || nm.replace(/\s/g, "") === "이용자명" || /합계/.test(nm)) continue;
+      if (progC !== null && g(progC) && !/^프로그램명$/.test(g(progC).replace(/\s/g, ""))) curProg = g(progC);
+      var num = g(numC), ph = g(phoneC).replace(/[^0-9]/g, "");
+      var bd = birthC !== null ? parseDateLoose(row[birthC]) : null;
+      var b6 = bd ? String(bd.getFullYear()).slice(2) + String(bd.getMonth() + 1).padStart(2, "0") + String(bd.getDate()).padStart(2, "0") : "";
+      var rd = rdC !== null ? parseDateLoose(row[rdC]) : null;
+      rowCount++;
+      var prog = curProg || "(과목 모름)";
+      var tm = refundTagMatch(prog, tagNorm);
+      if (tm === "no") { otherTerm++; continue; }
+      var key = num || ph || (nm + "#" + b6);
+      var info = { name: nm, num: num, phone: ph, b6: b6, progs: [] };
+      if (tm === "maybe") { if (!maybeKeys[key]) { maybeKeys[key] = info; maybe.push(info); } maybeKeys[key].progs.push(prog); if (!inclMaybe) continue; }
+      if (!people[key]) { people[key] = { name: nm, num: num, phone: ph, b6: b6, progs: [] }; list.push(people[key]); }
+      people[key].progs.push(prog + (rd ? " (" + (rd.getMonth() + 1) + "/" + rd.getDate() + ")" : ""));
+    }
+    var tokens = {};
+    list.forEach(function (p) { if (p.num) tokens[p.num] = 1; if (p.phone && p.phone.length >= 8) tokens[p.phone] = 1; if (p.name && p.b6) tokens[p.name + "#" + p.b6] = 1; });
+    return { ncom: true, kind: "반별환불현황", tag: tag, inclMaybe: !!inclMaybe, maybe: maybe, tokens: Object.keys(tokens), people: list, exceptionPeople: [], unknownPeople: [], rowCount: rowCount, refundRows: rowCount, otherTerm: otherTerm };
+  }
+  function parseNcomPayRows(allRows, tag, inclMaybe) {
+    var hIdx = -1, header = [];
+    for (var i = 0; i < Math.min(30, allRows.length); i++) {
+      var t = (allRows[i] || []).map(function (c) { return xlStr(c).replace(/\s/g, ""); });
+      if (t.indexOf("프로그램명") !== -1 && t.some(function (x) { return /^환불/.test(x); }) && (t.indexOf("이용자명") !== -1 || t.indexOf("이름") !== -1)) { hIdx = i; header = t; break; }
+    }
+    if (hIdx < 0) return null;
+    var col = function (re) { for (var k = 0; k < header.length; k++) if (re.test(header[k])) return k; return null; };
+    var nameC = col(/^(이용자명|이름|성명)$/), numC = col(/^(이용자번호|회원번호)$/), phoneC = col(/전화|연락처|휴대폰/), progC = col(/^프로그램명$/),
+        rdC = col(/^환불일/), raC = col(/^환불(액|금액)/), regC = col(/^등록일/);
+    var cur = null, people = {}, rowCount = 0, refundRows = 0, otherTerm = 0, list = [], maybe = [], maybeKeys = {};
+    var tagNorm = String(tag || "").replace(/\s/g, "");
+    for (var r = hIdx + 1; r < allRows.length; r++) {
+      var row = allRows[r] || [];
+      var g = function (c) { return c !== null && c < row.length ? xlStr(row[c]) : ""; };
+      var joined = row.map(function (c) { return xlStr(c); }).join(" ");
+      if (/이용자별\s*프로그램|시작기간|개인별합계|입금총액|환불총액/.test(joined)) continue;
+      if (g(nameC).replace(/\s/g, "") === "이용자명" || g(progC).replace(/\s/g, "") === "프로그램명") continue;
+      var nm = g(nameC), num = g(numC), ph = g(phoneC).replace(/[^0-9]/g, "");
+      if (nm || num) { cur = { name: nm, num: num, phone: ph }; }
+      else if (ph && cur && !cur.phone) cur.phone = ph;
+      else if (ph && ph.length >= 10 && (!cur || (cur.phone && cur.phone.length >= 10 && cur.phone !== ph))) cur = { name: "", num: "", phone: ph }; // 이름 없이 전화만 바뀌면 다른 사람
+      var prog = g(progC); if (!prog || !cur) continue;
+      rowCount++;
+      var rdRaw = rdC !== null && rdC < row.length ? row[rdC] : null, rd = parseDateLoose(rdRaw);
+      var ra = raC !== null ? parseInt(g(raC).replace(/[^0-9-]/g, ""), 10) || 0 : 0;
+      if (!rd && ra <= 0) continue;
+      refundRows++;
+      var tm = refundTagMatch(prog, tagNorm);
+      if (tm === "no") { otherTerm++; continue; }
+      var key = cur.num || cur.phone || cur.name;
+      if (tm === "maybe") { if (!maybeKeys[key]) { maybeKeys[key] = { name: cur.name, num: cur.num, phone: cur.phone, progs: [] }; maybe.push(maybeKeys[key]); } maybeKeys[key].progs.push(prog); if (!inclMaybe) continue; }
+      if (!people[key]) { people[key] = { name: cur.name, num: cur.num, phone: cur.phone, progs: [] }; list.push(people[key]); }
+      people[key].progs.push(prog + (rd ? " (" + (rd.getMonth() + 1) + "/" + rd.getDate() + " 환불)" : ""));
+    }
+    var tokens = {};
+    list.forEach(function (p) { if (p.num) tokens[p.num] = 1; if (p.phone && p.phone.length >= 8) tokens[p.phone] = 1; });
+    return { ncom: true, tag: tag, inclMaybe: !!inclMaybe, maybe: maybe, tokens: Object.keys(tokens), people: list, exceptionPeople: [], unknownPeople: [], rowCount: rowCount, refundRows: refundRows, otherTerm: otherTerm };
+  }
   function parseRefundRows(allRows, courseStartMap) {
     var empty = { tokens: [], exceptionPeople: [], unknownPeople: [], rowCount: 0 };
     if (!allRows.length) return empty;
@@ -18140,7 +18264,19 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     // 환불명단
     var rf = X.refund;
     var rfHtml = "";
-    if (rf) {
+    if (rf && rf.res.ncom) {
+      var R = rf.res, tg = R.tag;
+      rfHtml = '<div class="xl-result"><b>📄 ' + esc(rf.fileName) + '</b> — 복지관 프로그램 <b>' + (R.kind || "입금현황") + '</b> 엑셀로 읽었어요 (' + (R.kind ? '환불·취소 ' + R.rowCount + '건' : '과목 줄 ' + R.rowCount + '개 · 환불 줄 ' + R.refundRows + '개') + ')' +
+        '<div style="margin:8px 0;">거를 학기: ' + [["(하반기)", "(하반기) 과목 환불 — 상반기 접수용"], ["(상반기)", "(상반기) 과목 환불 — 하반기 접수용"], ["", "학기 상관없이 모든 환불"]].map(function (x) { return '<button class="pst-chip' + (tg === x[0] ? ' on' : '') + '" onclick="App.refundRetag(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join(' ') + '</div>' +
+        '<div>→ 페널티 대상 <b>' + R.people.length + '명</b>' + (R.otherTerm ? ' <span class="xl-muted">(다른 학기 과목 환불 ' + R.otherTerm + '줄은 뺐어요)</span>' : '') + '</div>' +
+        (R.maybe.length ? '<div class="xl-note" style="background:#FFF7E6;border:1px solid #F5C98B;border-radius:10px;padding:8px 10px;margin:8px 0;">⚠ <b>과목명 글자가 깨져(?) 학기를 확실히 모르는 ' + R.maybe.length + '명</b> — 직접 확인해 주세요: ' + R.maybe.map(function (p) { return '<b>' + esc(p.name || p.num || (p.phone ? "☎" + p.phone.slice(-4) : "?")) + '</b> <span class="xl-muted">' + esc(p.progs.join(", ")) + '</span>'; }).join(' · ') +
+          '<br><label style="cursor:pointer;"><input type="checkbox"' + (R.inclMaybe ? ' checked' : '') + ' onchange="App.refundRetag(\'' + tg + '\', this.checked)"> 이 분들도 페널티 대상에 넣기</label></div>' : '') +
+        (R.people.length ? '<div class="xl-table" style="max-height:260px;margin-top:6px;"><table><tr><th>이름</th><th>이용자번호</th><th>전화 끝자리</th><th>환불 과목</th></tr>' + R.people.map(function (p) { return '<tr><td>' + esc(p.name || "-") + '</td><td>' + esc(p.num || "-") + '</td><td>' + esc(p.phone ? p.phone.slice(-4) : "-") + '</td><td>' + esc(p.progs.join(", ")) + '</td></tr>'; }).join('') + '</table></div>' : '') +
+        '<div class="xl-btns"><button class="dk-btn dk-btn-gold" onclick="App.applyRefund(\'replace\')"' + (R.people.length ? '' : ' disabled') + '>🔁 이 명단으로 바꾸기</button>' +
+        '<button class="dk-btn" style="background:#fff;border:1px solid #D1D5DB;color:#111827;" onclick="App.applyRefund(\'merge\')"' + (R.people.length ? '' : ' disabled') + '>➕ 기존 명단에 추가</button>' +
+        '<button class="dk-btn" style="background:#fff;border:1px solid #D1D5DB;color:#111827;" onclick="App.clearExcelUi(\'refund\')">취소</button></div>' +
+        '<div class="xl-note">이용자번호·전화번호로 접수자와 대조해요. 해당되는 분은 이번 신청이 3과목까지로 제한돼요.</div></div>';
+    } else if (rf) {
       rfHtml = '<div class="xl-result"><b>📄 ' + esc(rf.fileName) + '</b> — ' + rf.res.rowCount + '명 확인 → 페널티 대상 대조값 <b>' + rf.res.tokens.length + '개</b>' +
         (rf.res.exceptionPeople.length ? '<div class="xl-muted">개강 전 취소라 제외: ' + rf.res.exceptionPeople.length + '명</div>' : '') +
         (rf.res.unknownPeople.length ? '<div class="xl-muted">날짜를 몰라 페널티로 처리: ' + rf.res.unknownPeople.length + '명 (' + rf.res.unknownPeople.slice(0, 5).map(esc).join(", ") + ')</div>' : '') +
@@ -18156,7 +18292,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<button class="dk-btn" style="background:#fff;border:1px solid #D1D5DB;color:#111827;" onclick="App.exportCoursesExcel()">⬇ 지금 과목을 엑셀로 내려받기</button></div>' + ciHtml) +
       card("🧑‍🤝‍🧑 신규 회원 찾기", "회원 명단 엑셀(<b>회원정보_이력</b> 시트)을 올리면 태블릿 접수자 중 명단에 없는 분을 찾아요. 이용자번호나 생년월일이 같으면 같은 분으로 봐요.",
         '<div class="xl-btns"><button class="dk-btn dk-btn-gold" onclick="App.startNewMemberCheck()">📤 회원 명단 엑셀 올리기</button></div>' + nmHtml) +
-      card("💸 환불명단 불러오기", "환불명단 엑셀을 올리면 개강일 이후 환불·취소한 분을 찾아 어르신 화면에 반영해요 (이번 신청은 과목 수 제한). 지금 저장된 대조값: <b>" + (state.refundTokens || []).length + "개</b>",
+      card("💸 환불명단 불러오기", "복지관 프로그램의 <b>반별환불현황</b>(또는 이용자별 프로그램 입금현황) 엑셀을 올리면, 상반기 접수 땐 <b>(하반기)</b> 과목, 하반기 접수 땐 <b>(상반기)</b> 과목을 환불한 분만 골라내요. 예전 환불명단 엑셀을 올리면 개강일 이후 환불·취소한 분을 찾아 어르신 화면에 반영해요 (이번 신청은 과목 수 제한). 지금 저장된 대조값: <b>" + (state.refundTokens || []).length + "개</b>",
         '<div class="xl-btns"><button class="dk-btn dk-btn-gold" onclick="App.startRefundImport()">📤 환불명단 엑셀 올리기</button>' +
         ((state.refundTokens || []).length ? '<button class="dk-btn" style="background:#fff;border:1px solid #FECACA;color:#B91C1C;" onclick="App.clearRefundTokens()">🗑 환불명단 비우기</button>' : '') + '</div>' + rfHtml) +
     '</div></div>';
@@ -18560,18 +18696,26 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     },
 
     startRefundImport: async function () {
-      var f = await pickFile(".xlsx,.xls"); if (!f) return;
+      var f = await pickFile(".xlsx,.xls,.csv"); if (!f) return;
       try {
-        App._excelBusy("환불명단을 읽는 중이에요...");
-        var wb = await xlReadFile(f);
+        App._excelBusy("환불명단을 읽는 중이에요... (" + Math.round(f.size / 1048576 * 10) / 10 + "MB · 줄이 많으면 30초쯤 걸려요)");
+        await new Promise(function (r) { setTimeout(r, 30); });
         var startMap = {};
         state.courses.forEach(function (c) { if (c.classStartDate) startMap[c.name] = c.classStartDate; });
-        var res = parseRefundRows(xlSheetRows(wb.worksheets[0]), startMap);
+        var rows0 = await refundReadRows(f), tag0 = refundTermTag();
+        var pfn = parseClassRefundRows(rows0, tag0) ? parseClassRefundRows : parseNcomPayRows;
+        var res = pfn(rows0, tag0) || parseRefundRows(rows0, startMap);
+        if (res.ncom) {
+          // 10만 줄이 넘어도 가볍게: 원본 줄은 버리고, 학기·확인필요 조합별 결과만 미리 계산해 둬요
+          var V = {}; ["(하반기)", "(상반기)", ""].forEach(function (t) { [false, true].forEach(function (inc) { V[t + "|" + inc] = (t === tag0 && !inc) ? res : pfn(rows0, t, inc); }); });
+          rows0 = null; state.excelUi.refund = { fileName: f.name, res: res, variants: V }; state.excelUi.busy = null; render(); return;
+        }
         if (!res.rowCount) throw new Error("환불명단에서 사람을 찾지 못했어요. 첫 줄에 이름·회원번호·전화번호 같은 제목이 있는지 확인해주세요.");
         state.excelUi.refund = { fileName: f.name, res: res };
       } catch (e) { alert("❌ " + e.message); }
       state.excelUi.busy = null; render();
     },
+    refundRetag: function (tag, incl) { var rf = state.excelUi && state.excelUi.refund; if (!rf || !rf.variants) return; if (incl === undefined) incl = rf.res.inclMaybe; var r2 = rf.variants[tag + "|" + !!incl]; if (r2) rf.res = r2; render(); },
     applyRefund: async function (mode) {
       var rf = state.excelUi && state.excelUi.refund; if (!rf) return;
       var tokens = mode === "replace" ? rf.res.tokens.slice() : Array.from(new Set((state.refundTokens || []).concat(rf.res.tokens)));
