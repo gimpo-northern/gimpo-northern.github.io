@@ -3398,7 +3398,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-hand3"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-hand4"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -14979,6 +14979,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
           if (js && js[0] === "SUCCESS" && js[1] && js[1][0] && js[1][0][1]) js[1][0][1].forEach(function (x) { x = String(x || "").trim(); if (x && cands.indexOf(x) < 0) cands.push(x); });
         } catch (e) { console.warn("손글씨 인식 실패", e); }
       }
+      // 띄어쓰기만 다른 같은 글자는 하나로 (이우석 / 이 우석 / 이우 석 → 이우석)
+      var seen = {}, isName = /name/i.test(H.k) || /성함|이름/.test(H.label || ""); cands = cands.map(function (x) { return isName ? x.replace(/\s+/g, "") : x.replace(/\s+/g, " ").trim(); }).filter(function (x) { var key = x.replace(/\s+/g, ""); if (!key || seen[key]) return false; seen[key] = 1; return true; });
       if (!state.handPad) return; H.busy = false; H.cands = cands; render();
       speakText(cands.length ? "이 중에 맞는 글자를 눌러 주세요." : "글자를 못 읽었어요. 다시 써 주세요.");
     },
