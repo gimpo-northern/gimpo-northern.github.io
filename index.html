@@ -3717,7 +3717,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-folder1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-name1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -19316,26 +19316,30 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<div class="pst-ann">' + (p.length ? p.map(function (b) { return b.html; }).join('') : '<div class="pst-empty">해당하는 분이 없어요</div>') + '</div>' + (i === pages.length - 1 ? pstFoot() : ''), "ann");
     });
   }
+  // 발표 이미지 이름 표시: 기본은 이름 전체 · '가리기'를 켜면 홍*동 (2026-12-05)
+  function pstFull() { return pstCfg().nameMask !== true; }
+  function pstNm(s) { var n = String((s && s.name) || ""); return pstFull() ? n : maskName(n); }
+  function pstNmLocked(list) { return pstFull() && (list || []).some(function (s) { return s && s._masked; }); }
   function pstWinPages() {
     var yr = pstYear(), se = pstSeason(), title = yr + "년도 " + se + " 수강생 선정 결과";
     var blocks = openCourses().map(function (c) {
       var en = enrolledIn(c).sort(function (x, y) { return String(x.name).localeCompare(String(y.name), "ko"); });
       if (!en.length) return null;
       return { h: 38 + Math.ceil(en.length / 6) * 21 + 12, html: '<div class="pst-ab"><div class="pst-ab-h"><b>' + esc(c.name) + '</b><span>' + esc(slotText(c)) + (c.location ? ' · ' + esc(c.location) : '') + '</span><em>' + en.length + '명</em></div><div class="pst-ab-n">' +
-        en.map(function (s) { return '<span>' + esc(maskName(s.name)) + '<small>(' + esc(last4(s.phone)) + ')</small></span>'; }).join('') + '</div></div>' };
+        en.map(function (s) { return '<span>' + esc(pstNm(s)) + '<small>(' + esc(last4(s.phone)) + ')</small></span>'; }).join('') + '</div></div>' };
     }).filter(Boolean);
     var head = '<div class="pst-head sm">' + pE("w.eye", yr + "년도 " + se + " 평생교육·취미여가", "div", "pst-eye") + pE("w.title", "수강생 선정 결과 안내", "div", "pst-t1 ti") + pstIco("trophy", "hi") +
-      pE("w.note", "※ 이름 가운데는 *로 가리고 (전화번호 끝 4자리)를 함께 적었어요 · 과목별 가나다순\n※ 수강료 납부 기간 내 등록하지 않으면 대기자에게 기회가 넘어갑니다.", "div", "pst-small") + '</div>';
+      (pstFull() ? pE("w.noteF", "※ (전화번호 끝 4자리)를 함께 적었어요 · 과목별 가나다순\n※ 수강료 납부 기간 내 등록하지 않으면 대기자에게 기회가 넘어갑니다.", "div", "pst-small") : pE("w.note", "※ 이름 가운데는 *로 가리고 (전화번호 끝 4자리)를 함께 적었어요 · 과목별 가나다순\n※ 수강료 납부 기간 내 등록하지 않으면 대기자에게 기회가 넘어갑니다.", "div", "pst-small")) + '</div>';
     return pstPack(blocks, head, title, "win");
   }
   function pstWaitPages() {
     var yr = pstYear(), se = pstSeason(), by = pstWaitByCourse(), title = yr + "년도 " + se + " 대기자 명단";
     var blocks = Object.keys(by).map(function (k) { var g = by[k];
       return { h: 38 + Math.ceil(g.list.length / 5) * 21 + 12, html: '<div class="pst-ab wait"><div class="pst-ab-h"><b>' + esc(g.name) + '</b><span>' + (g.c ? esc(slotText(g.c)) : '') + '</span><em>대기 ' + g.list.length + '명</em></div><div class="pst-ab-n">' +
-        g.list.map(function (x) { return '<span><i>' + x.no + '</i>' + esc(maskName(x.s.name)) + '<small>(' + esc(last4(x.s.phone)) + ')</small></span>'; }).join('') + '</div></div>' };
+        g.list.map(function (x) { return '<span><i>' + x.no + '</i>' + esc(pstNm(x.s)) + '<small>(' + esc(last4(x.s.phone)) + ')</small></span>'; }).join('') + '</div></div>' };
     });
     var head = '<div class="pst-head sm">' + pE("v.eye", yr + "년도 " + se + " 평생교육·취미여가", "div", "pst-eye") + pE("v.title", "대기자 명단 안내", "div", "pst-t1 ti") + pstIco("hourglass", "hi") +
-      pE("v.note", "※ 대기 순번대로 빈자리가 생기면 개별 연락드립니다.\n※ 이름 가운데는 *로 가리고 (전화번호 끝 4자리)를 함께 적었어요.", "div", "pst-small") + '</div>';
+      (pstFull() ? pE("v.noteF", "※ 대기 순번대로 빈자리가 생기면 개별 연락드립니다.\n※ (전화번호 끝 4자리)를 함께 적었어요.", "div", "pst-small") : pE("v.note", "※ 대기 순번대로 빈자리가 생기면 개별 연락드립니다.\n※ 이름 가운데는 *로 가리고 (전화번호 끝 4자리)를 함께 적었어요.", "div", "pst-small")) + '</div>';
     return pstPack(blocks, head, title, "wait");
   }
   function pstOpenSeats() {
@@ -19380,7 +19384,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       '<div class="pst-row"><button class="dk-btn dk-btn-gold" onclick="App.pstExport(\'pdf\')">📄 전체 PDF</button><button class="dk-btn" style="background:#111827;color:#fff;" onclick="App.pstExport(\'jpg\')">🖼 전체 JPG</button>' +
         (U.mode === "poster" ? '<button class="so-mini" onclick="App.pstReset()">↺ 고친 글자 모두 기본값으로</button>' : '') +
         '<span class="xl-muted" style="font-size:12.5px;">✏ 글자를 누르면 <b>글씨 꾸미기</b>(글씨체·색·크기·효과)가 떠요 · 포스터의 글자를 <b>눌러서 바로 고치면</b> 자동 저장돼요 (모든 직원 공통) · 과목 정보는 과목 관리에서 바꾸면 자동 반영 · 노란 밑줄 = 직접 고친 글자</span></div>' +
-      (U.mode === "win" || U.mode === "wait" ? '<div class="xl-note" style="margin:6px 0 0;">🔒 홈페이지에는 이름 가운데를 *로 가리고 전화번호 끝 4자리만 나가요. 올리기 전에 한 번 더 확인해 주세요.</div>' : '') + '</div>';
+      (U.mode === "win" || U.mode === "wait" ? '<div class="xl-note" style="margin:6px 0 0;">👤 이름 표시: <button class="pst-chip' + (pstFull() ? ' on' : '') + '" onclick="App.pstSet(\'nameMask\', false)">이름 전체 (홍길동)</button><button class="pst-chip' + (pstFull() ? '' : ' on') + '" onclick="App.pstSet(\'nameMask\', true)">가운데 가리기 (홍*동)</button> · 전화번호는 끝 4자리만 나가요' +
+        (pstNmLocked(state.submissions) ? '<br>⚠ <b>이 PC는 개인정보 열쇠가 안 열려 있어서 이름이 가려져 나와요.</b> 맨 위 <b>🔓 이름 보기</b>로 열쇠를 연 뒤 받아주세요.' : '') + '</div>' : '') + '</div>';
     var pages = pagesHtml.map(function (h, i) {
       var pid = (h.match(/data-page="([^"]+)"/) || [])[1] || String(i);
       return '<div class="pst-wrap"><div class="pst-cap"><b>' + esc(labels[i] || "") + '</b><button class="so-mini" onclick="App.pstExportOne(\'' + pid + '\', \'jpg\')">JPG</button><button class="so-mini" onclick="App.pstExportOne(\'' + pid + '\', \'pdf\')">PDF</button>' +
