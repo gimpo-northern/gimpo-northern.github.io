@@ -3723,7 +3723,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-theme2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-login1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -13609,7 +13609,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<input type="text" id="idInput" class="adm-login-input" autocomplete="username" placeholder="아이디" value="' + esc(state.idInput) + '" oninput="App.setId(this.value)" onkeydown="if(event.key===\'Enter\') document.getElementById(\'pinInput\').focus()">' +
         '<label class="adm-login-label" for="pinInput">비밀번호</label>' +
         '<input type="password" id="pinInput" class="adm-login-input' + (state.pinError ? ' error' : '') + '" autocomplete="current-password" placeholder="비밀번호" value="' + esc(state.pinInput) + '" oninput="App.setPin(this.value)" onkeydown="if(event.key===\'Enter\') App.tryUnlock()">' +
-        (state.pinError ? '<div class="adm-login-err">아이디나 비밀번호가 맞지 않아요.</div>' : '') +
+        (state.loginMsg ? '<div class="adm-login-err">' + esc(state.loginMsg) + '</div>' : state.pinError ? '<div class="adm-login-err">아이디나 비밀번호가 맞지 않아요.</div>' : '') +
         '<button class="adm-login-btn" onclick="App.tryUnlock()">로그인</button>' +
         '<div class="adm-login-join">처음 오셨나요? <a href="#" onclick="App.openSignup(true); return false;">직원 가입 신청</a></div>' +
         '<div class="adm-login-foot">🔒 직원 전용 페이지예요 · <a href="#" onclick="App.staffViewRegister(); return false;">어르신 접수 화면 보기</a></div>' +
@@ -13623,7 +13623,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     return '<div class="modal-overlay"><div class="modal-box"><div class="modal-title">🔒 직원 로그인</div>' +
       '<input type="text" id="idInput" placeholder="아이디" style="width:100%; padding:12px; border:2px solid var(--border); border-radius:10px; font-size:16px; margin-bottom:8px; text-align:center;" value="' + esc(state.idInput) + '" oninput="App.setId(this.value)" onkeydown="if(event.key===\'Enter\') document.getElementById(\'pinInput\').focus()">' +
       '<input type="password" id="pinInput" class="' + (state.pinError ? "error" : "") + '" placeholder="비밀번호" value="' + esc(state.pinInput) + '" oninput="App.setPin(this.value)" onkeydown="if(event.key===\'Enter\')App.tryUnlock()">' +
-      (state.pinError ? '<div class="modal-err">아이디나 비밀번호가 맞지 않아요.</div>' : '') +
+      (state.loginMsg ? '<div class="modal-err">' + esc(state.loginMsg) + '</div>' : state.pinError ? '<div class="modal-err">아이디나 비밀번호가 맞지 않아요.</div>' : '') +
       '<div class="btn-row even" style="margin-top:8px;"><button class="btn btn-outline" onclick="App.closePin()">취소</button><button class="btn btn-primary" onclick="App.tryUnlock()">확인</button></div></div></div>';
   }
 
@@ -16054,8 +16054,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     
     openPin: function () { state.pinOpen = true; state.pinInput = ""; state.idInput = ""; state.pinError = false; render(); },
     closePin: function () { state.pinOpen = false; render(); },
-    setId: function (v) { state.idInput = v; state.pinError = false; },
-    setPin: function (v) { state.pinInput = v; state.pinError = false; },
+    setId: function (v) { state.idInput = v; state.pinError = false; state.loginMsg = ""; },
+    setPin: function (v) { state.pinInput = v; state.pinError = false; state.loginMsg = ""; },
     tryUnlock: async function () {
       var userName = (state.idInput || "").trim();
       var password = state.pinInput;
@@ -16074,21 +16074,32 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         await signInWithEmailAndPassword(auth, secretEmail, password);
         secLoginFailSave({ n: 0, until: 0 });
         state.pwWeak = !!pwPolicyError(password); try { sessionStorage.setItem("pwWeak", state.pwWeak ? "1" : ""); } catch (e) {}
-        // 직원 명부에 없는 계정이면: 가입 신청 상태를 알려주고 들어가지 못하게 해요
-        if (userName !== BOOTSTRAP_MASTER_ID) {
+        // 🚪 들어가도 되는 계정인지 '화면에 들어가기 전에' 모두 확인해요 (2026-12-05)
+        //    안 되면 로그인 화면에 그대로 남고, 빨간 글씨로 이유를 보여줘요 (들어갔다가 튕기지 않게).
+        var gate = "";
+        if (userName === BOOTSTRAP_MASTER_ID) {
+          try { var sd = await getDoc(doc(db, "settings", "secure")); if (sd.exists() && sd.data().bossRetired) gate = "이 아이디는 다른 아이디로 바뀌어 더 이상 쓰지 않아요. 새 아이디로 로그인해주세요."; } catch (e) {}
+        } else {
           var ud = null; try { ud = await getDoc(doc(db, "users", userName)); } catch (e) {}
           if (ud && !ud.exists()) {
             var rq = null; try { rq = await getDoc(doc(db, "staff_requests", userName)); } catch (e) {}
             var rd = rq && rq.exists() ? rq.data() : null;
-            if (rd && rd.status === "rejected" && confirm("가입 신청이 거절됐어요." + (rd.reason ? "\n사유: " + rd.reason : "") + "\n\n다시 신청할까요?")) {
-              try { await deleteDoc(doc(db, "staff_requests", userName)); await setDoc(doc(db, "staff_requests", userName), { id: userName, uid: auth.currentUser.uid, note: rd.note || "", at: new Date().toISOString(), status: "pending" }); alert("다시 신청했어요. 최고관리자 승인을 기다려주세요."); } catch (e) { alert("❌ " + e.message); }
-            } else if (rd && rd.status === "pending") alert("⏳ 가입 승인 대기 중이에요.\n최고관리자가 승인하면 로그인할 수 있어요.");
-            else if (!rd || rd.status !== "rejected") alert("직원 명부에 없는 계정이에요. '직원 가입 신청'을 하거나 최고관리자에게 문의해주세요.");
-            try { await signOut(auth); } catch (e) {}
-            state.pinInput = ""; render(); return;
-          }
+            if (rd && rd.status === "rejected") {
+              gate = "가입 신청이 거절된 계정이에요." + (rd.reason ? " (사유: " + rd.reason + ")" : "");
+              if (confirm("가입 신청이 거절됐어요." + (rd.reason ? "\n사유: " + rd.reason : "") + "\n\n다시 신청할까요?")) {
+                try { await deleteDoc(doc(db, "staff_requests", userName)); await setDoc(doc(db, "staff_requests", userName), { id: userName, uid: auth.currentUser.uid, note: rd.note || "", at: new Date().toISOString(), status: "pending" }); gate = "다시 가입 신청했어요. 최고관리자가 승인하면 로그인할 수 있어요."; } catch (e) {}
+              }
+            } else if (rd && rd.status === "pending") gate = "⏳ 가입 승인 대기 중이에요. 최고관리자가 승인하면 로그인할 수 있어요.";
+            else gate = "직원 명부에 없는 계정이에요. '직원 가입 신청'을 하거나 최고관리자에게 문의해주세요.";
+          } else if (ud && ud.exists() && ud.data().status === "suspended") gate = "관리자가 접속을 정지한 계정이에요. 최고관리자에게 문의해주세요.";
         }
-        
+        if (gate) {
+          try { await signOut(auth); } catch (e) {}
+          try { await signInAnonymously(auth); } catch (e) {} // 접수 화면 데이터 연결은 그대로 유지
+          state.pinInput = ""; state.pinError = true; state.loginMsg = gate; state.pinOpen = true; render(); return;
+        }
+        state.loginMsg = "";
+
         state.mode = "admin";
         state.pinOpen = false;
         state.pinInput = "";
