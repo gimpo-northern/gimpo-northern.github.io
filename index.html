@@ -3101,6 +3101,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   .tv.tv-full { position: fixed; inset: 0; z-index: 55; border-radius: 0; overflow-y: auto; display: flex; flex-direction: column; animation: tvIn .25s ease; }
   .tv.tv-full > .tv-bar { position: sticky; top: 0; z-index: 2; } body.tv-open { overflow: hidden; }
   @keyframes tvIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+
+  .hp-ct { text-align: center; font-size: 20px; font-weight: 900; margin: 14px 0 8px; color: #1A5CFF; } .hp-ct.bad { color: #B45309; }
+  .hp-cands { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .hp-cands button { min-height: 76px; border-radius: 18px; border: 3px solid #1A5CFF; background: #EAF1FF; color: #0B2E8A; font-size: 30px; font-weight: 900; cursor: pointer; } .hp-cands button:first-child { background: #1A5CFF; color: #fff; }
+  .hp-ask { background: #FFF7E6; color: #92400E; border: 2px solid #F59E0B !important; font-size: 20px !important; }
 </style>
 </head>
 <body>
@@ -3394,7 +3398,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-hand2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-hand3"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -6603,8 +6607,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var H = state.handPad; if (!H) return '';
     return '<div class="hp-ov"><div class="hp-box"><div class="hp-t">✍️ 손가락으로 크게 써 주세요</div><div class="hp-s">' + esc(H.label || "") + '</div>' +
       '<canvas id="handCanvas" width="1200" height="480"></canvas>' +
-      '<div class="hp-btns"><button class="hp-clr" onclick="App.handClear()">↺ 지우기</button><button class="hp-ok" onclick="App.handDone()">✓ 다 썼어요</button></div>' +
-      '<button class="hp-x" onclick="App.handClose()">취소</button>' + (H.busy ? '<div class="hp-busy">읽는 중이에요…</div>' : '') + '</div></div>';
+      (H.cands ? (H.cands.length ? '<div class="hp-ct">이 중에 맞는 걸 눌러 주세요</div><div class="hp-cands">' + H.cands.slice(0, 6).map(function (t, i) { return '<button onclick="App.handPick(' + i + ')">' + esc(t) + '</button>'; }).join('') + '</div>' : '<div class="hp-ct bad">글자를 못 읽었어요. 조금 더 크게, 또박또박 다시 써 주세요</div>') +
+        '<div class="hp-btns"><button class="hp-clr" onclick="App.handClear()">↺ 다시 쓰기</button><button class="hp-ask" onclick="App.handAsk()">🙋 복지관 선생님께 부탁하기</button></div>'
+      : '<div class="hp-btns"><button class="hp-clr" onclick="App.handClear()">↺ 지우기</button><button class="hp-ok" onclick="App.handDone()">✓ 다 썼어요</button></div>') +
+      '<button class="hp-x" onclick="App.handClose()">취소</button>' + (H.busy ? '<div class="hp-busy">글자를 읽는 중이에요…</div>' : '') + '</div></div>';
   }
   function bindHandPad() {
     var cv = document.getElementById("handCanvas"); if (!cv || cv._bound) return; cv._bound = true;
@@ -14952,19 +14958,38 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     },
     handOpen: function (k, label) { state.handPad = { k: k, label: label || "", strokes: [] }; render(); speakText("손가락으로 크게 써 주세요."); },
     handClose: function () { state.handPad = null; render(); },
-    handClear: function () { if (!state.handPad) return; state.handPad.strokes = []; var cv = document.getElementById("handCanvas"); if (cv) { cv._bound = false; bindHandPad(); } },
+    handClear: function () { if (!state.handPad) return; state.handPad.strokes = []; if (state.handPad.cands) { state.handPad.cands = null; render(); return; } var cv = document.getElementById("handCanvas"); if (cv) { cv._bound = false; bindHandPad(); } },
     handDone: async function () {
       var H = state.handPad; if (!H || !H.strokes.length) { showToast("먼저 손가락으로 써 주세요"); return; }
-      var cv = document.getElementById("handCanvas"), text = "";
-      // 1) 기기에 손글씨 인식 기능이 있으면 바로 글자로 바꿔요
+      var cands = []; H.busy = true; render();
+      // 1) 기기 안의 손글씨 인식 (있는 기기만)
       if (navigator.createHandwritingRecognizer) {
-        try { H.busy = true; render(); var rec = await navigator.createHandwritingRecognizer({ languages: ["ko"] }), dr = rec.startDrawing({ recognitionType: "text", inputType: "touch" });
+        try { var rec = await navigator.createHandwritingRecognizer({ languages: ["ko"] }), dr = rec.startDrawing({ recognitionType: "text", inputType: "touch" });
           H.strokes.forEach(function (s2) { var hs = new HandwritingStroke(); s2.forEach(function (p2) { hs.addPoint({ x: p2.x, y: p2.y, t: p2.t }); }); dr.addStroke(hs); });
-          var pr = await dr.getPrediction(); dr.clear(); if (pr && pr[0] && pr[0].text) text = String(pr[0].text).trim(); } catch (e) {}
-        H.busy = false;
+          var pr = await dr.getPrediction(); dr.clear(); (pr || []).forEach(function (x) { if (x && x.text && cands.indexOf(x.text.trim()) < 0) cands.push(x.text.trim()); }); } catch (e) {}
       }
-      if (text) { state.handPad = null; App.setField(H.k, text); render(); mirrorHelpState(true); showToast("'" + text + "'(으)로 적었어요. 틀리면 다시 써 주세요"); speakText(text + " 맞으시면 다음을 눌러주세요."); return; }
-      // 2) 인식 기능이 없으면 쓴 그림을 복지관 선생님께 보내서 대신 적어 드려요
+      // 2) 구글 손글씨 인식 (획 좌표만 보내요 · 그림·저장 없음)
+      if (!cands.length) {
+        try {
+          var t0 = H.strokes[0][0].t, ink = H.strokes.map(function (s2) { return [s2.map(function (p2) { return Math.round(p2.x); }), s2.map(function (p2) { return Math.round(p2.y); }), s2.map(function (p2) { return p2.t - t0; })]; });
+          var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 8000);
+          var res = await fetch("https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+            body: JSON.stringify({ options: "enable_pre_space", requests: [{ writing_guide: { writing_area_width: 1200, writing_area_height: 480 }, ink: ink, language: "ko" }] }) });
+          clearTimeout(tm); var js = await res.json();
+          if (js && js[0] === "SUCCESS" && js[1] && js[1][0] && js[1][0][1]) js[1][0][1].forEach(function (x) { x = String(x || "").trim(); if (x && cands.indexOf(x) < 0) cands.push(x); });
+        } catch (e) { console.warn("손글씨 인식 실패", e); }
+      }
+      if (!state.handPad) return; H.busy = false; H.cands = cands; render();
+      speakText(cands.length ? "이 중에 맞는 글자를 눌러 주세요." : "글자를 못 읽었어요. 다시 써 주세요.");
+    },
+    handPick: function (i) {
+      var H = state.handPad; if (!H || !H.cands || !H.cands[i]) return; var text = H.cands[i];
+      state.handPad = null; App.setField(H.k, text); render(); mirrorHelpState(true);
+      var el = document.getElementById("input-" + H.k); if (el) el.value = text;
+      showToast("'" + text + "'(으)로 적었어요"); speakText(text + ". 맞으시면 다음을 눌러주세요.");
+    },
+    handAsk: async function () {
+      var H = state.handPad, cv = document.getElementById("handCanvas"); if (!H) return;
       var sm = document.createElement("canvas"); sm.width = 600; sm.height = 240; var sg = sm.getContext("2d"); sg.fillStyle = "#fff"; sg.fillRect(0, 0, 600, 240); if (cv) sg.drawImage(cv, 0, 0, 600, 240);
       var hand = { k: H.k, label: H.label || "", img: sm.toDataURL("image/jpeg", 0.6), at: Date.now() };
       state.handPad = null; render();
