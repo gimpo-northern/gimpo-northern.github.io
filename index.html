@@ -3717,7 +3717,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-refund3"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-theme1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -4136,7 +4136,19 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     if (state.mode === "admin") render();
   });
 
-  onSnapshot(doc(db, "settings", "siteTheme"), function (sn) { try { applySiteTheme(sn.exists() ? (sn.data().t || "") : ""); } catch (e) {} }, function () {});
+  // 🎨 홈 테마: 마지막 테마를 이 기기에 기억해 두고 바로 입혀요 → 로그인 전·느린 인터넷에서도 흰 화면으로 안 보여요.
+  //    읽기가 막히면(로그인 전 등) 로그인 뒤 다시 연결해요. (2026-12-05)
+  try { var _sthLast = localStorage.getItem("siteThemeLast"); if (_sthLast) setTimeout(function () { try { if (!state.siteTheme) applySiteTheme(_sthLast); } catch (e) {} }, 0); } catch (e) {}
+  var _sthUnsub = null;
+  function sthListen() {
+    if (_sthUnsub) { try { _sthUnsub(); } catch (e) {} _sthUnsub = null; }
+    _sthUnsub = onSnapshot(doc(db, "settings", "siteTheme"), function (sn) {
+      var t = sn.exists() ? (sn.data().t || "") : ""; try { localStorage.setItem("siteThemeLast", t); } catch (e) {}
+      try { applySiteTheme(t); } catch (e) {}
+    }, function () { _sthUnsub = null; });
+  }
+  sthListen();
+  onAuthStateChanged(auth, function (u) { if (u) sthListen(); });
   onSnapshot(doc(db, "settings", "branding"), (snapshot) => {
     if (snapshot.exists()) {
       var data = snapshot.data();
