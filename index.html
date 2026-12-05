@@ -3398,6 +3398,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   .pst-thstrip button { flex: none; width: 104px; height: 78px; border-radius: 12px; border: 3px solid transparent; background-size: cover; background-position: center top; position: relative; cursor: pointer; scroll-snap-align: start; box-shadow: 0 2px 6px rgba(0,0,0,.12); padding: 0; }
   .pst-thstrip button.on { border-color: #111827; } .pst-thstrip button span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.9); font-size: 12px; font-weight: 800; padding: 3px 2px; border-radius: 0 0 9px 9px; color: #111827; }
   /* 🔤 포스터 글씨 꾸미기 */
+  .pst-page .pe.pe-ro { cursor: pointer; outline: none; } .pst-page .pe.pe-ro:focus { outline: none; }
   .pst-upbg { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 12px; border: 2px dashed #3B82F6; color: #1D4ED8; font-weight: 800; cursor: pointer; background: #EFF6FF; }
   .pst-upcur { margin-left: 10px; vertical-align: middle; border: 3px solid transparent; border-radius: 10px; padding: 0; background: #fff; cursor: pointer; display: inline-flex; flex-direction: column; overflow: hidden; } .pst-upcur.on { border-color: #111827; } .pst-upcur img { width: 90px; height: 110px; object-fit: cover; } .pst-upcur span { font-size: 11px; font-weight: 700; padding: 2px 4px; }
   .pst-page .pe.pe-sel { outline: 3px solid #3B82F6 !important; outline-offset: 1px; background-color: rgba(59,130,246,.14) !important; border-radius: 4px; }
@@ -3715,7 +3716,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-poster10"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-poster12"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -12723,7 +12724,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     while (box.children.length > slides.length) box.removeChild(box.lastChild);
     slides.forEach(function (sd, i) {
       var el = box.children[i]; if (!el || !el.classList.contains("mt-pv")) { el = document.createElement("div"); el.className = "mt-pv"; el.innerHTML = '<span></span><canvas></canvas>'; el.onclick = function () { App.meetJump(el.dataset.pk); }; el.ondblclick = function () { el.classList.toggle("big"); }; box.appendChild(el); }
-      var cv = el.querySelector("canvas"), sig = S + "|" + sd.bg + "|" + JSON.stringify(sd.ops.filter(function (o) { return o.t !== "img"; })) + "|" + sd.ops.filter(function (o) { return o.t === "img"; }).map(function (o) { return o.x + "," + o.y + "," + o.data.length; }).join(";");
+      var cv = el.querySelector("canvas"), sig = S + "|" + ((state.meetCfg || {}).font || "") + "|" + sd.bg + "|" + JSON.stringify(sd.ops.filter(function (o) { return o.t !== "img"; })) + "|" + sd.ops.filter(function (o) { return o.t === "img"; }).map(function (o) { return o.x + "," + o.y + "," + o.data.length; }).join(";");
       el.querySelector("span").textContent = (i + 1); el.dataset.pk = sd.pk || ""; el.title = "누르면 이 장의 칸으로 이동 · 두 번 누르면 크게";
       if (cv._sig === sig) return; cv._sig = sig;
       cv.width = Math.round(13.333 * S); cv.height = Math.round(7.5 * S); mtDrawSlide(cv.getContext("2d"), sd, S, cache);
@@ -18873,6 +18874,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var P = pstCfg(), v = P.f[k] !== undefined ? P.f[k] : def;
     return '<' + (tag || "span") + ' class="pe' + (cls ? ' ' + cls : '') + (P.f[k] !== undefined ? ' pe-mod' : '') + '" data-k="' + esc(k) + '"' + pstTsStyle(k) + ' contenteditable="true" spellcheck="false">' + esc(String(v == null ? "" : v)).replace(/\n/g, "<br>") + '</' + (tag || "span") + '>';
   }
+  // 꾸미기만 되는 글자 (숫자처럼 자동으로 바뀌는 칸 — 고치지는 않고 글씨체·색·크기만)
+  function pS(k, text, tag, cls) { return '<' + (tag || "span") + ' class="pe pe-ro' + (cls ? ' ' + cls : '') + '" data-k="' + esc(k) + '"' + pstTsStyle(k) + ' tabindex="0">' + esc(String(text == null ? "" : text)).replace(/\n/g, "<br>") + '</' + (tag || "span") + '>'; }
   function pstSaveField(k, v) {
     var P = pstCfg(); P.f[k] = v;
     clearTimeout(_pstSaveT); _pstSaveT = setTimeout(function () {
@@ -18881,7 +18884,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     }, 400);
   }
   document.addEventListener("focusout", function (e) {
-    var el = e.target && e.target.closest && e.target.closest(".pst-page .pe[data-k]"); if (!el) return;
+    var el = e.target && e.target.closest && e.target.closest(".pst-page .pe[data-k]"); if (!el || el.classList.contains("pe-ro")) return;
     var txt = el.innerText.replace(/ /g, " ").replace(/\n+$/, "");
     var P = pstCfg(); if (P.f[el.dataset.k] === txt) return;
     pstSaveField(el.dataset.k, txt); el.classList.add("pe-mod");
@@ -18906,7 +18909,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     bar.innerHTML = '<div class="ptb-r"><b>🔤 글씨 꾸미기' + (keys.length > 1 ? ' <span class="ptb-n">' + keys.length + '칸 한꺼번에</span>' : '') + '</b><select data-a="f">' + PST_FONTS.map(function (f) { return '<option value="' + f[0] + '"' + ((t.f || "") === f[0] ? ' selected' : '') + ' style="font-family:' + (f[2] || 'inherit') + '">' + f[1] + '</option>'; }).join('') + '</select>' +
       '<span class="ptb-sz"><button data-a="s-">가－</button><em>' + (t.s || 100) + '%</em><button data-a="s+">가＋</button></span><button data-a="b" class="' + (t.b === 1 ? 'on' : '') + '"><b>굵게</b></button>' +
       '<select data-a="fx">' + PST_FX.map(function (f) { return '<option value="' + f[0] + '"' + ((t.fx || "") === f[0] ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</select></div>' +
-      '<div class="ptb-r"><span class="ptb-l">색</span>' + PST_COLORS.map(function (c) { return '<button class="ptb-c' + (t.c === c ? ' on' : '') + '" data-a="c" data-v="' + c + '" style="background:' + c + '"></button>'; }).join('') + '<label class="ptb-cc" title="다른 색">🎨<input type="color" data-a="cc" value="' + (t.c || "#333333") + '"></label><button data-a="c" data-v="" class="ptb-def">기본색</button><button data-a="reset" class="ptb-def">↺ 처음대로</button>' + (keys.length > 1 ? '' : '<button data-a="all" class="ptb-def">이 모양 같은 글씨 전부에</button>') + '</div>' +
+      '<div class="ptb-r"><span class="ptb-l">색</span>' + PST_COLORS.map(function (c) { return '<button class="ptb-c' + (t.c === c ? ' on' : '') + '" data-a="c" data-v="' + c + '" style="background:' + c + '"></button>'; }).join('') + '<label class="ptb-cc" title="다른 색">🎨<input type="color" data-a="cc" value="' + (t.c || "#333333") + '"></label><button data-a="c" data-v="" class="ptb-def">기본색</button><button data-a="reset" class="ptb-def">↺ 처음대로</button><button data-a="close" class="ptb-def">✕ 다 했어요 (선택 풀기)</button>' + (keys.length > 1 ? '' : '<button data-a="all" class="ptb-def">이 모양 같은 글씨 전부에</button>') + '</div>' +
       '<div class="ptb-tip">💡 여러 칸을 한꺼번에: 글씨 위에서 <b>끌어서(드래그) 네모로 고르거나</b>, <b>Shift</b>를 누른 채 칸을 눌러요</div>';
     var r = el.getBoundingClientRect(), bw = Math.min(760, window.innerWidth - 16); bar.style.width = bw + "px"; bar.style.left = Math.max(8, Math.min(window.innerWidth - bw - 8, r.left)) + "px";
     var top = r.top - 130; bar.style.top = (top < 8 ? Math.min(r.bottom + 10, window.innerHeight - 150) : top) + "px";
@@ -18923,6 +18926,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     bar.querySelectorAll("[data-a]").forEach(function (b) {
       var a = b.dataset.a, ev = b.tagName === "SELECT" || b.type === "color" ? (b.type === "color" ? "input" : "change") : "click";
       b.addEventListener(ev, function () {
+        if (a === "close") { pstTxtBar(null); try { document.activeElement && document.activeElement.blur(); } catch (x) {} return; }
         if (a === "all") { var P = pstCfg(), ts = Object.assign({}, P.ts || {}), cls = (el.className.match(/pst-\w+/) || [])[0], n = 0; document.querySelectorAll(".pst-page .pe" + (cls ? "." + cls : "")).forEach(function (x) { if (x.dataset.k !== _pstTxtK) { ts[x.dataset.k] = Object.assign({}, t); n++; } }); P.ts = ts; _fsSetDoc(doc(db, "settings", "posterCfg"), { ts: ts }, { merge: true }); render(); showToast(n ? "같은 종류 글씨 " + n + "곳에 똑같이 넣었어요" : "같은 종류 글씨가 없어요"); return; }
         var bOn = t.b === 1, v = b.value, dv = b.dataset.v;
         apply(function (o) {
@@ -18954,8 +18958,12 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       box.style.left = Math.min(st.x, e.clientX) + "px"; box.style.top = Math.min(st.y, e.clientY) + "px"; box.style.width = Math.abs(e.clientX - st.x) + "px"; box.style.height = Math.abs(e.clientY - st.y) + "px";
       pstSelSet(hits(st.page, st.x, st.y, e.clientX, e.clientY));
     }, true);
+    var endDrag = function () { st = null; if (box) { box.remove(); box = null; } document.querySelectorAll(".pst-selbox").forEach(function (b) { b.remove(); }); };
+    document.addEventListener("pointercancel", endDrag, true); window.addEventListener("blur", endDrag); document.addEventListener("dragend", endDrag, true);
+    document.addEventListener("dragstart", function (e) { if (st || (e.target && e.target.closest && e.target.closest(".pst-page"))) { e.preventDefault(); } }, true);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && (_pstSel.length || document.getElementById("pstTxtBar"))) { endDrag(); pstTxtBar(null); } }, true);
     document.addEventListener("pointerup", function (e) {
-      if (!st) return; var was = st.on; st = null; if (box) { box.remove(); box = null; } if (!was) return;
+      if (!st) { document.querySelectorAll(".pst-selbox").forEach(function (b) { b.remove(); }); return; } var was = st.on; st = null; if (box) { box.remove(); box = null; } document.querySelectorAll(".pst-selbox").forEach(function (b) { b.remove(); }); if (!was) return;
       if (_pstSel.length) { var f = document.querySelector('.pst-page .pe[data-k="' + _pstSel[0].replace(/"/g, '\\"') + '"]'); if (f) pstTxtBar(f); showToast(_pstSel.length + "칸을 골랐어요 — 위 막대로 한꺼번에 바꿔요"); }
     }, true);
   })();
@@ -19295,18 +19303,18 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
   function pstExtraPage() {
     var yr = pstYear(), se = pstSeason(), L = pstOpenSeats();
-    var tbl = '<table class="pst-prog"><tr><th>과목</th><th>요일·시간</th><th>장소</th><th>정원</th><th>남은 자리</th></tr>' +
-      (L.map(function (x) { return '<tr><td class="nm">' + esc(x.c.name) + '</td><td>' + esc(slotText(x.c)) + '</td><td>' + esc(x.c.location || "") + '</td><td>' + x.cap + '명</td><td><b class="pst-left">' + x.left + '석</b></td></tr>'; }).join('') || '<tr><td colspan="5">남은 자리가 있는 과목이 없어요</td></tr>') + '</table>';
+    var tbl = '<table class="pst-prog"><tr><th>' + pE("x.h1", "과목") + '</th><th>' + pE("x.h2", "요일·시간") + '</th><th>' + pE("x.h3", "장소") + '</th><th>' + pE("x.h4", "정원") + '</th><th>' + pE("x.h5", "남은 자리") + '</th></tr>' +
+      (L.map(function (x) { var k = "x.r." + x.c.id + "."; return '<tr><td class="nm">' + pS(k + "n", x.c.name) + '</td><td>' + pS(k + "t", slotText(x.c)) + '</td><td>' + pS(k + "l", x.c.location || "") + '</td><td>' + pS(k + "c", x.cap + "명") + '</td><td><b class="pst-left">' + pS(k + "s", x.left + "석") + '</b></td></tr>'; }).join('') || '<tr><td colspan="5">남은 자리가 있는 과목이 없어요</td></tr>') + '</table>';
     return pstPage("extra", '<div class="pst-head sm">' + pE("x.eye", yr + "년도 " + se + " 평생교육·취미여가", "div", "pst-eye") + pE("x.title", "추가모집 안내", "div", "pst-t1 ti") + pstIco("mega", "hi") + '</div>' +
       '<div class="pst-info">' + pE("x.when", "접수기간 : 12월 29일(화) ~ 1월 6일(수) 10:00~16:00", "div") + pE("x.how", "접수방법 : 2층 안내데스크 방문 (선착순 접수)", "div") + pE("x.tel", "문의 : 031)984-0108", "div") + '</div>' +
       '<div class="pst-xt" style="--fs:' + (L.length > 30 ? 9.2 : L.length > 22 ? 10.5 : 12.5) + 'px">' + tbl + '</div>' + pE("x.note", "※ 추가등록은 정원미달 과목에 한해 선착순으로 진행됩니다.\n※ 남은 자리는 게시 시점 기준이며, 마감될 수 있어요.", "div", "pst-fine") + pstFoot());
   }
   function pstExtraCard(x) {
-    var P = pstCfg();
-    return pstPage("xc_" + x.c.id, '<div class="pst-xc">' + pstIco("mega", "xci") + '<div class="pst-eye">' + esc(pstYear() + "년도 " + pstSeason()) + ' 추가모집</div><div class="pst-xc-name">' + esc(x.c.name) + '</div>' +
-      '<div class="pst-xc-left">남은 자리 <b>' + x.left + '</b>석</div>' +
-      '<div class="pst-xc-rows"><div><span>요일·시간</span><b>' + esc(slotText(x.c)) + '</b></div><div><span>장소</span><b>' + esc(x.c.location || "-") + '</b></div><div><span>개강일</span><b>' + esc(pstMD(x.c.classStartDate || (state.termCfg || {}).classStart, true) || "-") + '</b></div><div><span>수강료</span><b>' + (feeOf(x.c) ? feeOf(x.c).toLocaleString("ko-KR") + "원" : "무료") + '</b></div></div>' +
-      '<div class="pst-xc-how">' + esc(P.f["x.when"] || "접수기간 : 12월 29일(화) ~ 1월 6일(수) 10:00~16:00") + '<br>' + esc(P.f["x.how"] || "접수방법 : 2층 안내데스크 방문 (선착순 접수)") + '<br>' + esc(P.f["x.tel"] || "문의 : 031)984-0108") + '</div></div>' + pstFoot(), "xcard");
+    var k = "xc." + x.c.id + ".";
+    return pstPage("xc_" + x.c.id, '<div class="pst-xc">' + pstIco("mega", "xci") + pE("xc.eye", pstYear() + "년도 " + pstSeason() + " 추가모집", "div", "pst-eye") + pS(k + "name", x.c.name, "div", "pst-xc-name") +
+      '<div class="pst-xc-left">' + pE("xc.lt", "남은 자리") + ' <b>' + pS(k + "left", x.left) + '</b>' + pE("xc.seat", "석") + '</div>' +
+      '<div class="pst-xc-rows"><div>' + pE("xc.k1", "요일·시간", "span") + pS(k + "t", slotText(x.c), "b") + '</div><div>' + pE("xc.k2", "장소", "span") + pS(k + "l", x.c.location || "-", "b") + '</div><div>' + pE("xc.k3", "개강일", "span") + pS(k + "d", pstMD(x.c.classStartDate || (state.termCfg || {}).classStart, true) || "-", "b") + '</div><div>' + pE("xc.k4", "수강료", "span") + pS(k + "f", feeOf(x.c) ? feeOf(x.c).toLocaleString("ko-KR") + "원" : "무료", "b") + '</div></div>' +
+      '<div class="pst-xc-how">' + pE("x.when", "접수기간 : 12월 29일(화) ~ 1월 6일(수) 10:00~16:00", "div") + pE("x.how", "접수방법 : 2층 안내데스크 방문 (선착순 접수)", "div") + pE("x.tel", "문의 : 031)984-0108", "div") + '</div></div>' + pstFoot(), "xcard");
   }
   // ---------- 화면 ----------
   function renderPosterTab() {
