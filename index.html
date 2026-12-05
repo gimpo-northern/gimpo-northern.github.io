@@ -3723,7 +3723,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-login1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-win1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -9683,6 +9683,20 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     close: ["lottery", "waitlist"], announce: ["announce"], pay: ["payment", "fees", "ledger"], start: ["attendstats", "care", "members", "history"], mid: ["refunds", "waitlist"],
     eval: ["stats", "terms", "certs", "instructors", "meeting"], end: ["demand", "term", "backup"] };
   // 🎨 홈 테마 (최고관리자가 바꾸면 모든 직원 화면에 같이 바뀌어요 · settings/siteTheme)
+
+  // 🖥 윈도우 화면 보정 — 맥(레티나)에서는 잘 보이는 아주 연한 색이 윈도우 모니터에서는 하얗게 날아가 보여요.
+  //    윈도우에서만 연한 회색·파스텔 바탕과 흐린 글씨를 한 단계 진하게 바꿔요. (맥은 그대로)
+  var IS_WIN = /Windows/i.test(navigator.userAgent || "") || /Win/i.test((navigator.userAgentData && navigator.userAgentData.platform) || "");
+  (function winColorFix() {
+    if (!IS_WIN) return;
+    try { document.documentElement.classList.add("os-win"); } catch (e) {}
+    var MAP = { "#F4F4F4": "#E6E7EB", "#F5F5F7": "#E9EAEF", "#ECECF0": "#D6D8DF", "#F9FAFB": "#EEF0F3", "#F8FAFC": "#EBF0F6", "#FAFBFC": "#EFF1F4", "#F3F4F6": "#E4E6EB",
+      "#F2F2F2": "#E3E3E6", "#F6F7F9": "#E9EBEF", "#F5F6F8": "#E8EAEE", "#F7F8FA": "#EAECF0", "#FAFAFA": "#EFEFF1", "#F1F1F1": "#E2E2E5", "#E5E7EB": "#D3D6DC",
+      "#9CA3AF": "#6F7785", "#8A8A96": "#636370",
+      "#E9EAEC": "#DCDEE3", "#ECEDEF": "#DFE1E6", "#EEEFF1": "#E2E4E9", "#DCE5F5": "#C7D6F0", "#EFE4D6": "#E7D3BB", "#FBE4CF": "#F6D0AE", "#F9D9DE": "#F2C0C9", "#DADCE0": "#C9CCD2", "#DCDEE2": "#CBCED4" };
+    var re = new RegExp("(" + Object.keys(MAP).map(function (k) { return k.replace("#", "#"); }).join("|") + ")(?![0-9A-Fa-f])", "gi");
+    document.querySelectorAll("style").forEach(function (st) { var t = st.textContent; if (!t || t.length < 50) return; var n = t.replace(re, function (m) { return MAP[m.toUpperCase()] || m; }); if (n !== t) st.textContent = n; });
+  })();
   var SITE_THEMES = [
     { id: "", name: "기본", emo: "⚪", bg: "#FFFFFF", hero: "", ink: "#000000", ac: "#1A5CFF" },
     { id: "forest", name: "숲속 산책", emo: "🌿", bg: "#F3F8F2", hero: "linear-gradient(135deg,#DDF0DA,#F6FBF2)", ink: "#1E4D3A", ac: "#2F8F5B", deco: "🌿🍃" },
@@ -9707,7 +9721,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     SITE_THEMES.forEach(function (x) { if (x.id) document.body.classList.remove("sth-" + x.id); }); document.body.classList.toggle("sth", !!T.id); if (T.id) document.body.classList.add("sth-" + T.id);
     if (!T.id) { el.textContent = ""; return; }
     var PH = sthPhoto(T.id);
-    var c = 'body.sth .adm2, body.sth .admin-root, body.sth .ss-gnb { background-color: ' + T.bg + ' !important; }' +
+    var WBG = { forest: "#E2EEDF", ocean: "#DFEBF7", sunset: "#FAE6D6", blossom: "#FAE0E9", summer: "#FAF0C8", autumn: "#F7E4CC", xmas: "#E0EAF5", night: "#DFE1EC" };
+    var c = 'body.sth .adm2, body.sth .admin-root, body.sth .ss-gnb { background-color: ' + (IS_WIN && WBG[T.id] ? WBG[T.id] : T.bg) + ' !important; }' +
       (PH ? 'body.sth .sh-hero { background: ' + T.ink + ' !important; position: relative; overflow: hidden; isolation: isolate; min-height: clamp(300px, 27vw, 440px); box-shadow: 0 20px 44px rgba(0,0,0,.18); }' +
         'body.sth .sh-hero > * { position: relative; z-index: 2; }' +
         /* 뒤: 같은 사진을 흐리게 꽉 채움 / 앞: 사진 전체가 잘리지 않게 오른쪽에 */
