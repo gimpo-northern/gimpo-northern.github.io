@@ -2649,6 +2649,12 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   .pst-ptitle { position: relative; } .pst-ch-in { position: absolute; right: 4px; bottom: -2px; height: 62px; z-index: 3; filter: drop-shadow(0 3px 4px rgba(0,0,0,.15)); }
   .pd10 .pst-ch.c-main, .pd10 .pst-ch.c-info, .pd10 .pst-ch.c-ann { right: 40px; top: 32px; } .pd10 .pst-ch.c-time, .pd10 .pst-ch.c-prog { top: 26px; }
   .pd3 .pst-head, .pd7 .pst-head { position: relative; }
+  /* 🎨 기본 테마 대비 올리기 — 밝은 모니터에서 연회색이 하얗게 날아가 보이지 않게 (2026-12-05) */
+  body:not(.sth) .sh-hero { background: radial-gradient(90% 120% at 85% 15%, #DCE5F5 0%, rgba(220,229,245,0) 60%), radial-gradient(70% 90% at 10% 100%, #EFE4D6 0%, rgba(239,228,214,0) 60%), #E9EAEC; box-shadow: inset 0 0 0 1px #DADCE0; }
+  body:not(.sth) .sh-vis { background: #ECEDEF; box-shadow: inset 0 0 0 1px #DCDEE2; }
+  body:not(.sth) .sh-card.zero .sh-vis { background: #EEEFF1; box-shadow: inset 0 0 0 1px #E0E2E6; }
+  body:not(.sth) .sh-card.warn .sh-vis { background: #FBE4CF; box-shadow: inset 0 0 0 1px #F0CFAF; }
+  body:not(.sth) .sh-card.alert .sh-vis { background: #F9D9DE; box-shadow: inset 0 0 0 1px #EDBDC5; }
   /* ↔ 화면 크기에 맞춰 줄어들기 (가로 스크롤 없이) — 2026-12-05 */
   .sh-row { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); overflow: visible; scroll-snap-type: none; gap: clamp(10px, 1.4vw, 16px); }
   .sh-vis { border-radius: clamp(14px, 1.8vw, 22px); margin-bottom: clamp(8px, 1vw, 14px); }
@@ -3717,7 +3723,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-theme1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-theme2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
