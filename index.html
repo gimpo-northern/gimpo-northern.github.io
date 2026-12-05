@@ -3361,6 +3361,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   .pst-thg .th-img .pst-t1 { font-size: 25px; text-align: center; line-height: 1.15; word-break: keep-all; }
   .pst-thg b { display: block; padding: 8px 10px 4px; font-size: 14px; }
   .pst-thg .th-sw { display: flex; gap: 3px; padding: 0 10px 10px; } .pst-thg .th-sw i { width: 18px; height: 10px; border-radius: 3px; }
+  .pst-threl { margin: 8px 0 10px; } .pst-thhd { font-weight: 900; font-size: 16px; margin-bottom: 8px; } .pst-thhd small { font-weight: 600; color: #6B7280; font-size: 12.5px; margin-left: 6px; }
+  .pst-thstrip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+  .pst-thstrip button { flex: none; width: 104px; height: 78px; border-radius: 12px; border: 3px solid transparent; background-size: cover; background-position: center top; position: relative; cursor: pointer; scroll-snap-align: start; box-shadow: 0 2px 6px rgba(0,0,0,.12); padding: 0; }
+  .pst-thstrip button.on { border-color: #111827; } .pst-thstrip button span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.9); font-size: 12px; font-weight: 800; padding: 3px 2px; border-radius: 0 0 9px 9px; color: #111827; }
   /* 🔤 포스터 글씨 꾸미기 */
   .pst-page[style*="--pf"], .pst-page[style*="--pf"] .pst-in * { font-family: var(--pf) !important; }
   .ptb { position: fixed; z-index: 9500; background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.22); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-family: Pretendard, sans-serif; }
@@ -3673,7 +3677,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-05-meet32"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-05-morph1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -9601,7 +9605,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   // 📷 실사 사진 테마 (Unsplash 무료 라이선스 — 상업 이용 가능 · 출처 표기 의무 없음)
   var SITE_THEME_PHOTO = { forest: "photo-1425913397330-cf8af2ff40a1", ocean: "photo-1507525428034-b723cf961d3e", sunset: "photo-1569302911021-297d2362e3d3", blossom: "photo-1586789821310-3c0941c56a4f",
     summer: "photo-1598920710727-e6c74781538c", autumn: "photo-1543078000-04cf3153e032", xmas: "photo-1529973625058-a665431328fb", night: "photo-1549194400-06e6874c2fd1" };
-  function sthPhoto(id, w) { var p = SITE_THEME_PHOTO[id]; return p ? "https://images.unsplash.com/" + p + "?auto=format&fit=crop&crop=entropy&w=" + (w || 1800) + "&h=" + Math.round((w || 1800) * 9 / 16) + "&q=82" : ""; }
+  function sthPhoto(id, w) { var p = SITE_THEME_PHOTO[id]; return p ? "https://images.unsplash.com/" + p + "?auto=format&fit=crop&crop=entropy&w=" + (w || 1800) + "&h=" + Math.round((w || 1800) * (w && w < 800 ? 0.75 : 0.3)) + "&q=82" : ""; }
   var SITE_THEME_HQ = null, _sthHqTried = false;
   function loadThemeHq(id) { if (_sthHqTried) return; _sthHqTried = true; assetFetch("theme").then(function (j) { SITE_THEME_HQ = j; applySiteTheme(state.siteTheme || id); }).catch(function () {}); }
   function applySiteTheme(id) {
@@ -9614,9 +9618,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       (PH ? 'body.sth .sh-hero { background: ' + T.ink + ' !important; position: relative; overflow: hidden; isolation: isolate; min-height: clamp(300px, 27vw, 440px); box-shadow: 0 20px 44px rgba(0,0,0,.18); }' +
         'body.sth .sh-hero > * { position: relative; z-index: 2; }' +
         /* 뒤: 같은 사진을 흐리게 꽉 채움 / 앞: 사진 전체가 잘리지 않게 오른쪽에 */
-        'body.sth .sh-hero::before { content: ""; display: block !important; position: absolute; inset: -40px; z-index: 0; background: url(' + PH + ') center / cover no-repeat; filter: blur(30px) brightness(.62) saturate(1.25); transform: none; width: auto; height: auto; opacity: 1; animation: none; }' +
-        'body.sth .sh-hero::after { content: ""; display: block !important; position: absolute; top: 0; right: 0; bottom: 0; left: auto; z-index: 1; width: 78%; height: 100%; border-radius: 0; background: url(' + PH + ') right center / contain no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 18%, #000 52%); mask-image: linear-gradient(90deg, transparent 0%, transparent 18%, #000 52%); opacity: 1; filter: none; animation: none; }' +
-        '@media (max-width: 760px) { body.sth .sh-hero::after { max-width: 100%; opacity: .55; } }' +
+        'body.sth .sh-hero::before { content: ""; display: block !important; position: absolute; inset: 0; z-index: 0; width: auto; height: auto; transform: none; opacity: 1; animation: none; filter: none; background: linear-gradient(90deg, rgba(10,14,22,.78) 0%, rgba(10,14,22,.55) 32%, rgba(10,14,22,.12) 62%, rgba(10,14,22,0) 100%), url(' + PH + ') center 45% / cover no-repeat; }' +
+        'body.sth .sh-hero::after { display: none !important; }' +
+        
         'body.sth .sh-hero-r { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 22px; padding: 14px 20px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }' +
         'body.sth .sh-hero h1 { text-shadow: 0 2px 14px rgba(0,0,0,.35); }' : '') +
       (PH ? '' : (function () { if (T.id) loadThemeHq(T.id); var G = (SITE_THEME_HQ && SITE_THEME_HQ[T.id]) || SITE_THEME_IMG[T.id] || {}, B = (function (b) { var v = String(b || "255,255,255").split(",").map(Number); return T.dark ? v.join(",") : v.map(function (x) { return Math.round(x * .16 + 255 * .84); }).join(","); })(G.base), fade = 'linear-gradient(90deg, rgba(' + B + ',1) 0%, rgba(' + B + ',.96) 34%, rgba(' + B + ',.55) 50%, rgba(' + B + ',0) 64%)';
@@ -13650,6 +13654,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     }
     function end() { drawing = false; mirrorHelpState(); }
 
+    if (canvas._sigBound) return; canvas._sigBound = true;
     canvas.addEventListener("mousedown", start);
     canvas.addEventListener("mousemove", move);
     canvas.addEventListener("mouseup", end);
@@ -13679,10 +13684,82 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   document.addEventListener("input", function (e) { var t = e.target; if (t && (t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && /^(text|search|)$/.test(t.type || "")))) window._typingAt = Date.now(); }, true);
   function _typingNow() { var ae = document.activeElement; return ae && (ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && /^(text|search|)$/.test(ae.type || ""))) && Date.now() - (window._typingAt || 0) < 800; }
   ["wheel", "touchmove", "keydown"].forEach(function (ev) { window.addEventListener(ev, function () { window._userScrolledAt = Date.now(); }, { passive: true }); });
+  window.addEventListener("scroll", function () { window._scrollAt = Date.now(); }, { passive: true });
+  ["pointerdown", "keydown", "input", "change"].forEach(function (ev) { window.addEventListener(ev, function () { window._userActAt = Date.now(); }, true); });
+
+  // ================= 🧩 바뀐 부분만 고치기 (화면 깜빡임·튐 방지) =================
+  // 지난번에 그린 HTML(O)과 이번 HTML(N)을 비교해서, 같은 곳은 그대로 두고 바뀐 곳만 고쳐요.
+  // 그린 뒤 스크립트가 순서를 바꾼 곳(표 정렬·도구 막대 등)은 통째로 새로 그려서 안전하게 처리해요.
+  var _mx = { tpl: null, changed: new Set(), obs: null };
+  function _mxWatch(app) {
+    if (_mx.obs || !window.MutationObserver) return;
+    _mx.obs = new MutationObserver(function (recs) { recs.forEach(function (r) { if (r.type === "childList") _mx.changed.add(r.target); }); });
+    _mx.obs.observe(app, { childList: true, subtree: true });
+  }
+  function _mxFlush() { if (_mx.obs) _mx.obs.takeRecords().forEach(function (r) { if (r.type === "childList") _mx.changed.add(r.target); }); }
+  function _mxResetCtl(root) {
+    var list = root.matches && root.matches("input,textarea,select") ? [root] : [];
+    if (root.querySelectorAll) list = list.concat(Array.prototype.slice.call(root.querySelectorAll("input,textarea,select")));
+    list.forEach(function (el) {
+      try {
+        if (el.tagName === "SELECT") { var idx = -1; Array.prototype.forEach.call(el.options, function (o, i) { if (o.defaultSelected) idx = i; }); if (!el.multiple) { if (el.selectedIndex !== (idx < 0 ? 0 : idx)) el.selectedIndex = idx < 0 ? 0 : idx; } else Array.prototype.forEach.call(el.options, function (o) { o.selected = o.defaultSelected; }); }
+        else if (el.type === "checkbox" || el.type === "radio") { if (el.checked !== el.defaultChecked) el.checked = el.defaultChecked; }
+        else if (el.type !== "file" && el.value !== el.defaultValue) el.value = el.defaultValue;
+      } catch (e) {}
+    });
+  }
+  function _mxPatch(L, O, N) {
+    // 같은 내용 → 그대로 둠 (입력칸 값만 처음 상태로)
+    if (O.isEqualNode(N)) { if (L.nodeType === 1 && !_mx.changed.has(L)) _mxResetCtl(L); return; }
+    var rep = function () { L.parentNode.replaceChild(document.importNode(N, true), L); };
+    if (L.nodeType !== O.nodeType || O.nodeType !== N.nodeType) return rep();
+    if (N.nodeType === 3 || N.nodeType === 8) { if (L.nodeValue !== N.nodeValue) L.nodeValue = N.nodeValue; return; }
+    if (N.nodeType !== 1 || L.nodeName !== O.nodeName || O.nodeName !== N.nodeName) return rep();
+    // 그린 뒤 스크립트가 손댄 곳 · 정렬 표 · 그림판은 통째로 새로
+    if (L.isContentEditable && L.contains(document.activeElement)) return; // 지금 고치는 글자는 건드리지 않음
+    if (_mx.changed.has(L) || (L.tagName === "TABLE" && L.dataset && L.dataset.enh) || N.tagName === "CANVAS") return rep();
+    if (L.childNodes.length !== O.childNodes.length) return rep();
+    // 속성: 지난번 → 이번 차이만 적용 (스크립트가 붙인 속성은 그대로)
+    var i, a;
+    for (i = 0; i < N.attributes.length; i++) { a = N.attributes[i]; if (O.getAttribute(a.name) !== a.value) L.setAttribute(a.name, a.value); }
+    for (i = 0; i < O.attributes.length; i++) { a = O.attributes[i]; if (!N.hasAttribute(a.name)) L.removeAttribute(a.name); }
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(L.tagName)) {
+      if (L.tagName === "TEXTAREA") { if (O.textContent !== N.textContent) { L.textContent = N.textContent; } _mxResetCtl(L); return; }
+      if (L.tagName === "INPUT") { _mxResetCtl(L); return; }
+    }
+    var lc = Array.prototype.slice.call(L.childNodes), oc = O.childNodes, nc = N.childNodes, n = Math.min(oc.length, nc.length);
+    for (i = 0; i < n; i++) _mxPatch(lc[i], oc[i], nc[i]);
+    for (i = n; i < nc.length; i++) L.appendChild(document.importNode(nc[i], true));
+    for (i = n; i < lc.length; i++) if (lc[i].parentNode === L) L.removeChild(lc[i]);
+    if (L.tagName === "SELECT") _mxResetCtl(L);
+  }
+  // app 안을 html로 바꿔요. fresh=true면 통째로 새로 그림
+  function _mxSet(app, html, fresh) {
+    var t = document.createElement("template"); t.innerHTML = html;
+    _mxWatch(app); _mxFlush();
+    var ok = false;
+    if (!fresh && _mx.tpl && !_mx.changed.has(app) && app.childNodes.length === _mx.tpl.content.childNodes.length) {
+      try {
+        var lc = Array.prototype.slice.call(app.childNodes), oc = _mx.tpl.content.childNodes, nc = t.content.childNodes, n = Math.min(oc.length, nc.length), i;
+        for (i = 0; i < n; i++) _mxPatch(lc[i], oc[i], nc[i]);
+        for (i = n; i < nc.length; i++) app.appendChild(document.importNode(nc[i], true));
+        for (i = n; i < lc.length; i++) if (lc[i].parentNode === app) app.removeChild(lc[i]);
+        ok = true;
+      } catch (e) { console.warn("morph 실패 → 통째로 다시 그림", e); }
+    }
+    if (!ok) app.innerHTML = html;
+    _mx.tpl = t; if (_mx.obs) _mx.obs.takeRecords(); _mx.changed.clear();
+  }
   function render() {
     if ((window._imeComposing && Date.now() - (window._imeAt || 0) < 8000) || _typingNow()) {
       window._renderPending = true; clearTimeout(window._renderRetry);
       window._renderRetry = setTimeout(function () { if (window._renderPending && !_typingNow() && !window._imeComposing) { window._renderPending = false; render(); } else if (window._renderPending) render(); }, 850);
+      return;
+    }
+    // 스크롤하는 중에는 새로 그리지 않고, 멈춘 뒤에 그려요 (화면이 튀거나 위로 올라가는 것 방지)
+    if (Date.now() - (window._scrollAt || 0) < 450 && Date.now() - (window._userActAt || 0) > 600) {
+      window._renderPending = true; clearTimeout(window._renderScrollT);
+      window._renderScrollT = setTimeout(function () { if (window._renderPending) render(); }, 500);
       return;
     }
     try { document.body.classList.remove("tv-open"); } catch (e) {}
@@ -13755,7 +13832,14 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     // 같은 화면을 다시 그릴 때: 그리는 동안 높이가 잠깐 줄어 화면이 위로 끌려가지 않게 높이를 붙잡아 두고, 보던 위치로 되돌려요
     if (_sameView && _winY > 0) { _appEl.style.minHeight = _appEl.offsetHeight + "px"; clearTimeout(window._appMinT); window._appMinT = setTimeout(function () { _appEl.style.minHeight = ""; }, 1500); }
     else if (!_sameView) _appEl.style.minHeight = "";
-    _appEl.innerHTML = html;
+    // 내용이 그대로면(동기화 시각만 바뀐 경우 포함) 다시 그리지 않아요 → 깜빡임 없음
+    var _norm = html.replace(/마지막 동기화 [^<]*/, ""), _bg = Date.now() - (window._userActAt || 0) > 1500;
+    if (_sameView && _bg && window._lastAppNorm === _norm && _appEl.firstChild) {
+      var _sb = _appEl.querySelector(".sb-i"); if (_sb && /마지막 동기화/.test(_sb.textContent)) _sb.textContent = "마지막 동기화 " + (state.lastSync ? hhmm(state.lastSync) : "-");
+      _appEl.style.minHeight = ""; return;
+    }
+    window._lastAppNorm = _norm;
+    _mxSet(_appEl, html, !_sameView);
     if (!_sameView && state.mode !== "admin" && _winY > 0) window.scrollTo(0, 0);
     if (document.body.classList.contains("kz-q")) { var _bb = document.querySelector(".bottom-bar"); if (_bb) document.body.style.setProperty("--ez-bar", _bb.offsetHeight + "px"); window.scrollTo(0, 0); }
     if (_sameView && _winY > 0) {
@@ -18943,10 +19027,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   function pstPage(id, inner, extraCls) {
     var P = pstCfg(), img = (state.pstImgs || {})[id];
     var H = P.hide || {}, mvd = function (key, html) { if (H[key]) return ""; return html.replace(/^<(\w+) class="/, '<$1 data-mv="' + key + '"' + pstMvStyle(key) + ' class="'); };
-    var scene = P.bg ? "" : pstScene(/pst-head (sm|xs)/.test(inner)), sm = scene.match(/^(<div class="pst-bgs[^>]*><\/div>)([\s\S]*)$/);
+    var scene = "", sm = scene.match(/^(<div class="pst-bgs[^>]*><\/div>)([\s\S]*)$/);
     if (sm) scene = sm[1] + mvd(id + ":scene", sm[2]);
-    return '<div class="pst-page pd' + (P.design || 1) + ' ' + (pstSeason() === "하반기" ? "ss-h" : "ss-s") + (pstTheme() ? ' pth tfx-' + pstTheme().fx : '') + (extraCls ? ' ' + extraCls : '') + (!img ? ' has-ch' : '') + (P.bg ? ' has-bgimg' : '') + ((state.pstUi || {}).move ? ' pst-moving' : '') + '" data-page="' + id + '" style="' + pstVars() + '">' + pstBgHtml() + (P.bg ? '' : pstDeco()) +
-      (img ? mvd(id + ":img", '<img class="pst-img" src="' + img + '" alt="">') : scene + pstChars(id).split(/(?=<img )/).map(function (h, i) { return h ? mvd(id + ":ch" + i, h) : ""; }).join("")) + pstItemsHtml(id) + '<div class="pst-in">' + inner + '</div></div>';
+    return '<div class="pst-page pd' + (P.design || 1) + ' ' + (pstSeason() === "하반기" ? "ss-h" : "ss-s") + (pstTheme() ? ' pth tfx-' + pstTheme().fx : '') + (extraCls ? ' ' + extraCls : '') + '' + (P.bg ? ' has-bgimg' : '') + ((state.pstUi || {}).move ? ' pst-moving' : '') + '" data-page="' + id + '" style="' + pstVars() + '">' + pstBgHtml() +
+      (img ? mvd(id + ":img", '<img class="pst-img" src="' + img + '" alt="">') : '') + pstItemsHtml(id) + '<div class="pst-in">' + inner + '</div></div>';
   }
   function pstOrg() { return (state.branding && state.branding.name) || "김포시북부노인복지관"; }
   function pstFoot() {
@@ -19145,6 +19229,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       '<span class="pst-lb" style="margin-left:14px;">계절 그림</span>' + [["", "자동"], ["봄", "🌸 봄"], ["여름", "🌻 여름"], ["가을", "🍁 가을"], ["겨울", "⛄ 겨울"]].map(function (x) { return '<button class="pst-chip' + ((P.scene || "") === x[0] ? ' on' : '') + '" onclick="App.pstSet(\'scene\', \'' + x[0] + '\')"' + (x[0] ? '' : ' title="상반기=겨울, 하반기=가을"') + '>' + x[1] + '</button>'; }).join('') +
 
       '<span class="pst-lb" style="margin-left:14px;">디자인</span><div class="pst-designs">' + PST_DESIGNS.map(function (x) { return '<button class="pst-dz pd' + x.id + (d === x.id ? ' on' : '') + '" style="' + (function () { var S = PST_SEASON[se], a = S.pal[(x.id - 1) % 4], b = S.pal[x.id % 4]; return "--c1:" + a[0] + ";--c2:" + a[1] + ";--d1:" + b[0]; })() + '" onclick="App.pstSet(\'design\', ' + x.id + ')" title="' + esc(x.name) + '"><i></i><span>' + x.id + '. ' + esc(x.name) + '</span></button>'; }).join('') + '</div></div>' +
+      (function () { if (!PST_A.idx && !PST_A.idxErr && !PST_A._idxAsk) { PST_A._idxAsk = 1; pstLoadIdx(function () { render(); }); } var th = {}; ((PST_A.idx || {}).bg || []).forEach(function (b) { th[b.id] = b.th; }); var cur = P.theme || "";
+        return '<div class="pst-threl"><div class="pst-thhd">🎨 포스터 테마 30가지 <small>누르면 배경 · 색 · 제목 글씨가 한 번에 바뀌어요</small></div><div class="pst-thstrip">' + PST_THEMES.map(function (t) { return '<button class="' + (cur === t.id ? 'on' : '') + '" onclick="App.pstThemeSet(\'' + t.id + '\')" style="' + (th[t.bg] ? 'background-image:url(' + th[t.bg] + ')' : 'background:' + t.pal[0][1]) + '"><span>' + esc(t.n) + '</span></button>'; }).join('') + '</div></div>'; })() +
       '<div class="pst-row pst-row2"><button class="pst-big pst-thbtn" onclick="App.pstPickTheme()">🎨 포스터 테마 30가지' + (pstTheme() ? ' <small>' + esc(pstTheme().n) + '</small>' : '') + '</button>' + (pstTheme() ? '<button class="pst-chip" onclick="App.pstThemeOff()">테마 빼기</button>' : '') + '<button class="pst-big" onclick="App.pstPickBg()">🏞 배경 고르기' + (P.bg ? ' <small>' + esc(P.bg) + '</small>' : '') + '</button>' +
         (P.bg ? '<label class="pst-fade">배경 흐리게 <input type="range" min="0" max="80" step="5" value="' + (P.bgFade == null ? 25 : P.bgFade) + '" onchange="App.pstSet(\'bgFade\', +this.value)"></label><button class="pst-chip" onclick="App.pstSet(\'bg\', \'\')">배경 빼기</button>' : '') +
         '<button class="pst-big" onclick="App.pstPickChar()">🧑‍🦳 캐릭터·아이콘 넣기</button>' +
@@ -19217,6 +19303,13 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         ov.remove(); render(); showToast("‘" + t.n + "’ 테마를 넣었어요 — 글씨마다 직접 바꾼 꾸미기는 그대로예요");
       }; });
     });
+  };
+  App.pstThemeSet = function (id) {
+    var t = PST_THEMES.filter(function (x) { return x.id === id; })[0], P = pstCfg(); if (!t) return;
+    P.theme = t.id; P.bg = t.bg; P.scene = t.se; P.font = ""; if (P.bgFade == null) P.bgFade = 25;
+    pstLoadPack(pstPackOf(t.bg)); pstFontLoad();
+    _fsSetDoc(doc(db, "settings", "posterCfg"), { theme: t.id, bg: t.bg, scene: t.se, font: "", bgFade: P.bgFade }, { merge: true }).catch(function () {});
+    render(); showToast("‘" + t.n + "’ 테마를 넣었어요");
   };
   App.pstThemeOff = function () { var P = pstCfg(); P.theme = ""; _fsSetDoc(doc(db, "settings", "posterCfg"), { theme: "" }, { merge: true }).catch(function () {}); render(); };
   App.pstPickBg = function () {
