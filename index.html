@@ -3781,7 +3781,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-08-combo1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-08-sort1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -7852,11 +7852,29 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
             (c.location || "").toLowerCase().includes(kw);
         })
       : state.courses;
+    // ↕ 정렬 (2026-12-08) — 고른 정렬은 이 PC에 기억해요
+    var srt = state.courseSort; if (srt === undefined) { try { srt = localStorage.getItem("courseSort") || ""; } catch (e) { srt = ""; } state.courseSort = srt; }
+    if (srt) {
+      var DAYS = "월화수목금토일", nm = function (c) { return String(c.name || ""); }, ko = function (a, b) { return String(a || "").localeCompare(String(b || ""), "ko", { numeric: true }); };
+      var dayKey = function (c) { var sl = courseSlotList(c)[0]; if (!sl) return 99 * 10000; var d = DAYS.indexOf(sl.day); var m = String(sl.time || "").match(/(\d{1,2}):(\d{2})/); return (d < 0 ? 9 : d) * 10000 + (m ? +m[1] * 60 + +m[2] : 0); };
+      var cmp = {
+        name: function (a, b) { return ko(nm(a), nm(b)); },
+        day: function (a, b) { return dayKey(a) - dayKey(b) || ko(nm(a), nm(b)); },
+        prog: function (a, b) { var pa = progLabel(a) === "평생교육" ? 0 : 1, pb = progLabel(b) === "평생교육" ? 0 : 1; return pa - pb || ko(a.category, b.category) || ko(nm(a), nm(b)); },
+        cat: function (a, b) { return ko(a.category, b.category) || ko(nm(a), nm(b)); },
+        loc: function (a, b) { return ko(a.location, b.location) || dayKey(a) - dayKey(b); },
+        inst: function (a, b) { return ko(a.instructor, b.instructor) || ko(nm(a), nm(b)); },
+        cap: function (a, b) { return (parseInt(b.capacity, 10) || 0) - (parseInt(a.capacity, 10) || 0) || ko(nm(a), nm(b)); },
+        start: function (a, b) { return ko(a.classStartDate || "9999", b.classStartDate || "9999") || ko(nm(a), nm(b)); }
+      }[srt];
+      if (cmp) filteredCourses = filteredCourses.slice().sort(cmp);
+    }
+    var sortSel = '<select class="ce-input" style="width:auto; min-width:150px;" onchange="App.setCourseSort(this.value)">' + [["", "등록한 순서"], ["name", "과목명 가나다순"], ["prog", "평생교육 → 취미여가"], ["cat", "분류별"], ["day", "요일·시간순"], ["loc", "장소별"], ["inst", "강사별"], ["cap", "정원 많은 순"], ["start", "개강일순"]].map(function (o) { return '<option value="' + o[0] + '"' + (srt === o[0] ? ' selected' : '') + '>↕ ' + o[1] + '</option>'; }).join('') + '</select>';
     var rows = filteredCourses.map(c => courseRowHtml(c)).join('');
     var nc = state.newCourse;
     return '<div class="panel"><div class="admin-section">' +
       '<div class="admin-note">💡 데스크톱 프로그램과 <b>양방향 실시간 연동</b> 중입니다. 정원을 숫자로 입력해두면 가득 찼을 때 어르신 화면에서 자동으로 "추첨 예정"으로 안내됩니다. 요일/시간은 한 과목당 주 최대 5일까지 등록할 수 있어요.</div>' +
-      '<div style="margin-bottom:14px;"><input id="courseSearchInput" class="c-name" style="width:100%;" value="' + esc(state.courseSearchQuery || "") + '" oninput="App.setCourseSearchQuery(this.value)" placeholder="🔍 과목명·분류·장소로 검색"></div>' +
+      '<div style="margin-bottom:14px; display:flex; gap:8px; flex-wrap:wrap;"><input id="courseSearchInput" class="c-name" style="flex:1; min-width:200px;" value="' + esc(state.courseSearchQuery || "") + '" oninput="App.setCourseSearchQuery(this.value)" placeholder="🔍 과목명·분류·장소로 검색">' + sortSel + '</div>' +
       (kw ? '<div style="font-size:12.5px; color:var(--dk-muted); margin-bottom:10px;">검색 결과 ' + filteredCourses.length + '건 / 전체 ' + state.courses.length + '건</div>' : '') +
       (state.courses.length ? renderFeeCalcCard() : '') +
       (state.courses.length ? renderBulkStartCard() : '') +
@@ -17230,6 +17248,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var t = new Date();
       await saveWorkbook(wb, "수강신청서_일괄_" + t.getFullYear() + String(t.getMonth() + 1).padStart(2, "0") + String(t.getDate()).padStart(2, "0") + "_" + list.length + "명.xlsx");
     },
+    setCourseSort: function (v) { state.courseSort = v || ""; try { localStorage.setItem("courseSort", state.courseSort); } catch (e) {} render(); },
     saveComboMsg: async function (key, val) {
       var M = Object.assign({}, state.comboMsgs || {}); val = String(val || "").trim();
       if (val) M[key] = val; else delete M[key];
