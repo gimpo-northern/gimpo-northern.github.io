@@ -3729,11 +3729,19 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   const DEFAULT_INSTITUTION_NAME = "김포시북부노인복지관";
   const DEFAULT_SUBTITLE = "수강신청 접수";
   // ⚠ 같이 못 고르는 과목 안내 문구 (관리자 › 필독 안내 화면에서 수정 · {과목} 자리에 상대 과목 이름) — 2026-12-08
-  const DEFAULT_CONFLICT_TEXT = { time: "{과목}와(과) 시간 겹침", same: "{과목}와(과) 같은 과목", level: "{과목}와(과) 단계만 달라 함께 신청 불가", other: "{과목}와(과) 함께 신청 불가" };
+  const DEFAULT_CONFLICT_TEXT = { time: "{과목}와(과) 시간 겹침", same: "{과목}와(과) 같은 과목", level: "{과목}와(과) 단계만 달라 함께 신청 불가", day: "{과목}와(과) 요일만 다른 같은 수업이라 함께 신청 불가", other: "{과목}와(과) 함께 신청 불가" };
+  // 조합마다 따로 쓴 문구 열쇠: 직접 만든 조합 = "m:" + 과목들 · 자동으로 묶인 과목 = "a:" + 단계·반 뺀 이름
+  function comboKeyOf(names) { return "m:" + names.map(function (x) { return String(x).replace(/\s/g, ""); }).sort().join("|"); }
+  function autoKeyOf(name) { return "a:" + courseBase(name); }
   function conflictMsg(c) {
     var T = Object.assign({}, DEFAULT_CONFLICT_TEXT, (typeof state !== "undefined" && state.conflictText) || {});
-    var k = c.reason === "time" || c.reason === "same" || c.reason === "level" ? c.reason : "other";
-    var t = String(T[k] || DEFAULT_CONFLICT_TEXT[k]), nm = (c.other && c.other.name) || "";
+    var M = (typeof state !== "undefined" && state.comboMsgs) || {}, own = "";
+    try {
+      if (c.reason === "combo" && c.self) { var g = (state.exclusionGroups || []).find(function (g) { return g.indexOf(c.self.name) !== -1 && g.indexOf(c.other.name) !== -1; }); if (g) own = M[comboKeyOf(g)] || ""; }
+      else if ((c.reason === "level" || c.reason === "day" || c.reason === "same") && c.other) own = M[autoKeyOf(c.other.name)] || "";
+    } catch (e) {}
+    var k = c.reason === "time" || c.reason === "same" || c.reason === "level" || c.reason === "day" ? c.reason : "other";
+    var t = String(own || T[k] || DEFAULT_CONFLICT_TEXT[k]), nm = (c.other && c.other.name) || "";
     return t.indexOf("{과목}") !== -1 ? t.split("{과목}").join(nm) : t;
   }
   // 📋 접수 전 필독 안내 (관리자 화면에서 문구 수정 가능)
@@ -3773,7 +3781,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-08-text1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-08-combo1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -3954,13 +3962,21 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   // 단계·반 표시를 모두 뺀 이름 (초급/중급, 기초반/심화반, (초급)/(중급), 1/2, Ⅰ/Ⅱ)
   function courseBase(n) { var s = courseClassBase(n), p; do { p = s; s = s.replace(/[\(\[（【]([^\(\)\[\]（）【】]*)[\)\]）】]$/, "$1").replace(/(초중급|중고급|초급|중급|고급|상급|심화|기초|기본|입문|초보|응용|실전)반?$/, "").replace(/(\d+|[ⅠⅡⅢⅣⅤ]+)(단계)?$/, "").replace(/([^A-Za-z])[A-Za-z]$/, "$1").replace(/[\-_·.]$/, ""); } while (s !== p); return s; }
   function sameCourseKind(a, b) { if (!a || !b || a.id === b.id) return false; var na = String(a.name || "").replace(/\s/g, ""), nb = String(b.name || "").replace(/\s/g, ""); if (na === nb) return "same"; var ca = courseClassBase(na), cb = courseClassBase(nb); if (ca.length >= 2 && ca === cb) return "same"; var ba = courseBase(na), bb = courseBase(nb); return ba.length >= 2 && ba === bb ? "level" : false; }
+  // 과목관리의 '같이 신청 구분'(pairKind)이 자동 판단보다 먼저예요: day=요일만 다른 같은 수업 · level=단계만 다름 · none=같이 신청 가능
+  function pairKindOf(a, b) {
+    if (!a || !b) return false; var auto = sameCourseKind(a, b); if (!auto) return false;
+    var ka = a.pairKind || "", kb = b.pairKind || "";
+    if (ka === "none" || kb === "none") return false;
+    if (auto === "same" && String(a.name || "").replace(/\s/g, "") === String(b.name || "").replace(/\s/g, "")) return "same";
+    return ka || kb || auto;
+  }
   function findConflictAgainst(course, selectedIds) {
     for (var i = 0; i < selectedIds.length; i++) {
       var other = state.courses.find(c => c.id === selectedIds[i]);
       if (!other || other.id === course.id) continue;
-      var sk = sameCourseKind(course, other); if (sk) return { reason: sk, other: other };
-      if (coursesTimeConflict(course, other)) return { reason: "time", other: other };
-      if (inSameExclusionGroup(course.name, other.name)) return { reason: "combo", other: other };
+      var sk = pairKindOf(course, other); if (sk) return { reason: sk, other: other, self: course };
+      if (coursesTimeConflict(course, other)) return { reason: "time", other: other, self: course };
+      if (inSameExclusionGroup(course.name, other.name)) return { reason: "combo", other: other, self: course };
     }
     return null;
   }
@@ -4157,6 +4173,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     state.receiptCfg = Object.assign({}, DEFAULT_RECEIPT_CFG, (d && d.cfg) || {});
     if (state.mode === "admin" || state.submitted) render();
   });
+  onSnapshot(doc(db, "settings", "comboMsgs"), function (sn) { state.comboMsgs = sn.exists() ? (sn.data().msgs || {}) : {}; try { render(); } catch (e) {} }, function () {});
   onSnapshot(doc(db, "settings", "conflictText"), function (sn) { state.conflictText = sn.exists() ? sn.data() : null; try { render(); } catch (e) {} }, function () {});
   onSnapshot(doc(db, "settings", "notice"), (snapshot) => {
     var d = snapshot.exists() ? snapshot.data() : {};
@@ -7732,6 +7749,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     return '<div class="ce-grid">' +
         '<label class="ce-f ce-wide"><span>과목명 <em>필수</em></span>' + inp("name", v.name, "예: 난타 중급") + '</label>' +
         '<label class="ce-f ce-narrow"><span>프로그램 구분 <em>필수</em></span><select class="ce-input" onchange="' + h("program") + '"><option value="">' + (v.program ? '' : '자동 (' + progLabel(v) + ')') + '</option><option value="평생교육"' + (v.program === "평생교육" ? ' selected' : '') + '>📚 평생교육</option><option value="취미여가"' + (v.program === "취미여가" ? ' selected' : '') + '>🎸 취미여가</option></select></label>' +
+        '<label class="ce-f ce-narrow"><span>같이 신청 구분 <small style="font-weight:600;color:#667085;">1·2처럼 이름이 비슷한 과목</small></span><select class="ce-input" onchange="' + h("pairKind") + '">' + [["", "자동"], ["day", "요일만 다른 같은 수업"], ["level", "단계가 다른 수업"], ["none", "같이 신청 가능"]].map(function (o) { return '<option value="' + o[0] + '"' + ((v.pairKind || "") === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
         '<label class="ce-f"><span>분류</span>' + inp("category", v.category, "예: 언어, 정보화, 미술, 체조·댄스") + '</label>' +
         '<label class="ce-f"><span>장소</span>' + inp("location", v.location, "예: 해늘누리") + '</label>' +
         '<label class="ce-f"><span>강사</span>' + inp("instructor", v.instructor, "예: 김태숙") + '</label>' +
@@ -7949,11 +7967,30 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function renderExclusionTab() {
+    var M = state.comboMsgs || {}, T = Object.assign({}, DEFAULT_CONFLICT_TEXT, state.conflictText || {});
     var rows = state.exclusionGroups.map((g, i) =>
-      '<div class="course-row"><div style="flex:1;color:var(--dk-text);">' + esc(g.join(" ↔ ")) +
-      '</div><button class="del-btn" onclick="App.deleteExclusionGroup(' + i + ')">🗑</button></div>'
+      '<div class="course-row" style="flex-wrap:wrap;"><div style="flex:1;min-width:200px;color:var(--dk-text);font-weight:700;">' + esc(g.join(" ↔ ")) + '</div>' +
+      '<input class="ce-input" style="flex:2;min-width:240px;" value="' + esc(M[comboKeyOf(g)] || "") + '" placeholder="안내 문구 (비우면: ' + esc(T.other) + ')" onchange="App.saveComboMsg(\'' + esc(comboKeyOf(g)).replace(/'/g, "\\'") + '\', this.value)">' +
+      '<button class="del-btn" onclick="App.deleteExclusionGroup(' + i + ')">🗑</button></div>'
     ).join('');
+    // 이름이 비슷해서 자동으로 묶인 과목들 (연필과 색연필화 1·2, 웰빙근력요가 1·2 …)
+    var auto = {}, autoList = [];
+    (state.courses || []).forEach(function (c) { var b = courseBase(c.name); if (b.length < 2) return; if (!auto[b]) { auto[b] = []; autoList.push(b); } auto[b].push(c); });
+    var KL = { "": "자동", day: "요일만 다른 같은 수업", level: "단계가 다른 수업", none: "같이 신청 가능" };
+    var autoRows = autoList.filter(function (b) { return auto[b].length > 1; }).map(function (b) {
+      var L = auto[b], kinds = L.map(function (c) { return c.pairKind || ""; }), k = kinds.every(function (x) { return x === kinds[0]; }) ? kinds[0] : "";
+      var autoK = sameCourseKind(L[0], L[1]) || "level", effK = k || autoK;
+      var defT = effK === "none" ? "" : (T[effK] || T.other);
+      return '<div class="course-row" style="flex-wrap:wrap;"><div style="flex:1;min-width:200px;color:var(--dk-text);font-weight:700;">' + esc(L.map(function (c) { return c.name; }).join(" ↔ ")) + '</div>' +
+        '<select class="ce-input" style="width:auto;" onchange="App.setPairKindGroup(\'' + esc(b).replace(/'/g, "\\'") + '\', this.value)">' + ["", "day", "level", "none"].map(function (o) { return '<option value="' + o + '"' + (k === o ? ' selected' : '') + '>' + (o ? KL[o] : "자동 (" + (autoK === "same" ? "같은 과목" : "단계가 다른 수업") + ")") + '</option>'; }).join('') + '</select>' +
+        (effK === "none" ? '<span class="xl-muted" style="flex:2;min-width:240px;">같이 신청할 수 있어요</span>' :
+          '<input class="ce-input" style="flex:2;min-width:240px;" value="' + esc(M[autoKeyOf(L[0].name)] || "") + '" placeholder="안내 문구 (비우면: ' + esc(defT) + ')" onchange="App.saveComboMsg(\'' + esc(autoKeyOf(L[0].name)).replace(/'/g, "\\'") + '\', this.value)">') + '</div>';
+    }).join('');
     return '<div class="panel"><div class="admin-section">' +
+      '<h4>🔗 이름이 비슷해서 자동으로 묶인 과목</h4>' +
+      '<div class="admin-note">💡 1·2, 초급·중급처럼 이름만 다른 과목은 자동으로 함께 신청할 수 없게 돼요. 줄마다 <b>구분</b>(요일만 다름 / 단계가 다름 / 같이 신청 가능)과 <b>어르신 화면에 나올 문구</b>를 정할 수 있어요. <b>{과목}</b> 자리에 상대 과목 이름이 들어가요. 문구는 칸을 벗어나면 바로 저장돼요.</div>' +
+      (autoRows || '<div class="empty" style="padding:14px;">자동으로 묶인 과목이 없어요.</div>') +
+      '<h4 style="margin-top:18px;">🚫 직접 만든 조합</h4>' +
       '<div class="admin-note">💡 데스크톱 프로그램의 <b>[조합 설정]</b>과 완벽하게 똑같이 공유됩니다.<br>여기서 조합을 추가/삭제하면 데스크톱 컴퓨터에도 실시간으로 즉시 반영됩니다.</div>' +
       (rows || '<div class="empty" style="padding:20px;">아직 등록된 조합이 없어요.</div>') +
       '<h4 style="margin-top:16px;">새 조합 추가</h4>' +
@@ -7963,7 +8000,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         'oninput="App.setNewExclusionText(this.value)" placeholder="과목1, 과목2, 과목3">' +
         '<button class="dk-btn dk-btn-gold" onclick="App.addExclusionGroup()">＋ 추가</button>' +
       '</div>' +
-      '</div></div>';
+      '</div>' + renderConflictTextSection() + '</div>';
   }
 
   function renderVoiceSection() {
@@ -8267,8 +8304,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var T = Object.assign({}, DEFAULT_CONFLICT_TEXT, state.conflictText || {});
     var row = function (k, label, ex) { return '<label class="rc-f"><span>' + label + ' <small>예) ' + esc(ex) + '</small></span><input id="cfTx_' + k + '" class="ce-input" value="' + esc(T[k]) + '" placeholder="' + esc(DEFAULT_CONFLICT_TEXT[k]) + '"></label>'; };
     return '<div class="admin-section" style="border-top:1px solid var(--dk-border);">' +
-      '<h4>⚠ 같이 못 고르는 과목 안내 문구</h4>' +
+      '<h4>⚠ 기본 안내 문구 <span class="xl-muted" style="font-weight:600;">(위에서 조합마다 문구를 안 쓴 경우에 나와요)</span></h4>' +
       '<div class="admin-note">💡 어르신 접수 화면에서 과목을 못 고를 때 카드에 빨간 글씨로 나오는 문구예요. <b>{과목}</b> 자리에 상대 과목 이름이 들어가요. (예: 연필과 색연필화1)</div>' +
+      row("day", "요일만 다른 같은 수업", "{과목}과 요일만 다른 같은 수업이라 하나만 신청할 수 있어요") +
       row("level", "단계만 다른 과목 (1·2단계 등)", "{과목}과 같은 반 단계라 함께 신청할 수 없어요") +
       row("time", "시간이 겹치는 과목", "{과목}과 시간이 겹쳐요") +
       row("same", "같은 과목", "{과목}을 이미 골랐어요") +
@@ -8277,7 +8315,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       '<button class="dk-btn" style="background:#fff; border:1px solid #D1D5DB; color:#6B7280;" onclick="App.saveConflictText(true)">↺ 기본 문구로</button></div>' +
     '</div>';
   }
-  function renderNoticeTab() { return '<div class="panel">' + renderNoticeSection() + renderConflictTextSection() + '</div>'; }
+  function renderNoticeTab() { return '<div class="panel">' + renderNoticeSection() + '</div>'; }
   function renderReceiptTab() { return '<div class="panel">' + renderReceiptNoteSection() + '</div>'; }
   function renderBackupTab() { return '<div class="panel">' + renderBackupSection() + renderWorkLogSection() + renderAdminLogsSection() + '</div>'; }
 
@@ -10234,8 +10272,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       mnPickFirst: function () { var el = document.querySelector(".mn-chips .mn-chip.first"); if (!el) return; var id = (el.getAttribute("onclick").match(/'([^']+)'/) || [])[1]; if (!id) return; var D = mnS().draft; D._q = ""; App.mnToggleCourse(id); setTimeout(function () { var q = document.getElementById("mnQ"); if (q) { q.value = ""; q.focus(); } mnApplySearch(); }, 0); },
       mnSetDate: function (v) { mnS().date = v || formatDateKey(new Date()); },
       mnToggleCourse: function (id) { if (mnS().draft._auto) delete mnS().draft._auto.courses; var D = mnS().draft, a = D.courseIds = D.courseIds || [], i = a.indexOf(id);
-        if (i === -1) { var c = courseById(id), hit = null; a.some(function (x) { var o = courseById(x), k = sameCourseKind(c, o); if (k) hit = { k: k, o: o }; return !!k; });
-          if (hit) { alert("[" + hit.o.name + "]을(를) 이미 골랐어요 — " + (hit.k === "same" ? "같은 과목은 한 반만" : "단계만 다른 과목은 함께") + " 신청할 수 없어요.\n바꾸려면 [" + hit.o.name + "]를 먼저 빼 주세요."); return; }
+        if (i === -1) { var c = courseById(id), hit = null; a.some(function (x) { var o = courseById(x), k = pairKindOf(c, o); if (k) hit = { k: k, o: o }; return !!k; });
+          if (hit) { alert("[" + hit.o.name + "]을(를) 이미 골랐어요 — " + (hit.k === "same" ? "같은 과목은 한 반만" : hit.k === "day" ? "요일만 다른 같은 수업은 하나만" : "단계만 다른 과목은 함께") + " 신청할 수 없어요.\n바꾸려면 [" + hit.o.name + "]를 먼저 빼 주세요."); return; }
           a.push(id); } else a.splice(i, 1); render(); },
       mnSkip: async function () { var M = mnS(); if (mnStat(M.i).st === "busy" && !confirm("다른 직원이 입력 중인 장이에요. 그래도 건너뜀으로 표시할까요?")) return; var pg = mnPages(); pg[M.i] = { status: "skipped", by: currentStaffName() || "", at: new Date().toISOString() }; await mnMark(M.i, { status: "skipped" }); App.mnNext(true); },
       mnNext: function (noRelease) {
@@ -13730,7 +13768,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var c = courseById(id); if (!c) return;
       if (prevNames.indexOf(String(c.name).replace(/\s/g, "")) !== -1) { already.push(c); return; }
       var hits = [];
-      prevCourses.forEach(function (o) { var k = sameCourseKind(c, o), why = k ? (k === "same" ? "같은 과목" : "단계만 다른 과목") : coursesTimeConflict(c, o) ? "시간이 겹치는 과목" : inSameExclusionGroup(c.name, o.name) ? "함께 신청할 수 없는 과목" : ""; if (why) hits.push({ c: c, o: o, why: why }); });
+      prevCourses.forEach(function (o) { var k = pairKindOf(c, o), why = k ? (k === "same" ? "같은 과목" : k === "day" ? "요일만 다른 같은 수업" : "단계만 다른 과목") : coursesTimeConflict(c, o) ? "시간이 겹치는 과목" : inSameExclusionGroup(c.name, o.name) ? "함께 신청할 수 없는 과목" : ""; if (why) hits.push({ c: c, o: o, why: why }); });
       if (!hits.length) { add.push(c); free.push(c); return; }
       var b = { c: c, hits: hits, olds: hits.map(function (h) { return h.o; }).filter(function (v, k, a) { return a.indexOf(v) === k; }), ans: ans[c.id] };
       blocked.push(b);
@@ -15121,7 +15159,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         q = (q || "").replace(/\s/g, "").toLowerCase();
         var L = state.courses.filter(function (c) { if (!q) return true; var nm = String(c.name || "").replace(/\s/g, "").toLowerCase(); return nm.indexOf(q) !== -1 || mnCho(c.name).indexOf(q) !== -1 || String(c.instructor || "").indexOf(q) !== -1; });
         return L.map(function (c) { var has = (s.courseIds || []).indexOf(c.id) !== -1, cap = parseInt(c.capacity, 10), n = cnt[c.id] || 0, full = cap > 0 && n >= cap;
-          var kind = null; (s.courseIds || []).some(function (id) { var o = courseById(id), k = sameCourseKind(c, o); if (k) kind = { k: k, o: o }; return !!k; });
+          var kind = null; (s.courseIds || []).some(function (id) { var o = courseById(id), k = pairKindOf(c, o); if (k) kind = { k: k, o: o }; return !!k; });
           return '<button class="sa-it' + (has ? ' has' : kind ? ' swap' : '') + (full ? ' full' : '') + '" data-c="' + c.id + '"' + (has ? ' disabled' : '') + '><b>' + esc(c.name) + '</b><small>' + esc(courseSlotsText(c)) + ' · ' + n + (cap > 0 ? '/' + cap : '') + '명' + (has ? ' · 이미 신청' : kind ? (kind.k === "same" ? ' · 같은 과목(' + esc(kind.o.name) + ') 신청 중' : ' · 단계만 다른 [' + esc(kind.o.name) + '] 신청 중') + ' → 🔁 취소하고 바꾸기' : full ? ' · 정원 참' : '') + '</small></button>'; }).join('') || '<div class="xl-muted" style="padding:10px;">찾는 과목이 없어요</div>';
       };
       el.innerHTML = '<div class="dl-box sa-box"><b>＋ ' + esc(s.name) + '님 과목 추가</b><small>지금: ' + esc((s.courseNames || []).join(", ") || "없음") + '</small><input class="ce-input sa-q" placeholder="과목·강사 이름 또는 초성(ㅅㅁㅌ)으로 찾기"><div class="sa-list">' + draw("") + '</div><button class="dl-x">닫기</button></div>';
@@ -15134,7 +15172,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         if (!b || !b.dataset.c) return;
         var c = courseById(b.dataset.c); if (!c) return;
         if ((s.courseIds || []).indexOf(c.id) !== -1) { alert("이미 신청한 과목이에요."); return; }
-        var olds = (s.courseIds || []).filter(function (id) { return sameCourseKind(c, courseById(id)); }), keepIds = (s.courseIds || []).filter(function (id) { return olds.indexOf(id) === -1; });
+        var olds = (s.courseIds || []).filter(function (id) { return pairKindOf(c, courseById(id)); }), keepIds = (s.courseIds || []).filter(function (id) { return olds.indexOf(id) === -1; });
         var warn = [], cap = parseInt(c.capacity, 10), n = cnt[c.id] || 0;
         if (cap > 0 && n >= cap) warn.push("정원이 찼어요 (" + n + "/" + cap + ")");
         if (keepIds.length >= 4) warn.push("이미 " + keepIds.length + "과목을 신청했어요 (1인 4개 기준)");
@@ -15142,12 +15180,12 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         keepIds.forEach(function (id) { var o = courseById(id); if (!o) return; courseSlotList(o).forEach(function (a) { courseSlotList(c).forEach(function (bb) { var x = tm(a.time), y = tm(bb.time); if (a.day === bb.day && x && y && x[0] < y[1] && y[0] < x[1]) warn.push("[" + o.name + "]과 시간이 겹쳐요 (" + a.day + " " + a.time + ")"); }); }); });
         keepIds.forEach(function (id) { var o = courseById(id); if (o && inSameExclusionGroup(c.name, o.name)) warn.push("[" + o.name + "]과 함께 신청할 수 없는 조합 규칙이 있어요"); });
         var oldNames = olds.map(function (id) { var i = (s.courseIds || []).indexOf(id); return (s.courseNames || [])[i] || (courseById(id) || {}).name || ""; });
-        if (!confirm(olds.length ? s.name + "님 [" + oldNames.join(", ") + "] 접수를 취소하고\n[" + c.name + "](으)로 바꿀까요?\n\n(같은 과목·단계만 다른 과목은 함께 신청할 수 없어요)" + (warn.length ? "\n\n⚠ " + warn.join("\n⚠ ") : "")
+        if (!confirm(olds.length ? s.name + "님 [" + oldNames.join(", ") + "] 접수를 취소하고\n[" + c.name + "](으)로 바꿀까요?\n\n(같은 과목·요일만 다른 같은 수업·단계만 다른 과목은 함께 신청할 수 없어요)" + (warn.length ? "\n\n⚠ " + warn.join("\n⚠ ") : "")
           : s.name + "님에게 [" + c.name + "] 과목을 추가할까요?" + (warn.length ? "\n\n⚠ " + warn.join("\n⚠ ") : ""))) return;
         var now = new Date().toISOString(), me = currentStaffName() || "";
         var ids = [], names = []; (s.courseIds || []).forEach(function (id, i) { if (olds.indexOf(id) === -1) { ids.push(id); names.push((s.courseNames || [])[i] || (courseById(id) || {}).name || ""); } }); ids.push(c.id); names.push(c.name);
         var patch = { courseIds: ids, courseNames: names, addedCourses: (s.addedCourses || []).concat([{ courseId: c.id, name: c.name, at: now, by: me }]) };
-        if (olds.length) patch.courseChanges = (s.courseChanges || []).concat(olds.map(function (id, k) { return { from: oldNames[k], fromId: id, to: c.name, toId: c.id, why: sameCourseKind(c, courseById(id)) === "same" ? "같은 과목" : "단계만 다른 과목", at: now, by: me }; }));
+        if (olds.length) patch.courseChanges = (s.courseChanges || []).concat(olds.map(function (id, k) { return { from: oldNames[k], fromId: id, to: c.name, toId: c.id, why: (function (k) { return k === "same" ? "같은 과목" : k === "day" ? "요일만 다른 같은 수업" : "단계만 다른 과목"; })(pairKindOf(c, courseById(id))), at: now, by: me }; }));
         try { await updateDoc(doc(db, "submissions", s.id), patch);
           Object.assign(s, patch); pushWorkLog(olds.length ? "과목 변경: " + s.name + " " + oldNames.join(", ") + " 취소 → " + c.name : "과목 추가: " + s.name + " → " + c.name, 1); showToast(olds.length ? "🔁 " + s.name + "님 " + oldNames.join(", ") + " 취소 → " + c.name : "＋ " + s.name + "님에게 " + c.name + " 추가했어요"); el.remove(); render(); }
         catch (er) { alert("❌ 추가하지 못했어요: " + er.message); }
@@ -16035,14 +16073,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       if (!course) { mirrorHelpState(true, "과목 정보를 찾을 수 없어요."); return; }
       var conflict = findSelectionConflict(course);
       if (conflict) {
-        var msg = conflict.reason === "time"
-          ? "'" + conflict.other.name + "'와(과) 시간이 겹쳐서 함께 선택할 수 없어요."
-          : conflict.reason === "same" ? "'" + conflict.other.name + "'은(는) 이미 고른 과목이에요. 같은 과목은 한 반만 신청할 수 있어요."
-          : conflict.reason === "level" ? "'" + conflict.other.name + "'와(과) 단계만 다른 같은 과목이라 함께 신청할 수 없어요."
-          : "'" + conflict.other.name + "'와(과) 함께 신청할 수 없는 조합이에요.";
+        var msg = conflictMsg(conflict);
         showToast(msg);
-        speakText(course.name + "은(는) " + conflict.other.name + "와(과) " +
-          (conflict.reason === "time" ? "시간이 겹쳐서" : "함께") + " 선택할 수 없습니다.");
+        speakText(msg);
         mirrorHelpState(true, msg);
         return;
       }
@@ -17197,9 +17230,20 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var t = new Date();
       await saveWorkbook(wb, "수강신청서_일괄_" + t.getFullYear() + String(t.getMonth() + 1).padStart(2, "0") + String(t.getDate()).padStart(2, "0") + "_" + list.length + "명.xlsx");
     },
+    saveComboMsg: async function (key, val) {
+      var M = Object.assign({}, state.comboMsgs || {}); val = String(val || "").trim();
+      if (val) M[key] = val; else delete M[key];
+      try { await setDoc(doc(db, "settings", "comboMsgs"), { msgs: M }); state.comboMsgs = M; showToast(val ? "💾 문구를 저장했어요." : "기본 문구로 되돌렸어요."); try { logAdminAction("조합 문구 수정", key); } catch (e) {} }
+      catch (e) { alert("저장하지 못했어요: " + (e.message || e)); }
+    },
+    setPairKindGroup: async function (base, kind) {
+      var L = (state.courses || []).filter(function (c) { return courseBase(c.name) === base; });
+      try { for (var i = 0; i < L.length; i++) await _fsUpdateDoc(doc(db, "courses", L[i].id), { pairKind: kind || "" }); L.forEach(function (c) { c.pairKind = kind || ""; }); showToast("구분을 바꿨어요 (" + L.length + "과목)."); render(); }
+      catch (e) { alert("바꾸지 못했어요: " + (e.message || e)); }
+    },
     saveConflictText: async function (reset) {
       var out = {};
-      ["level", "time", "same", "other"].forEach(function (k) { var el = document.getElementById("cfTx_" + k); var v = reset ? "" : (el ? el.value.trim() : ""); out[k] = v || DEFAULT_CONFLICT_TEXT[k]; });
+      ["day", "level", "time", "same", "other"].forEach(function (k) { var el = document.getElementById("cfTx_" + k); var v = reset ? "" : (el ? el.value.trim() : ""); out[k] = v || DEFAULT_CONFLICT_TEXT[k]; });
       try { await setDoc(doc(db, "settings", "conflictText"), out); state.conflictText = out; showToast(reset ? "기본 문구로 되돌렸어요." : "💾 안내 문구를 저장했어요. 접수 화면에 바로 반영돼요."); try { logAdminAction("과목 안내 문구 수정", ""); } catch (e) {} render(); }
       catch (e) { alert("저장하지 못했어요: " + (e.message || e)); }
     },
