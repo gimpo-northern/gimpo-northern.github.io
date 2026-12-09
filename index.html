@@ -3851,7 +3851,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-09-live1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-09-test1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -7503,6 +7503,20 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
 
+  // 🧪 테스트 접수로 보이는 건 (직원이 시험 삼아 넣은 것) — 이름·전화번호 모양으로 짐작
+  function isTestSub(s) {
+    if (!s) return false;
+    if (s.isTest) return true;
+    var n = String((s._masked ? s.nm : s.name) || "").replace(/\s/g, "");
+    var p = String(s.phone || "").replace(/\D/g, ""), p4 = s._masked ? String(s.p4 || "") : p.slice(-4);
+    if (/테스트|시험|test|tset|연습|샘플|sample|홍길동|asdf|qwer/i.test(n)) return true;
+    if (!s._masked && n && /^[ㄱ-ㅎㅏ-ㅣa-z0-9]+$/i.test(n)) return true;          // ㅁㅁㅁ, abc, 123
+    if (!s._masked && n.length >= 2 && /^(.)\1+$/.test(n)) return true;            // 가가가
+    if (!s._masked && p.length >= 8 && (/^010(\d)\1{7}$/.test(p) || /^01012345678$|^01000000000$/.test(p))) return true;
+    if (s._masked && /^(0000|1111|1234)$/.test(p4) && !n) return true;
+    return false;
+  }
+
   // ☑ 선택한 접수 건 일괄 처리 막대
   function getPickedSubs() {
     return state.submissions.filter(function (x) { return state.selectedSubIds[x.id]; })
@@ -7520,6 +7534,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       '<button class="dk-btn" style="background:#1877A8;color:#fff;" onclick="App.pickedDownloadForms()">📄 신청서 다운로드</button>' +
       '<button class="dk-btn" style="background:#3E6B54;color:#fff;" onclick="App.pickedPrintTimetables()">🗓 시간표 출력</button>' +
       '<button class="dk-btn" style="background:#2E7D5B;color:#fff;" onclick="App.pickedDownloadExcel()">⬇ 엑셀 다운로드</button>' +
+      '<button class="dk-btn dk-btn-danger" onclick="App.pickedDelete()">🗑 선택 삭제</button>' +
       '<button class="dk-btn" style="background:transparent;color:var(--dk-muted);border:1px solid var(--dk-border);" onclick="App.clearPicks()">✕ 선택 해제</button>' +
     '</div>';
   }
@@ -7781,6 +7796,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var DUP = subDupMap(), dupN = Object.keys(DUP).filter(function (k) { return DUP[k] > 1; }).length;
     var list = App._getFilteredSubmissions();
     if (state.subDupOnly) list = list.filter(function (s) { return DUP[subDupKey(s)] > 1; });
+    var testN = state.submissions.filter(isTestSub).length;
+    if (state.subTestOnly) list = list.filter(isTestSub);
     var pendingCount = state.submissions.filter(s => !s.done).length;
     var todayCount = state.submissions.filter(s => isToday(s.submittedAt)).length;
     var correctionPanel = renderCorrectionRequestsPanel();
@@ -7796,7 +7813,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         ? '<button class="dk-btn" style="background:#EDE9DD;color:#2B2B26;padding:5px 10px;font-size:12px;" onclick="App.viewSignature(\'' + s.id + '\')">🖊 보기</button>'
         : '<span style="color:var(--dk-muted);font-size:12px;">-</span>') +
         ' <button class="dk-btn" style="background:#EDE9DD;color:#2E7D5B;padding:5px 10px;font-size:12px;" onclick="App.printTimetables(\'' + s.id + '\')" title="접수증·시간표 출력">🗓 시간표</button>' +
-        ' <button class="dk-btn" style="background:#EDE9DD;color:#1877A8;padding:5px 10px;font-size:12px;" onclick="App.downloadApplicationForm(\'' + s.id + '\')" title="수강신청서 양식으로 다운로드">📄 신청서</button>';
+        ' <button class="dk-btn" style="background:#EDE9DD;color:#1877A8;padding:5px 10px;font-size:12px;" onclick="App.downloadApplicationForm(\'' + s.id + '\')" title="수강신청서 양식으로 다운로드">📄 신청서</button>' +
+        ' <button class="dk-btn" style="background:#FDECEC;color:#B42318;padding:5px 10px;font-size:12px;" onclick="App.removeSubmission(\'' + s.id + '\')" title="이 접수 삭제 (테스트 접수 지우기)">🗑 삭제</button>';
       var consentBadge = s.privacyConsentGivenAt
         ? '<span title="동의 시각: ' + esc(new Date(s.privacyConsentGivenAt).toLocaleString("ko-KR")) + '" style="color:var(--green); font-size:11px;">🔒 동의함</span>'
         : '<span style="color:var(--red); font-size:11px;" title="이 접수 건에는 개인정보 동의 기록이 없어요 (예: 이전 버전으로 접수됨)">⚠ 동의기록없음</span>';
@@ -7805,7 +7823,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<td class="pick-cell"><input type="checkbox" class="pick-checkbox" ' + (picked ? "checked" : "") + ' onchange="App.togglePickSub(\'' + s.id + '\', this.checked)" title="선택"></td>' +
         '<td><input type="checkbox" class="done-checkbox" ' + (s.done ? "checked" : "") + ' onchange="App.toggleDone(\'' + s.id + '\', this.checked)" title="처리완료 표시"></td>' +
         '<td>' + stageCell(s) + excelBadge + (s.source === "수기" ? '<span class="src-badge">✍ 수기</span>' : '') + (s.addOn ? '<span class="src-badge" style="background:#E0F2FE;color:#075985;">➕ 추가</span>' : '') + ((s.cancelCourses || []).length && !s.mergedAt ? '<span class="src-badge" style="background:#FEF3C7;color:#92400E;" title="합치면 이 과목이 취소돼요">🔁 ' + esc(s.cancelCourses.map(function (x) { return x.courseName; }).join(", ")) + ' 취소 요청</span>' : '') + ((s.courseChanges || []).length ? '<span class="src-badge" style="background:#FEF3C7;color:#92400E;" title="' + esc(s.courseChanges.map(function (x) { return x.from + " → " + x.to; }).join(" / ")) + '">🔁 변경 ' + s.courseChanges.length + '</span>' : '') + ((s.mergedFrom || []).length ? '<span class="src-badge" style="background:#F2F4F7;color:#475467;" title="' + esc(s.mergedFrom.map(function (m) { return (m.rno || "") + " " + (m.source || ""); }).join(", ")) + '">🔁 ' + (s.mergedFrom.length + 1) + '건 합침</span>' : '') + '</td><td class="rno-cell">' + esc(s.rno || "발급 중") + '</td>' +
-        '<td style="font-weight:700;"><a class="mb-link" onclick="App.openMember(\'' + s.id + '\')">' + esc(s.name) + '</a>' + (DUP[subDupKey(s)] > 1 ? ' <span class="dup-badge" title="같은 분이 ' + DUP[subDupKey(s)] + '번 접수됐어요">중복 ' + DUP[subDupKey(s)] + '</span>' : '') + '</td><td>' + esc(s.userNum || "-") + '</td><td>' + esc(s.phone || "-") + '</td><td>' + esc(s.birth || "-") + '</td><td>' + esc((s.courseNames || []).join(", ") || "-") + ' <button class="sub-add" title="과목 추가" onclick="App.subAddCourse(\'' + s.id + '\')">＋ 과목</button></td><td style="font-size:12px;">' + esc(customText || "-") + '</td><td>' + sigCell + '</td><td style="color:var(--dk-muted);font-size:12px;">' + esc(timeStr) + '<br>' + consentBadge + '</td><td><button class="del-btn" onclick="App.removeSubmission(\'' + s.id + '\')">🗑</button></td></tr>';
+        '<td style="font-weight:700;"><a class="mb-link" onclick="App.openMember(\'' + s.id + '\')">' + esc(s.name) + '</a>' + (isTestSub(s) ? ' <span class="dup-badge" style="background:#FFE8CC;color:#9A4A00;" title="테스트로 보이는 접수">🧪 테스트</span>' : '') + (DUP[subDupKey(s)] > 1 ? ' <span class="dup-badge" title="같은 분이 ' + DUP[subDupKey(s)] + '번 접수됐어요">중복 ' + DUP[subDupKey(s)] + '</span>' : '') + '</td><td>' + esc(s.userNum || "-") + '</td><td>' + esc(s.phone || "-") + '</td><td>' + esc(s.birth || "-") + '</td><td>' + esc((s.courseNames || []).join(", ") || "-") + ' <button class="sub-add" title="과목 추가" onclick="App.subAddCourse(\'' + s.id + '\')">＋ 과목</button></td><td style="font-size:12px;">' + esc(customText || "-") + '</td><td>' + sigCell + '</td><td style="color:var(--dk-muted);font-size:12px;">' + esc(timeStr) + '<br>' + consentBadge + '</td><td><button class="del-btn" onclick="App.removeSubmission(\'' + s.id + '\')">🗑</button></td></tr>';
     }).join('');
 
     return correctionPanel + '<div class="panel">' +
@@ -7814,6 +7832,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button class="tab-btn ' + (state.todayOnly ? "active" : "") + '" style="padding:9px 14px;" onclick="App.toggleTodayOnly()">📅 오늘 접수만</button>' +
           '<button class="tab-btn ' + (state.subDupOnly ? "active" : "") + (dupN ? ' dup-on' : '') + '" style="padding:9px 14px;" onclick="App.toggleDupOnly()">🔁 중복 ' + dupN + '명</button>' +
+          '<button class="tab-btn ' + (state.subTestOnly ? "active" : "") + (testN ? ' dup-on' : '') + '" style="padding:9px 14px;" onclick="App.toggleTestOnly()" title="이름이 ㅁㅁㅁ·테스트·홍길동처럼 시험 삼아 넣은 것 같은 접수">🧪 테스트 ' + testN + '건</button>' +
           '<input id="submissionSearchInput" class="search-input" placeholder="이름 검색" value="' + esc(state.submissionSearch) + '" oninput="App.setSubmissionSearch(this.value)">' +
           '<select class="filter-select" onchange="App.setSubmissionFilter(this.value)">' +
             '<option value="all"' + (state.submissionFilter === "all" ? " selected" : "") + '>전체 보기</option>' +
@@ -7827,7 +7846,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '</div>' +
       '</div>' +
       (state.subDupOnly ? renderDupPanel() : '') +
-      (list.length === 0 ? '<div class="empty">' + (state.submissionSearch.trim() || state.submissionFilter !== "all" || state.todayOnly || state.subDupOnly ? "조건에 맞는 접수 내역이 없어요." : "아직 접수된 내역이 없어요.") + '</div>' :
+      (state.subTestOnly ? '<div class="pick-bar" style="background:#FFF4E5;border-color:#F5C27A;">🧪 테스트로 보이는 접수 <b>' + list.length + '건</b> — 진짜 어르신 접수가 섞여 있지 않은지 이름을 한 번 보고 지우세요. ' + (list.length ? '<button class="dk-btn dk-btn-danger" onclick="App.deleteTestSubs()">🗑 이 ' + list.length + '건 모두 삭제</button>' : '') + '</div>' : '') +
+      (list.length === 0 ? '<div class="empty">' + (state.submissionSearch.trim() || state.submissionFilter !== "all" || state.todayOnly || state.subDupOnly || state.subTestOnly ? "조건에 맞는 접수 내역이 없어요." : "아직 접수된 내역이 없어요.") + '</div>' :
         renderPickBar(list) +
         '<div style="overflow-x:auto;"><table class="sub-table"><thead><tr><th class="pick-cell"><input type="checkbox" class="pick-checkbox" title="화면에 보이는 항목 전체 선택" ' + (list.length && list.every(function (x) { return state.selectedSubIds[x.id]; }) ? "checked" : "") + ' onchange="App.pickAllVisible(this.checked)"></th><th>완료</th><th>처리 단계</th><th>접수번호</th><th>이름</th><th>이용자번호</th><th>전화번호</th><th>생년월일</th><th>선택 과목</th><th>추가정보</th><th>서명</th><th>접수시각</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>') +
       '</div>';
@@ -11036,12 +11056,24 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       },
       // 발표
       printAnnounce: function () {
-        var body = '<h1>' + esc(termName() || "") + ' 수강생 발표</h1><div class="sub">' + esc(state.branding.name) + ' · 이름 순 · (전화번호 끝 4자리)</div>' +
+        // 게시판용: 이름은 전부, 전화번호는 빼고, 당첨자 + 대기자(대기 순번) 함께
+        var W = pstWaitByCourse(), used = {};
+        var locked = state.submissions.some(function (s) { return s && s._masked; });
+        if (locked) { alert("🔒 지금은 이름이 가려져 있어요.\n위의 [🔓 이름 보기]로 이름을 연 다음 다시 눌러 주세요."); return; }
+        var byName = function (x, y) { return String(x.name).localeCompare(String(y.name), "ko"); };
+        var blk = function (title, meta, en, wl) {
+          return '<div class="blk"><h2>' + esc(title) + ' <small>' + meta + '</small></h2>' +
+            (en === null ? '' : '<div class="lbl ok">당첨 ' + en.length + '명</div><div class="names">' + (en.length ? en.map(function (s) { return '<span>' + esc(s.name || "") + '</span>'; }).join('') : '<span class="none">없음</span>') + '</div>') +
+            (wl.length ? '<div class="lbl wt">대기 ' + wl.length + '명 <em>(번호 순서대로 연락드려요)</em></div><div class="names">' + wl.map(function (w) { return '<span><b>' + w.no + '.</b> ' + esc(w.s.name || "") + '</span>'; }).join('') + '</div>' : '') +
+          '</div>';
+        };
+        var body = '<style>.lbl{font-size:13px;font-weight:800;margin:6px 0 3px;}.lbl.ok{color:#1E6B3A}.lbl.wt{color:#B45309}.lbl em{font-style:normal;font-weight:400;color:#777;font-size:11px}.names span b{color:#B45309}.names .none{color:#999}</style>' +
+          '<h1>' + esc(termName() || "") + ' 수강생 발표</h1><div class="sub">' + esc(state.branding.name) + ' · 당첨자 이름 순 · 대기자 대기 순번</div>' +
           openCourses().map(function (c) {
-            var en = enrolledIn(c).sort(function (x, y) { return String(x.name).localeCompare(String(y.name), "ko"); });
-            return '<div class="blk"><h2>' + esc(c.name) + ' <small>' + esc(slotText(c)) + (c.location ? ' · ' + esc(c.location) : '') + ' · ' + en.length + '명</small></h2><div class="names">' +
-              en.map(function (s) { return '<span>' + esc(maskName(s.name)) + '(' + last4(s.phone) + ')</span>'; }).join('') + '</div></div>';
-          }).join('');
+            var en = enrolledIn(c).slice().sort(byName), w = W[c.id]; if (w) used[c.id] = 1;
+            return blk(c.name, esc(slotText(c)) + (c.location ? ' · ' + esc(c.location) : ''), en, w ? w.list : []);
+          }).join('') +
+          Object.keys(W).filter(function (k) { return !used[k]; }).map(function (k) { return blk(W[k].name, '', null, W[k].list); }).join('');
         printHtmlDoc("수강생 발표", body); pushWorkLog("수강생 발표 명단 인쇄", openCourses().length);
       },
       exportAnnounceRoster: function () {
@@ -15266,6 +15298,23 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     },
 
     toggleDupOnly: function () { state.subDupOnly = !state.subDupOnly; render(); },
+    toggleTestOnly: function () { state.subTestOnly = !state.subTestOnly; state.selectedSubIds = {}; render(); },
+    deleteSubsNow: async function (list, what) {
+      if (!list.length) return;
+      var names = list.slice(0, 6).map(function (x) { return (x._masked ? (x.nm || "(잠김)") : x.name) + (x.rno ? " " + x.rno : ""); }).join(", ") + (list.length > 6 ? " 외 " + (list.length - 6) + "건" : "");
+      if (!window.confirm(what + " " + list.length + "건을 지울까요?\n\n" + names + "\n\n지우면 되돌릴 수 없어요.")) return;
+      var ok = 0, fail = 0, msg = "";
+      for (var i = 0; i < list.length; i++) {
+        try { await deleteDoc(doc(db, "submissions", list[i].id)); ok++; delete state.selectedSubIds[list[i].id]; }
+        catch (e) { fail++; msg = e.message; }
+      }
+      logAdminAction(what + " 삭제", ok + "건" + (fail ? " (실패 " + fail + ")" : ""));
+      if (fail) alert("❌ " + fail + "건은 지우지 못했어요 (권한 확인): " + msg);
+      showToast(ok + "건 삭제했어요.");
+      render();
+    },
+    pickedDelete: function () { return App.deleteSubsNow(getPickedSubs(), "선택한 접수"); },
+    deleteTestSubs: function () { return App.deleteSubsNow(state.submissions.filter(isTestSub), "테스트 접수"); },
     dupMerge: async function (key, silent) {
       var g = subDupGroups().filter(function (x) { return x.k.replace(/'/g, "") === key; })[0]; if (!g) return false;
       var keep = g.subs[0], rest = g.subs.slice(1);
@@ -17770,8 +17819,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     },
 
     removeSubmission: async function (id) {
-      if (!window.confirm("이 접수 내역을 삭제할까요?")) return;
       var target = state.submissions.find(function (s) { return s.id === id; });
+      if (!window.confirm((target ? "[" + (target._masked ? (target.nm || "(잠김)") : target.name) + "] " : "") + "이 접수 내역을 삭제할까요?\n지우면 되돌릴 수 없어요.")) return;
       try {
         await deleteDoc(doc(db, "submissions", id));
         logAdminAction("접수 내역 삭제", (target ? target.name + " (" + (target.phone || "") + ")" : id));
