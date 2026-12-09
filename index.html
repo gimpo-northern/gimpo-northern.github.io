@@ -2678,6 +2678,22 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   body:not(.sth) .sh-card.zero .sh-vis { background: #EEEFF1; box-shadow: inset 0 0 0 1px #E0E2E6; }
   body:not(.sth) .sh-card.warn .sh-vis { background: #FBE4CF; box-shadow: inset 0 0 0 1px #F0CFAF; }
   body:not(.sth) .sh-card.alert .sh-vis { background: #F9D9DE; box-shadow: inset 0 0 0 1px #EDBDC5; }
+  /* 📡 라이브 추첨 보는 화면 */
+  .lv-root, .lv-pop { position: fixed; inset: 0; z-index: 2147483000; background: linear-gradient(160deg, #1A0B4A, #3B1C8C); display: flex; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box; overflow: auto; font-family: "Pretendard", sans-serif; }
+  .lv-pop { z-index: 2147483500; background: rgba(6,2,26,.82); }
+  .lv-box { background: #FFFDF6; border-radius: 22px; padding: 26px 22px; width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 12px; color: #111; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+  .lv-t { font-size: 28px; font-weight: 900; line-height: 1.25; }
+  .lv-note { font-size: 17px; line-height: 1.55; color: #374151; } .lv-note.small { font-size: 14px; color: #6B7280; }
+  .lv-f { display: flex; flex-direction: column; gap: 6px; font-size: 18px; font-weight: 800; }
+  .lv-f input { font-size: 26px; padding: 14px 16px; border: 3px solid #F59E0B; border-radius: 14px; font-weight: 800; }
+  .lv-btn { font-size: 22px; font-weight: 900; padding: 16px; border-radius: 16px; border: 0; background: #111; color: #fff; cursor: pointer; }
+  .lv-btn.ghost { background: #fff; color: #111; border: 2px solid #111; }
+  .lv-sec { font-size: 20px; font-weight: 900; margin-top: 6px; } .lv-sec.win { color: #B45309; } .lv-sec.wait { color: #1E40AF; }
+  .lv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 14px; font-size: 20px; flex-wrap: wrap; }
+  .lv-row.w { background: #FFF4C2; } .lv-row.q { background: #EEF2FF; } .lv-row small { font-size: 15px; color: #6B7280; width: 100%; } .lv-row span { font-weight: 900; color: #1E40AF; }
+  .toast { z-index: 2147483647 !important; }
+  .lot-live.ll-viewer { z-index: 2147483100; }
+  .lot-live.ll-viewer .ll-bar button[data-a="mine"] { background: #FFD24A; color: #3A1A00; font-weight: 900; }
   /* ↔ 화면 크기에 맞춰 줄어들기 (가로 스크롤 없이) — 2026-12-05 */
   .sh-row { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); overflow: visible; scroll-snap-type: none; gap: clamp(10px, 1.4vw, 16px); }
   .sh-vis { border-radius: clamp(14px, 1.8vw, 22px); margin-bottom: clamp(8px, 1vw, 14px); }
@@ -3835,7 +3851,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-08-sort1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-09-live1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -10849,7 +10865,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var ok = state.submissions.filter(function (s) { return activeCourses(s) > 0; }).length;
     return '<div style="padding:16px;">' +
       '<div class="xl-card" style="border-color:#1A5CFF;"><div class="xl-title">🌐 홈페이지 게시용 이미지 (JPG·PDF)</div><div class="xl-note">당첨자·대기자 명단과 과목별 추가모집 안내를 포스터 디자인으로 만들어 그림·PDF로 저장해요.</div><div class="xl-btns">' +
-        '<button class="dk-btn dk-btn-gold" onclick="App.pstGo(\'win\')">🏆 당첨자 발표</button><button class="dk-btn" style="background:#111827;color:#fff;" onclick="App.pstGo(\'wait\')">⏳ 대기자 명단</button><button class="dk-btn" style="background:#fff;border:1px solid #D1D5DB;color:#111827;" onclick="App.pstGo(\'extra\')">➕ 추가모집 안내</button></div></div>' +
+        '<button class="dk-btn dk-btn-gold" onclick="App.pstGo(\'res\')">📋 당첨·대기 명단</button><button class="dk-btn" style="background:#fff;border:1px solid #D1D5DB;color:#111827;" onclick="App.pstGo(\'extra\')">➕ 추가모집 안내</button></div></div>' +
       '<div class="xl-card"><div class="xl-title">📋 게시판·홈페이지용 명단</div><div class="xl-note">이름 가운데는 *로 가리고 전화번호 끝 4자리만 보여줘요 (개인정보 보호).</div>' +
         '<div class="xl-btns" style="margin-bottom:10px;"><button class="dk-btn dk-btn-gold" onclick="App.printAnnounce()">🖨️ 게시판용 인쇄</button><button class="dk-btn" style="background:#8A6D00;color:#fff;" onclick="App.downloadWeeklyMasterTimetable()">🗓️ 주간 시간표 (배포용)</button><button class="dk-btn" style="background:#fff;border:1px solid #D1D5DB;color:#111827;" onclick="App.exportAnnounceRoster()">📥 과목별 명단 엑셀 (실명)</button></div>' +
         '<div class="xl-table" style="max-height:360px;"><table><tr><th>과목</th><th>인원</th><th>수강생</th></tr>' + (blocks || '<tr><td colspan="3">과목이 없어요</td></tr>') + '</table></div></div>' +
@@ -19885,11 +19901,11 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     return pages.length ? pages : [pstPage("res_none", '<div class="pst-empty">당첨자·대기자가 있는 과목이 없어요</div>', "res")];
   }
   // 🎬 추첨 영상 — 과목마다 이름이 섞이다가 당첨자·대기자가 나타나는 움직이는 그림(GIF)
-  function lotVideoData() {
+  function lotVideoData(full) {
     if (state.lotteryResult && state.lotteryResult.practice && state._lotPractice) return state._lotPractice;
-    var by = pstWaitByCourse(), out = [];
+    var by = pstWaitByCourse(), out = [], NM = full ? function (s) { return String((s && s.name) || ""); } : pstNm;
     Object.keys(by).forEach(function (k) { var g = by[k], c = g.c, en = c ? enrolledIn(c) : [];
-      out.push({ name: g.name, cap: c ? parseInt(c.capacity, 10) || en.length : en.length, win: en.map(function (s) { return pstNm(s); }).sort(function (a, b) { return a.localeCompare(b, "ko"); }), wait: g.list.map(function (x) { return { no: x.no, n: pstNm(x.s) }; }) }); });
+      out.push({ name: g.name, cap: c ? parseInt(c.capacity, 10) || en.length : en.length, win: en.map(function (s) { return NM(s); }).sort(function (a, b) { return a.localeCompare(b, "ko"); }), wait: g.list.map(function (x) { return { no: x.no, n: NM(x.s) }; }) }); });
     return out;
   }
   async function lotMakeGif(onProg) {
@@ -19970,9 +19986,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     catch (e) { showToast("추첨 영상 만들기 실패: " + (e && e.message || e)); }
   };
   // 📺 추첨 방송 — TV 로또 방송처럼: 무대 조명·전구 테두리·황금 글씨·유리 추첨기·당첨 카드·불꽃놀이
-  App.lotLive = function () {
-    var D = lotVideoData(); if (!D.length) { showToast("대기자가 생긴(정원 넘친) 과목이 없어서 추첨 방송을 할 수 없어요"); return; }
-    var ov = document.createElement("div"); ov.className = "lot-live";
+  App.lotLive = function (opt) {
+    opt = opt || {}; var VIEW = !!opt.viewer, LIVE = null, SEED = opt.seed || String(Math.random());
+    var D = opt.D || lotVideoData(); if (!D.length) { showToast("대기자가 생긴(정원 넘친) 과목이 없어서 추첨 방송을 할 수 없어요"); return; }
+    var ov = document.createElement("div"); ov.className = "lot-live" + (VIEW ? " ll-viewer" : "");
     ov.innerHTML = '<canvas></canvas><div class="ll-bar"><button data-a="prev">⏮ 이전 과목</button><button data-a="play">⏸ 멈춤</button><button data-a="next">다음 과목 ⏭</button><button data-a="snd">🔊 소리 켬</button><button data-a="fs">⛶ 전체화면</button><button data-a="x">✕ 닫기</button></div>';
     document.body.appendChild(ov);
     var cv = ov.querySelector("canvas"), g = cv.getContext("2d"), W = 1920, H = 1080; cv.width = W; cv.height = H;
@@ -20053,7 +20070,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       if (ci < 0 || ci >= D.length) { S = { intro: ci < 0, end: ci >= D.length, t: 0 }; if (S.end) { fanfare(); S.fw = 0; } return; }
       var d = D[ci], all = d.win.length + d.wait.length, m = Math.min(all, 60), r = m > 40 ? 30 : m > 22 ? 38 : 46, balls = [];
       for (var b = 0; b < m; b++) { var a = Math.random() * 6.283, d0 = Math.sqrt(Math.random()) * (DR - r - 14); balls.push({ x: DX + Math.cos(a) * d0, y: DY + Math.sin(a) * d0, vx: (Math.random() - .5) * 1200, vy: (Math.random() - .5) * 1200, c: LC[b % LC.length], n: b + 1, out: false }); }
-      var order = d.win.slice().sort(function () { return Math.random() - .5; });
+      var rnd = lvRng(SEED + ":" + ci), order = d.win.slice(); for (var oi = order.length - 1; oi > 0; oi--) { var oj = Math.floor(rnd() * (oi + 1)), ot = order[oi]; order[oi] = order[oj]; order[oj] = ot; }
       var per = order.length ? Math.max(order.length <= 25 ? 760 : 300, Math.min(1300, 13000 / order.length)) : 0;
       S = { d: d, balls: balls, r: r, order: order, per: per, t: 0, mixT: 2000, picked: 0, fly: null, resultAt: 0, fw: 0 };
     };
@@ -20075,7 +20092,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       stage();
       if (S.intro) { var s0 = 1 + Math.sin(T * 3) * .03; g.save(); g.translate(W / 2, 420); g.scale(s0, s0); gold("공개 추첨 방송", 0, 0, 170, 40); g.restore();
         white(yr + "년도 " + se + " 평생교육·취미여가", W / 2, 240, 64, "#E5DBFF"); white("정원보다 신청이 많은 " + D.length + "개 과목", W / 2, 640, 60, "#FFFFFF");
-        if (Math.floor(T * 2) % 2 === 0) white("▶  다음 과목(→)을 누르면 시작해요", W / 2, 780, 52, "#FFE066"); ball(W / 2 - 800, 420 + Math.sin(T * 3) * 20, 72, LC[0], 7, true); ball(W / 2 + 800, 420 + Math.cos(T * 3) * 20, 72, LC[2], 3, true); parts(dt); return; }
+        if (Math.floor(T * 2) % 2 === 0) white(VIEW ? "곧 추첨이 시작돼요 · 잠시만 기다려 주세요" : "▶  다음 과목(→)을 누르면 시작해요", W / 2, 780, 52, "#FFE066"); ball(W / 2 - 800, 420 + Math.sin(T * 3) * 20, 72, LC[0], 7, true); ball(W / 2 + 800, 420 + Math.cos(T * 3) * 20, 72, LC[2], 3, true); parts(dt); return; }
       if (S.end) { S.fw -= dt; if (S.fw <= 0) { burst(200 + Math.random() * (W - 400), 200 + Math.random() * 400, 70, 520, "fire"); S.fw = .35; tone(200 + Math.random() * 300, .25, "triangle", .06); }
         gold("추첨이 모두 끝났어요", W / 2, 470, 150, 40); white("당첨되신 분은 수강료 납부 기간 안에 등록해 주세요", W / 2, 660, 58, "#FFFFFF"); parts(dt); return; }
       var d = S.d, all = d.win.length + d.wait.length;
@@ -20133,12 +20150,133 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var close = function () { cancelAnimationFrame(raf); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (x) {} ov.remove(); document.removeEventListener("keydown", key, true); try { AC && AC.close(); } catch (x) {} };
     ov.querySelector(".ll-bar").onclick = function (e) { var a = e.target.dataset && e.target.dataset.a; if (!a) return;
       if (a === "x") return close();
-      if (a === "next") start(ci + 1); else if (a === "prev") start(ci - 1); else if (a === "play") playing = !playing; else if (a === "snd") snd = !snd; else if (a === "fs") { try { ov.requestFullscreen(); } catch (x) {} }
+      if (a === "live") { goLive(); return; }
+      if (a === "mine") { if (opt.onMine) opt.onMine(); return; }
+      if (VIEW && (a === "next" || a === "prev" || a === "play")) return;
+      if (a === "next") { start(ci + 1); pub(); } else if (a === "prev") { start(ci - 1); pub(); } else if (a === "play") { playing = !playing; pub(); } else if (a === "snd") snd = !snd; else if (a === "fs") { try { ov.requestFullscreen(); } catch (x) {} }
       setBtn(); };
-    var key = function (e) { if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown" || e.key === "Enter") { e.preventDefault(); start(ci + 1); } else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); start(ci - 1); } else if (e.key === "Escape" && !document.fullscreenElement) close(); };
+    var key = function (e) { if (VIEW) return; if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown" || e.key === "Enter") { e.preventDefault(); start(ci + 1); pub(); } else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); start(ci - 1); pub(); } else if (e.key === "Escape" && !document.fullscreenElement) close(); };
     document.addEventListener("keydown", key, true);
+    // 📡 라이브: 진행자 화면이 과목을 넘길 때마다 Firebase에 '지금 몇 번째 과목, 언제 시작'을 적고, 보는 사람 화면이 그대로 따라가요 (2026-12-09)
+    var pub = function () { if (!LIVE) return; var end = ci >= D.length;
+      updateDoc(doc(db, "settings", "liveDraw"), { ci: ci, at: Date.now(), playing: playing, ended: end }).catch(function (e) { showToast("라이브 전송 실패: " + (e.code || e.message)); });
+      if (end && !LIVE.resDone) { LIVE.resDone = true; showToast("📡 결과를 공개하는 중이에요…"); liveBuildResults().then(function (R) { return updateDoc(doc(db, "settings", "liveDraw"), { rsalt: R.salt, results: R.map }); }).then(function () { showToast("✅ 개인 결과를 공개했어요. 보는 분들이 '내 결과'에서 확인할 수 있어요"); }).catch(function (e) { LIVE.resDone = false; alert("결과 공개 실패: " + (e.message || e)); }); } };
+    var goLive = async function () {
+      if (LIVE) { liveShowLink(LIVE.code); return; }
+      var Dfull = opt.D || lotVideoData(true);
+      if ((state.submissions || []).some(function (x) { return x._masked; })) { alert("이 PC는 개인정보 열쇠가 안 열려 있어 실제 이름을 보낼 수 없어요.\n맨 위 🔓 이름 보기로 열쇠를 연 뒤 다시 눌러주세요."); return; }
+      if (!confirm("📡 라이브 방송을 시작할까요?\n\n· 링크와 입장 코드를 받은 분이 이름·생년월일을 넣고 들어와서 같이 봐요\n· 이름은 전부 보이고 전화번호는 나가지 않아요\n· 추첨이 끝나면 본인 당첨·대기 내역을 볼 수 있어요")) return;
+      try {
+        var code = lvCode(), salt = lvB64(crypto.getRandomValues(new Uint8Array(16)));
+        var key = await lvKey(code, salt, 60000), data = await lvEnc(key, JSON.stringify({ D: Dfull, yr: yr, se: se }));
+        var who = await liveWhoList(salt);
+        SEED = lvCode() + lvCode(); D = Dfull;
+        await setDoc(doc(db, "settings", "liveDraw"), { v: 1, on: true, salt: salt, data: data, who: who, seed: SEED, ci: ci, at: Date.now(), playing: playing, ended: false, rsalt: null, results: null, startedAt: new Date().toISOString(), by: currentStaffName() || "" });
+        LIVE = { code: code }; var lb = ov.querySelector('[data-a="live"]'); if (lb) lb.textContent = "📡 라이브 중 · " + code;
+        liveShowLink(code);
+      } catch (e) { alert("라이브 시작 실패: " + (e.code || e.message || e) + "\n(Firebase 규칙이 settings/liveDraw 쓰기를 막고 있으면 이렇게 떠요)"); }
+    };
+    var api = { goto: function (i, elapsed, pl) { if (i !== ci || !S) { start(i); if (S && S.d && elapsed > 0) S.t = Math.min(elapsed, 600000); } playing = pl !== false; setBtn(); }, close: function () { close(); }, ov: ov };
+    if (VIEW) { ov.querySelectorAll('[data-a="prev"],[data-a="next"],[data-a="play"]').forEach(function (b) { b.style.display = "none"; }); var mb = document.createElement("button"); mb.dataset.a = "mine"; mb.textContent = "🙋 내 결과"; ov.querySelector(".ll-bar").insertBefore(mb, ov.querySelector(".ll-bar").firstChild); }
+    else { var lb0 = document.createElement("button"); lb0.dataset.a = "live"; lb0.textContent = "📡 라이브 시작"; lb0.style.background = "#E11D48"; lb0.style.color = "#fff"; ov.querySelector(".ll-bar").insertBefore(lb0, ov.querySelector(".ll-bar").firstChild); }
     start(-1); raf = requestAnimationFrame(loop);
+    return api;
   };
+  // ===== 📡 라이브 추첨 공통 도구 =====
+  function lvRng(str) { var h = 1779033703 ^ str.length; for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } var a = h >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function lvCode() { var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", b = crypto.getRandomValues(new Uint8Array(6)), o = ""; for (var i = 0; i < 6; i++) o += A[b[i] % A.length]; return o; }
+  function lvB64(u8) { var s2 = ""; for (var i = 0; i < u8.length; i += 8192) s2 += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s2); }
+  function lvUnB64(b) { var s2 = atob(b), u = new Uint8Array(s2.length); for (var i = 0; i < s2.length; i++) u[i] = s2.charCodeAt(i); return u; }
+  async function lvKey(pass, saltB64, iter) { var km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]); return crypto.subtle.deriveKey({ name: "PBKDF2", salt: lvUnB64(saltB64), iterations: iter, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
+  async function lvEnc(key, str) { var iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(str)); return lvB64(iv) + "." + lvB64(new Uint8Array(ct)); }
+  async function lvDec(key, s2) { var p2 = String(s2).split("."), pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: lvUnB64(p2[0]) }, key, lvUnB64(p2[1])); return new TextDecoder().decode(pt); }
+  async function lvSha(str) { var b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, "0"); }).join("").slice(0, 32); }
+  function lvNm(n) { return String(n || "").replace(/\s/g, ""); }
+  function lvB6(b) { var d = String(b || "").replace(/[^0-9]/g, ""); return d.length === 8 ? d.slice(2) : d.length === 6 ? d : ""; }
+  // 접수한 분 목록(이름+생년월일)의 지문만 — 입장할 때 본인 확인용 (이름·생일 자체는 안 올라가요)
+  async function liveWhoList(salt) { var seen = {}, out = [];
+    for (var i = 0; i < (state.submissions || []).length; i++) { var x = state.submissions[i], k = lvNm(x.name) + "#" + lvB6(x.birth); if (!lvB6(x.birth) || seen[k]) continue; seen[k] = 1; out.push(await lvSha(salt + "|w|" + k)); }
+    return out; }
+  // 사람마다 본인 결과 — 이름+생년월일로만 열 수 있게 잠가서 올려요
+  async function liveBuildResults() {
+    var salt = lvB64(crypto.getRandomValues(new Uint8Array(16))), P = {}, by = pstWaitByCourse();
+    var add = function (x, item) { var b6 = lvB6(x.birth); if (!b6) return; var k = lvNm(x.name) + "#" + b6; (P[k] = P[k] || { name: x.name, items: [] }).items.push(item); };
+    openCourses().forEach(function (c) { enrolledIn(c).forEach(function (x) { add(x, { c: c.name, k: "win", t: slotText ? slotText(c) : "" }); }); });
+    Object.keys(by).forEach(function (k) { by[k].list.forEach(function (w) { add(w.s, { c: by[k].name, k: "wait", no: w.no }); }); });
+    var map = {}, keys = Object.keys(P);
+    for (var i = 0; i < keys.length; i++) { var kk = keys[i], key = await lvKey(kk, salt, 20000); map[await lvSha(salt + "|r|" + kk)] = await lvEnc(key, JSON.stringify(P[kk])); }
+    return { salt: salt, map: map };
+  }
+  function liveShowLink(code) {
+    var url = location.origin + location.pathname + "?live=" + code;
+    var el = document.createElement("div"); el.className = "dl-pop"; el.style.cssText = "position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;";
+    el.innerHTML = '<div style="background:#fff;border-radius:18px;padding:22px;max-width:560px;width:92%;font-size:16px;line-height:1.6;color:#111"><div style="font-size:22px;font-weight:900;margin-bottom:6px">📡 라이브 방송 중</div>' +
+      '<div>이 링크를 문자로 보내주세요. 열면 <b>이름·생년월일</b>을 넣고 들어와요.</div><div style="margin:10px 0;padding:10px;border-radius:10px;background:#F3F4F6;font-weight:800;word-break:break-all">' + esc(url) + '</div>' +
+      '<div>입장 코드: <b style="font-size:24px;letter-spacing:3px">' + esc(code) + '</b> <span style="color:#6B7280">(링크에 들어 있어요)</span></div>' +
+      '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="dk-btn dk-btn-gold" data-k="copy">📋 링크 복사</button><button class="dk-btn" style="background:#fff;border:1px solid #D1D5DB;color:#111" data-k="x">닫고 방송 계속</button></div>' +
+      '<div style="margin-top:10px;font-size:13px;color:#6B7280">과목을 넘기면(→) 보는 분 화면도 같이 넘어가요. 마지막 과목이 끝나면 각자 본인 결과가 공개돼요.</div></div>';
+    document.body.appendChild(el);
+    el.addEventListener("click", function (e) { var k = e.target.dataset && e.target.dataset.k; if (k === "copy") { try { navigator.clipboard.writeText(url); showToast("링크를 복사했어요"); } catch (x) {} } if (k === "x" || e.target === el) el.remove(); });
+  }
+  // ===== 📺 보는 사람 화면 (?live=코드) =====
+  function liveViewerBoot() {
+    var code = (new URLSearchParams(location.search).get("live") || "").trim().toUpperCase();
+    var root = document.createElement("div"); root.className = "lv-root"; document.body.appendChild(root);
+    var V = { me: null, D: null, api: null, doc: null, key: null, shownMine: false };
+    var screen = function (html) { root.innerHTML = '<div class="lv-box">' + html + '</div>'; };
+    var mineHtml = function (r) {
+      var wins = r.items.filter(function (x) { return x.k === "win"; }), waits = r.items.filter(function (x) { return x.k === "wait"; });
+      return '<div class="lv-t">🎉 ' + esc(r.name) + '님의 결과</div>' +
+        (wins.length ? '<div class="lv-sec win">🏆 당첨 (수강 확정)</div>' + wins.map(function (x) { return '<div class="lv-row w"><b>' + esc(x.c) + '</b>' + (x.t ? '<small>' + esc(x.t) + '</small>' : '') + '</div>'; }).join('') : '') +
+        (waits.length ? '<div class="lv-sec wait">⏳ 대기</div>' + waits.map(function (x) { return '<div class="lv-row q"><b>' + esc(x.c) + '</b><span>대기 ' + esc(x.no) + '번</span></div>'; }).join('') : '') +
+        (!wins.length && !waits.length ? '<div class="lv-row">확인된 내역이 없어요. 복지관에 문의해 주세요.</div>' : '') +
+        '<div class="lv-note">당첨된 과목은 수강료 납부 기간 안에 등록해 주세요. 대기는 빈자리가 생기면 순서대로 연락드려요.</div>' +
+        '<button class="lv-btn" data-k="save">💾 사진으로 저장</button><button class="lv-btn ghost" data-k="back">' + (V.api ? '방송 화면으로' : '닫기') + '</button>';
+    };
+    var saveMine = function (r) {
+      var W = 1080, rows = r.items.length, H = 470 + rows * 120 + 200, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var g = cv.getContext("2d"), FF = '"Pretendard","Malgun Gothic",sans-serif';
+      g.fillStyle = "#FFFDF6"; g.fillRect(0, 0, W, H); g.fillStyle = "#1F6B4A"; g.fillRect(0, 0, W, 200);
+      g.fillStyle = "#fff"; g.font = "800 36px " + FF; g.fillText("김포시북부노인복지관 수강신청 결과", 60, 80); g.font = "900 64px " + FF; g.fillText(r.name + "님", 60, 160);
+      var y = 320; r.items.forEach(function (x) { var w = x.k === "win"; g.fillStyle = w ? "#FFF4C2" : "#EEF2FF"; g.fillRect(50, y - 70, W - 100, 100); g.fillStyle = "#111"; g.font = "900 44px " + FF; g.fillText(x.c, 80, y - 5);
+        g.textAlign = "right"; g.font = "900 44px " + FF; g.fillStyle = w ? "#B45309" : "#1E40AF"; g.fillText(w ? "🏆 당첨" : "⏳ 대기 " + x.no + "번", W - 80, y - 5); g.textAlign = "left"; y += 120; });
+      g.fillStyle = "#374151"; g.font = "600 32px " + FF; g.fillText("당첨 과목은 수강료 납부 기간 안에 등록해 주세요.", 60, y + 40); g.fillText(new Date().toLocaleString("ko-KR") + " 저장", 60, y + 100);
+      cv.toBlob(function (b) { var a = document.createElement("a"), u = URL.createObjectURL(b); a.href = u; a.download = r.name + "_수강신청_결과.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); showToast("💾 결과 사진을 저장했어요 (다운로드·사진첩)"); }, "image/png");
+    };
+    var showMine = async function () {
+      var d = V.doc; if (!d || !d.results || !d.rsalt) { showToast("추첨이 모두 끝나면 본인 결과가 보여요"); return; }
+      var k = V.me.k, id = await lvSha(d.rsalt + "|r|" + k), enc = d.results[id], r;
+      if (!enc) r = { name: V.me.name, items: [] }; else { try { r = JSON.parse(await lvDec(await lvKey(k, d.rsalt, 20000), enc)); } catch (e) { r = { name: V.me.name, items: [] }; } }
+      var pop = document.createElement("div"); pop.className = "lv-pop"; pop.innerHTML = '<div class="lv-box">' + mineHtml(r) + '</div>'; document.body.appendChild(pop);
+      pop.addEventListener("click", function (e) { var kk = e.target.dataset && e.target.dataset.k; if (kk === "save") saveMine(r); if (kk === "back") pop.remove(); });
+    };
+    var follow = function () {
+      var d = V.doc; if (!d) return;
+      if (!V.api) { V.api = App.lotLive({ viewer: true, D: V.D, seed: d.seed, onMine: showMine }); if (!V.api) return; root.style.display = "none"; }
+      V.api.goto(d.ci == null ? -1 : d.ci, Date.now() - (d.at || Date.now()), d.playing);
+      if (d.ended && d.results && !V.shownMine) { V.shownMine = true; setTimeout(showMine, 4000); }
+    };
+    var enter = async function (nm, b) {
+      var d = V.doc, k = lvNm(nm) + "#" + lvB6(b);
+      if (!lvB6(b) || !lvNm(nm)) { showToast("이름과 생년월일 6자리를 넣어 주세요"); return; }
+      if (d && d.who && d.who.indexOf(await lvSha(d.salt + "|w|" + k)) === -1) { showToast("접수 내역을 찾을 수 없어요. 이름과 생년월일(예: 450101)을 다시 확인해 주세요"); return; }
+      V.me = { name: nm.trim(), k: k };
+      if (d && d.on) { try { V.key = V.key || await lvKey(code, d.salt, 60000); var P = JSON.parse(await lvDec(V.key, d.data)); V.D = P.D; } catch (e) { screen('<div class="lv-t">링크가 올바르지 않아요</div><div class="lv-note">문자로 받은 링크를 그대로 눌러 주세요.</div>'); return; } follow(); }
+      else if (d && d.results) { root.style.display = "none"; showMine(); }
+      else screen('<div class="lv-t">📺 아직 방송 전이에요</div><div class="lv-note">' + esc(V.me.name) + '님, 방송이 시작되면 이 화면에서 바로 보여드려요. 화면을 켜 두세요.</div>');
+    };
+    screen('<div class="lv-t">📺 공개 추첨 라이브</div><div class="lv-note">김포시북부노인복지관 수강신청 추첨을 실시간으로 보여드려요.<br>본인 확인을 위해 이름과 생년월일을 넣어 주세요.</div>' +
+      '<label class="lv-f">이름<input id="lvName" autocomplete="name" placeholder="예: 홍길동"></label><label class="lv-f">생년월일 6자리<input id="lvBirth" inputmode="numeric" maxlength="8" placeholder="예: 450101"></label>' +
+      '<button class="lv-btn" id="lvGo">입장하기</button><div class="lv-note small">이름·생년월일은 본인 확인에만 쓰고 어디에도 저장하지 않아요.</div>');
+    root.querySelector("#lvGo").onclick = function () { enter(root.querySelector("#lvName").value, root.querySelector("#lvBirth").value); };
+    var tries = 0, sub = function () {
+      if (!auth.currentUser && tries++ < 20) { if (tries === 3) signInAnonymously(auth).catch(function () {}); setTimeout(sub, 500); return; }
+      onSnapshot(doc(db, "settings", "liveDraw"), function (sn) { V.doc = sn.exists() ? sn.data() : null; if (!V.me) return;
+        if (V.doc && V.doc.on && !V.D) enter(V.me.name, V.me.k.split("#")[1]); else if (V.D) follow(); },
+        function (e) { showToast("라이브 정보를 읽지 못했어요 (" + (e.code || "") + ")"); });
+    };
+    sub();
+  }
+  if (new URLSearchParams(location.search).has("live")) setTimeout(liveViewerBoot, 300);
   function pstOpenSeats() {
     return openCourses().map(function (c) { var cap = parseInt(c.capacity, 10), n = enrolledIn(c).length; return { c: c, cap: cap, n: n, left: cap > 0 ? cap - n : 0 }; }).filter(function (x) { return x.left > 0; });
   }
@@ -20160,7 +20298,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   // ---------- 화면 ----------
   function renderPosterTab() {
     var P = pstCfg(), U = state.pstUi = state.pstUi || { mode: "poster" }, se = pstSeason(), d = P.design || 1;
-    var modes = [["poster", "🖼 모집 포스터"], ["win", "🏆 당첨자 발표"], ["wait", "⏳ 대기자 명단"], ["res", "📋 과목별 당첨·대기"], ["extra", "➕ 추가모집 안내"]];
+    if (U.mode === "win" || U.mode === "wait") U.mode = "res"; // 당첨자·대기자 따로 보기는 없애고 '당첨·대기 명단' 하나로 (2026-12-09)
+    var modes = [["poster", "🖼 모집 포스터"], ["res", "📋 당첨·대기 명단"], ["extra", "➕ 추가모집 안내"]];
     var pagesHtml = U.mode === "poster" ? [pstMain(), pstProg(), pstTime(), pstInfo()] : U.mode === "win" ? pstWinPages() : U.mode === "wait" ? pstWaitPages() : U.mode === "res" ? pstResPages() : [pstExtraPage()];
     var xcards = U.mode === "extra" ? pstOpenSeats() : [];
     var labels = U.mode === "poster" ? PST_PAGES.map(function (p) { return p[1]; }) : pagesHtml.map(function (x, i) { return (i + 1) + "쪽"; });
@@ -20182,7 +20321,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       '<div class="pst-row"><button class="dk-btn dk-btn-gold" onclick="App.pstExport(\'pdf\')">📄 전체 PDF</button><button class="dk-btn" style="background:#111827;color:#fff;" onclick="App.pstExport(\'jpg\')">🖼 전체 JPG</button>' +
         (U.mode === "poster" ? '<button class="so-mini" onclick="App.pstReset()">↺ 고친 글자 모두 기본값으로</button>' : '') +
         '<span class="xl-muted" style="font-size:12.5px;">✏ 글자를 누르면 <b>글씨 꾸미기</b>(글씨체·색·크기·효과)가 떠요 · 포스터의 글자를 <b>눌러서 바로 고치면</b> 자동 저장돼요 (모든 직원 공통) · 과목 정보는 과목 관리에서 바꾸면 자동 반영 · 노란 밑줄 = 직접 고친 글자</span></div>' +
-      (U.mode === "win" || U.mode === "wait" ? '<div class="xl-note" style="margin:6px 0 0;">👤 이름 표시: <button class="pst-chip' + (pstFull() ? ' on' : '') + '" onclick="App.pstSet(\'nameMask\', false)">이름 전체 (홍길동)</button><button class="pst-chip' + (pstFull() ? '' : ' on') + '" onclick="App.pstSet(\'nameMask\', true)">가운데 가리기 (홍*동)</button> · 전화번호는 끝 4자리만 나가요' +
+      (U.mode === "res" ? '<div class="xl-note" style="margin:6px 0 0;">👤 이름 표시: <button class="pst-chip' + (pstFull() ? ' on' : '') + '" onclick="App.pstSet(\'nameMask\', false)">이름 전체 (홍길동)</button><button class="pst-chip' + (pstFull() ? '' : ' on') + '" onclick="App.pstSet(\'nameMask\', true)">가운데 가리기 (홍*동)</button> · 전화번호는 끝 4자리만 나가요' +
         (pstNmLocked(state.submissions) ? '<br>⚠ <b>이 PC는 개인정보 열쇠가 안 열려 있어서 이름이 가려져 나와요.</b> 맨 위 <b>🔓 이름 보기</b>로 열쇠를 연 뒤 받아주세요.' : '') + '</div>' : '') + '</div>';
     var pages = pagesHtml.map(function (h, i) {
       var pid = (h.match(/data-page="([^"]+)"/) || [])[1] || String(i);
@@ -20212,14 +20351,14 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     } finally { box.remove(); }
   }
   function pstDataUrlBlob(u) { var b = atob(u.split(",")[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); }
-  function pstFileBase() { var U = state.pstUi || {}; return pstYear() + "_" + pstSeason() + "_" + ({ poster: "모집포스터", win: "당첨자발표", wait: "대기자명단", extra: "추가모집" })[U.mode || "poster"]; }
+  function pstFileBase() { var U = state.pstUi || {}; return pstYear() + "_" + pstSeason() + "_" + ({ poster: "모집포스터", win: "당첨자발표", wait: "대기자명단", res: "당첨대기명단", extra: "추가모집" })[U.mode || "poster"]; }
   async function pstMakePdf(urls, name) {
     var L = await dlPdfLib(), pdf = await L.PDFDocument.create();
     for (var i = 0; i < urls.length; i++) { var jpg = await pdf.embedJpg(await pstDataUrlBlob(urls[i]).arrayBuffer()); var w = 595.28, h = w * jpg.height / jpg.width; var p = pdf.addPage([w, h]); p.drawImage(jpg, { x: 0, y: 0, width: w, height: h }); }
     pdf.setTitle(name); window.__dlDirect(new Blob([await pdf.save()], { type: "application/pdf" }), name + ".pdf");
   }
   // ---------- 버튼 ----------
-  App.pstGo = function (m) { state.pstUi = { mode: m }; App.setAdminTab("poster"); };
+  App.pstGo = function (m) { state.pstUi = { mode: (m === "win" || m === "wait") ? "res" : m }; App.setAdminTab("poster"); };
 
   App.pstPage = function (i) { state.pstUi = state.pstUi || {}; state.pstUi.page = Math.max(0, i); state.pstUi.view = "one"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
   App.pstView = function () { state.pstUi = state.pstUi || {}; state.pstUi.view = state.pstUi.view === "all" ? "one" : "all"; render(); };
