@@ -3851,7 +3851,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-09-test1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-09-test2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -7575,11 +7575,14 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   function buildTimetableCanvas(s, withReceipt) {
     return new Promise(function (resolve) {
       var W = 1080, pad = 40, labelW = 120;
+      // 추첨 탈락(대기)·폐강·포기한 과목은 시간표에서 빼요 (대기에서 등록된 과목은 그대로)
+      var dropId = {}, dropNm = {};
+      (s.rejectedCourses || []).forEach(function (r) { if ((r.waitStatus || "") === "promoted") return; if (r.courseId) dropId[r.courseId] = 1; if (r.name) dropNm[r.name] = 1; });
       var courses = (s.courseIds || []).map(function (id, i) {
         var c = state.courses.find(function (x) { return x.id === id; });
-        return c || { name: (s.courseNames || [])[i] || "", description: "" };
-      });
-      if (!courses.length && s.courseNames) courses = s.courseNames.map(function (n) { return { name: n }; });
+        return c || { name: (s.courseNames || [])[i] || "", description: "", id: id };
+      }).filter(function (c) { return !dropId[c.id] && !dropNm[c.name]; });
+      if (!courses.length && s.courseNames && !(s.courseIds || []).length) courses = s.courseNames.filter(function (n) { return !dropNm[n]; }).map(function (n) { return { name: n }; });
       var savedNotices = {};
       (s.courseNotices || []).forEach(function (n) { savedNotices[n.name] = n.notice; });
       var N = Math.max(courses.length, 4);
