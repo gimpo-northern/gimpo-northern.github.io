@@ -3851,7 +3851,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-14-chg1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-14-dk2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -7517,6 +7517,32 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     return false;
   }
 
+  // ⚠ '추가 접수'로 저장됐는데 앞 접수가 없는 분 — 지운 접수의 '이미 접수' 기록 때문에 앞 과목이 빠졌을 수 있어요
+  function _pk(s) { return String((s && s.name) || "").replace(/\s/g, "") + "|" + String((s && s.phone) || "").replace(/\D/g, ""); }
+  function lostAddOns() {
+    var base = {}; state.submissions.forEach(function (s) { if (!s.addOn && !s._masked) base[_pk(s)] = 1; });
+    return state.submissions.filter(function (s) { return s.addOn && !s._masked && !base[_pk(s)]; }).map(function (s) {
+      var have = (s.courseNames || []).map(function (n) { return String(n).replace(/\s/g, ""); });
+      var src = s.pickedCourseNames || s.allCourseNames || [];
+      var miss = src.filter(function (n) { return have.indexOf(String(n).replace(/\s/g, "")) === -1; });
+      return { s: s, miss: miss, exact: !!s.pickedCourseNames };
+    });
+  }
+  function renderLostAddOnPanel() {
+    var L = lostAddOns(); if (!L.length) return '';
+    return '<div class="pick-bar" style="background:#FFF1F0;border-color:#F5A3A3;display:block;">' +
+      '<b>⚠ 과목이 빠졌을 수 있는 접수 ' + L.length + '명</b> — 지운 접수의 \'이미 접수\' 기록 때문에 <b>추가 접수</b>로 저장되면서, 앞에 있던 것으로 여긴 과목이 빠졌어요. 어르신께 확인한 뒤 채워 주세요.' +
+      L.map(function (x) {
+        return '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;background:#fff;border-radius:10px;">' +
+          '<b>' + esc(x.s.name) + '</b><span style="color:var(--dk-muted);font-size:12px;">' + esc(x.s.phone || "") + '</span>' +
+          '<span>저장됨: <b>' + esc((x.s.courseNames || []).join(", ") || "없음") + '</b></span>' +
+          (x.miss.length ? '<span style="color:#B42318;">빠졌을 수 있음: <b>' + esc(x.miss.join(", ")) + '</b>' + (x.exact ? '' : ' <small>(예전 기록 기준 — 꼭 확인)</small>') + '</span>' +
+            '<button class="dk-btn" onclick="App.fixLostAddOn(\'' + x.s.id + '\')">＋ 빠진 과목 채우기</button>' : '<span style="color:var(--dk-muted);">빠진 과목 없음</span>') +
+          '<button class="dk-btn" style="background:transparent;border:1px solid var(--dk-border);" onclick="App.fixLostAddOn(\'' + x.s.id + '\', true)">✔ 이대로 맞아요</button>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+
   // ☑ 선택한 접수 건 일괄 처리 막대
   function getPickedSubs() {
     return state.submissions.filter(function (x) { return state.selectedSubIds[x.id]; })
@@ -7846,9 +7872,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<button class="dk-btn dk-btn-gold" onclick="App.downloadExcel()" ' + (state.submissions.length ? '' : 'disabled') + '>⬇ 엑셀로 다운로드 (전체)</button>' +
           '<button class="dk-btn" style="background:#1877A8;color:#fff;" onclick="App.downloadAllApplicationForms()" ' + (list.length ? '' : 'disabled') + '>📄 수강신청서 양식 일괄 다운로드 (화면에 보이는 ' + list.length + '명)</button>' +
           '<button class="dk-btn dk-btn-danger" onclick="App.clearAll()" ' + (state.submissions.length ? '' : 'disabled') + '>🗑 전체 비우기</button>' +
+          '<button class="dk-btn" onclick="App.cleanDupKeys()" title="지운 접수·테스트 접수 때문에 \'이미 접수한 사람\'으로 뜨는 기록을 정리해요">🧹 이미 접수 기록 정리</button>' +
         '</div>' +
       '</div>' +
-      (state.subDupOnly ? renderDupPanel() : '') +
+      (state.subDupOnly ? renderDupPanel() : '') + renderLostAddOnPanel() +
       (state.subTestOnly ? '<div class="pick-bar" style="background:#FFF4E5;border-color:#F5C27A;">🧪 테스트로 보이는 접수 <b>' + list.length + '건</b> — 진짜 어르신 접수가 섞여 있지 않은지 이름을 한 번 보고 지우세요. ' + (list.length ? '<button class="dk-btn dk-btn-danger" onclick="App.deleteTestSubs()">🗑 이 ' + list.length + '건 모두 삭제</button>' : '') + '</div>' : '') +
       (list.length === 0 ? '<div class="empty">' + (state.submissionSearch.trim() || state.submissionFilter !== "all" || state.todayOnly || state.subDupOnly || state.subTestOnly ? "조건에 맞는 접수 내역이 없어요." : "아직 접수된 내역이 없어요.") + '</div>' :
         renderPickBar(list) +
@@ -11519,6 +11546,19 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     onSnapshot(collection(db, "dupkeys"), function (snap) {
       var m = {}; snap.docs.forEach(function (d) { m[d.id] = d.data(); }); state.dupStatus = m; scheduleStaffSync();
     }, function () {});
+  }
+  // 접수를 지우면 '이미 접수한 사람' 확인표(dupkeys)도 같이 지워요 — 같은 분의 다른 접수가 남아 있으면 그대로 둬요
+  async function dropDupKeysFor(deleted) {
+    try {
+      var del = {}, keep = {}, gone = {};
+      (deleted || []).forEach(function (x) { gone[x.id] = 1; });
+      for (var i = 0; i < deleted.length; i++) { var k = await subKey(deleted[i]); if (k) del[k] = 1; }
+      for (var j = 0; j < state.submissions.length; j++) { var s = state.submissions[j]; if (gone[s.id]) continue; var k2 = await subKey(s); if (k2) keep[k2] = 1; }
+      var n = 0, idx = state.statusIndex || null;
+      for (var key in del) { if (keep[key]) continue; try { await deleteDoc(doc(db, "dupkeys", key)); n++; if (idx) delete idx[key]; } catch (e) {} }
+      if (n && idx) setDoc(doc(db, "settings", "statusIndex"), { idx: idx, updatedAt: new Date().toISOString() }).catch(function () {});
+      return n;
+    } catch (e) { return 0; }
   }
   var _statusSyncing = false;
   function shortHash(str) { var h = 5381; for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -15306,15 +15346,43 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       if (!list.length) return;
       var names = list.slice(0, 6).map(function (x) { return (x._masked ? (x.nm || "(잠김)") : x.name) + (x.rno ? " " + x.rno : ""); }).join(", ") + (list.length > 6 ? " 외 " + (list.length - 6) + "건" : "");
       if (!window.confirm(what + " " + list.length + "건을 지울까요?\n\n" + names + "\n\n지우면 되돌릴 수 없어요.")) return;
-      var ok = 0, fail = 0, msg = "";
+      var ok = 0, fail = 0, msg = "", done = [];
       for (var i = 0; i < list.length; i++) {
-        try { await deleteDoc(doc(db, "submissions", list[i].id)); ok++; delete state.selectedSubIds[list[i].id]; }
+        try { await deleteDoc(doc(db, "submissions", list[i].id)); ok++; done.push(list[i]); delete state.selectedSubIds[list[i].id]; }
         catch (e) { fail++; msg = e.message; }
       }
+      await dropDupKeysFor(done);
       logAdminAction(what + " 삭제", ok + "건" + (fail ? " (실패 " + fail + ")" : ""));
       if (fail) alert("❌ " + fail + "건은 지우지 못했어요 (권한 확인): " + msg);
       showToast(ok + "건 삭제했어요.");
       render();
+    },
+    fixLostAddOn: async function (sid, keepAsIs) {
+      var x = lostAddOns().find(function (y) { return y.s.id === sid; }); if (!x) return;
+      var s = x.s, ids = (s.courseIds || []).slice(), names = (s.courseNames || []).slice(), added = [], notFound = [];
+      if (!keepAsIs) {
+        x.miss.forEach(function (n) { var c = state.courses.find(function (cc) { return String(cc.name).replace(/\s/g, "") === String(n).replace(/\s/g, ""); }); if (!c) { notFound.push(n); return; } if (ids.indexOf(c.id) === -1) { ids.push(c.id); names.push(c.name); added.push(c.name); } });
+        if (!confirm(s.name + "님 접수에 [" + (added.join(", ") || "-") + "] 과목을 채울까요?" + (notFound.length ? "\n\n⚠ 지금 과목 목록에 없는 과목: " + notFound.join(", ") : "") + "\n\n(어르신께 확인한 과목만 채워 주세요. 다른 과목이면 [✎ 변경]으로 고치세요)")) return;
+      }
+      var patch = { addOn: false, addOnRepairedAt: new Date().toISOString(), addOnRepairedBy: currentStaffName() || "" };
+      if (!keepAsIs) { patch.courseIds = ids; patch.courseNames = names; }
+      try { await updateDoc(doc(db, "submissions", s.id), patch); Object.assign(s, patch); pushWorkLog((keepAsIs ? "추가접수 확인(그대로): " : "빠진 과목 채움: ") + s.name + (added.length ? " " + added.join(", ") : ""), 1); showToast("✔ " + s.name + "님 정리했어요"); render(); }
+      catch (e) { alert("❌ " + e.message); }
+    },
+    cleanDupKeys: async function () {
+      if (state.submissions.some(function (x) { return x._masked && !x.dk; })) { alert("🔒 이름이 가려진 상태에서는 정리할 수 없어요. [🔓 이름 보기]를 연 다음 다시 눌러 주세요."); return; }
+      var live = {}; for (var i = 0; i < state.submissions.length; i++) { var k = await subKey(state.submissions[i]); if (k) live[k] = 1; }
+      var all = Object.keys(state.dupStatus || {});
+      try { all = await new Promise(function (res, rej) { var un = onSnapshot(collection(db, "dupkeys"), function (snap) { try { un && un(); } catch (e) {} res(snap.docs.map(function (d) { return d.id; })); }, rej); setTimeout(function () { rej(new Error("timeout")); }, 15000); }); }
+      catch (e) { if (!all.length) { alert("❌ 기록을 읽지 못했어요: " + e.message); return; } }
+      var orphan = all.filter(function (k) { return !live[k]; });
+      if (!orphan.length) { alert("✅ 정리할 기록이 없어요.\n'이미 접수한 사람' 확인표가 지금 접수 내역과 맞아요."); return; }
+      if (!confirm("접수 내역에는 없는데 '이미 접수한 사람'으로 남아 있는 기록이 " + orphan.length + "개 있어요.\n(지운 접수·테스트 접수의 흔적이에요)\n\n지우면 그분들이 다시 접수할 수 있어요. 지울까요?")) return;
+      var n = 0, idx = state.statusIndex || null;
+      for (var j = 0; j < orphan.length; j++) { try { await deleteDoc(doc(db, "dupkeys", orphan[j])); n++; if (idx) delete idx[orphan[j]]; } catch (e) {} }
+      if (idx) setDoc(doc(db, "settings", "statusIndex"), { idx: idx, updatedAt: new Date().toISOString() }).catch(function () {});
+      logAdminAction("이미 접수 기록 정리", n + "개");
+      alert(n === orphan.length ? "✅ " + n + "개 정리했어요. 이제 다시 접수할 수 있어요." : "⚠ " + n + "/" + orphan.length + "개만 지웠어요. 권한을 확인해 주세요.");
     },
     pickedDelete: function () { return App.deleteSubsNow(getPickedSubs(), "선택한 접수"); },
     deleteTestSubs: function () { return App.deleteSubsNow(state.submissions.filter(isTestSub), "테스트 접수"); },
@@ -16398,6 +16466,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var record = state.pendingRecord, dup = state.duplicateWarning; if (!record || !dup) return;
       var P = addOnPlan(dup, record, state.addOnSwap); if (!P.add.length || P.pending.length || P.over > 0) return;
       state.addOnSwap = null;
+      record.pickedCourseNames = (record.courseNames || []).slice();   // 이번에 고른 과목 전체 (나중에 확인용)
       record.cancelCourses = P.cancel.map(function (x) { return { courseId: x.o.id, courseName: x.o.name, to: x.c.name, toId: x.c.id, why: x.why }; });
       record.courseIds = P.add.map(function (c) { return c.id; }); record.courseNames = P.add.map(function (c) { return c.name; });
       record.courseNotices = P.add.map(function (c) { return { name: c.name, notice: c.description || "" }; });
@@ -17857,6 +17926,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       if (!window.confirm((target ? "[" + (target._masked ? (target.nm || "(잠김)") : target.name) + "] " : "") + "이 접수 내역을 삭제할까요?\n지우면 되돌릴 수 없어요.")) return;
       try {
         await deleteDoc(doc(db, "submissions", id));
+        if (target) await dropDupKeysFor([target]);
         logAdminAction("접수 내역 삭제", (target ? target.name + " (" + (target.phone || "") + ")" : id));
         showToast("삭제되었습니다.");
       } catch(e) { alert("❌ 삭제 권한 오류: " + e.message); }
@@ -17871,10 +17941,11 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       }
       if (!window.confirm("접수 내역을 전부 지울까요? (이번 학기는 이미 보관됐어요)")) return;
       try {
-        var deletedCount = state.submissions.length;
-        for (let s of state.submissions) {
+        var deletedCount = state.submissions.length, allSubs = state.submissions.slice();
+        for (let s of allSubs) {
           await deleteDoc(doc(db, "submissions", s.id));
         }
+        await dropDupKeysFor(allSubs);
         logAdminAction("접수 내역 전체 삭제", deletedCount + "건");
         showToast("모두 삭제되었습니다.");
       } catch(e) { alert("❌ 삭제 권한 오류: " + e.message); }
