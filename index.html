@@ -3584,7 +3584,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
   import {
-    getFirestore, collection, onSnapshot, doc, setDoc as _fsSetDoc, deleteDoc as _fsDeleteDoc, updateDoc as _fsUpdateDoc, getDoc, query, orderBy, increment, limit, runTransaction
+    getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, onSnapshot, doc, setDoc as _fsSetDoc, deleteDoc as _fsDeleteDoc, updateDoc as _fsUpdateDoc, getDoc, query, orderBy, increment, limit, runTransaction
   } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
   // 🔒 기록 잠금: 잠긴 학기의 접수·출석 기록을 고치려면 사유를 받아 감사 기록에 남겨요
   var _lockReason = null, _lockReasonAt = 0;
@@ -3622,7 +3622,14 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     try { _appCheck = initializeAppCheck(firebaseApp, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true }); }
     catch (e) { console.warn("App Check 시작 실패", e); }
   }
-  const db = getFirestore(firebaseApp);
+  // 직원 화면(?admin)은 받아온 자료를 이 PC에 보관해 두고, 새로고침 때 바로 보여준 뒤 바뀐 것만 받아와요 (개인정보는 암호문 그대로 보관)
+  const db = (function () {
+    if (/[?&]admin\b/.test(location.search)) {
+      try { return initializeFirestore(firebaseApp, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+      catch (e) { console.warn("로컬 보관 사용 불가", e); }
+    }
+    return getFirestore(firebaseApp);
+  })();
   const auth = getAuth(firebaseApp);
 
   // =================== 🔐 개인정보 잠금 (Firebase에는 읽을 수 없는 암호문만) ===================
@@ -3851,7 +3858,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-14-dk2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-14-fast2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -4149,9 +4156,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     form: { name: "", phone: "", birth: "", userNum: "" }, submitted: false, doneCountdown: 15,
     toastMsg: "", toastTimer: null, adminTab: "flow", pinOpen: false, pinInput: "", idInput: "", pinError: false,
     newCourse: { name: "", day: "월", time: "", day2: "", time2: "", day3: "", time3: "", day4: "", time4: "", day5: "", time5: "", category: "", description: "", capacity: "", videoUrl: "", location: "" },
-    submissionSearch: "", submissionFilter: "all",
+    submissionSearch: "", submissionFilter: (function () { try { return localStorage.getItem("subFilter") || "all"; } catch (e) { return "all"; } })(),
     exclusionGroups: [], newExclusionText: "",
-    listeningField: null, started: false, todayOnly: false,
+    listeningField: null, started: false, todayOnly: (function () { try { return localStorage.getItem("subTodayOnly") === "1"; } catch (e) { return false; } })(),
     voicePref: { voiceURI: "", name: "" }, availableVoices: [],
     branding: { name: DEFAULT_INSTITUTION_NAME, subtitle: DEFAULT_SUBTITLE, theme: "green" },
     registrationEnabled: true, regCfg: { enabled: true, openAt: "", closeAt: "" },
@@ -4614,8 +4621,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     onSnapshot(doc(db, "settings", "presence"), function (snap) { state.presence = snap.exists() ? snap.data() : {}; }, function () {});
     setTimeout(presenceBeat, 2500); setInterval(presenceBeat, 180000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) presenceBeat(); });
-    onSnapshot(collection(db, "submissions"), (snapshot) => {
+    onSnapshot(collection(db, "submissions"), { includeMetadataChanges: true }, (snapshot) => {
     state.submissions = snapshot.docs.map(d => d.data()).sort((a,b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+    state.subsLoaded = snapshot.metadata && snapshot.metadata.fromCache ? "cache" : true;
     piiOpenList(state.submissions, function () { if (state.mode === "admin") render(); scheduleMemberAutoSave(); }); scheduleMemberAutoSave();
     state.lastSync = Date.now(); scheduleRno();
     scheduleStaffSync();
@@ -4630,7 +4638,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     if (state.mode === 'admin') render();
   });
 
-    onSnapshot(query(collection(db, "admin_logs"), orderBy("timestamp", "desc"), limit(200)), (snapshot) => {
+    onSnapshot(query(collection(db, "admin_logs"), orderBy("timestamp", "desc"), limit(100)), (snapshot) => {
     state.adminLogs = snapshot.docs.map(d => d.data()).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 200);
     if (state.mode === 'admin') render();
   });
@@ -4639,9 +4647,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     startRosterListeners();
     setTimeout(ensureUsersListener, 800);
     startArchiveListener();
-    getDoc(doc(db, "settings", "statusIndex")).then(function (snap) {
-      state.statusIndex = (snap.exists() && snap.data().idx) || {}; scheduleStaffSync();
-    }).catch(function () { state.statusIndex = {}; });
+    onSnapshot(doc(db, "settings", "statusIndex"), function (snap) {
+      var first = !state.statusIndex; var srv = (snap.exists() && snap.data().idx) || {};
+      state.statusIndex = Object.assign(state.statusIndex || {}, srv); if (first) scheduleStaffSync();
+    }, function () { if (!state.statusIndex) state.statusIndex = {}; });
     onSnapshot(collection(db, "surveys"), function (snap) {
       state.surveys = snap.docs.map(function (d) { return d.data(); }).sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
       if (state.mode === "admin" && state.adminTab === "stats") render();
@@ -7877,7 +7886,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       '</div>' +
       (state.subDupOnly ? renderDupPanel() : '') + renderLostAddOnPanel() +
       (state.subTestOnly ? '<div class="pick-bar" style="background:#FFF4E5;border-color:#F5C27A;">🧪 테스트로 보이는 접수 <b>' + list.length + '건</b> — 진짜 어르신 접수가 섞여 있지 않은지 이름을 한 번 보고 지우세요. ' + (list.length ? '<button class="dk-btn dk-btn-danger" onclick="App.deleteTestSubs()">🗑 이 ' + list.length + '건 모두 삭제</button>' : '') + '</div>' : '') +
-      (list.length === 0 ? '<div class="empty">' + (state.submissionSearch.trim() || state.submissionFilter !== "all" || state.todayOnly || state.subDupOnly || state.subTestOnly ? "조건에 맞는 접수 내역이 없어요." : "아직 접수된 내역이 없어요.") + '</div>' :
+      (!state.subsLoaded ? '<div class="empty">⏳ 접수 내역을 불러오는 중이에요… (처음 한 번은 조금 걸려요)</div>' : '') +
+      (state.subsLoaded === "cache" ? '<div class="xl-note" style="margin:6px 0;">💾 이 PC에 보관된 목록을 먼저 보여주고 있어요 · 최신 내용 받는 중…</div>' : '') +
+      (!state.subsLoaded ? '' : list.length === 0 ? '<div class="empty">' + (state.submissionSearch.trim() || state.submissionFilter !== "all" || state.todayOnly || state.subDupOnly || state.subTestOnly ? "조건에 맞는 접수 내역이 없어요." : "아직 접수된 내역이 없어요.") + '</div>' :
         renderPickBar(list) +
         '<div style="overflow-x:auto;"><table class="sub-table"><thead><tr><th class="pick-cell"><input type="checkbox" class="pick-checkbox" title="화면에 보이는 항목 전체 선택" ' + (list.length && list.every(function (x) { return state.selectedSubIds[x.id]; }) ? "checked" : "") + ' onchange="App.pickAllVisible(this.checked)"></th><th>완료</th><th>처리 단계</th><th>접수번호</th><th>이름</th><th>이용자번호</th><th>전화번호</th><th>생년월일</th><th>선택 과목</th><th>추가정보</th><th>서명</th><th>접수시각</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>') +
       '</div>';
@@ -11021,6 +11032,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     (state.archives || []).forEach(function (a) {
       if (_archiveSubsLoaded[a.id]) return; _archiveSubsLoaded[a.id] = true;
       var unsub = onSnapshot(collection(db, "archives", a.id, "subs"), function (snap) {
+        if (snap.metadata && snap.metadata.fromCache && snap.empty) return; // 이 PC에 아직 없으면 서버에서 한 번만 받아요 (보관본은 안 바뀌니 다음부터는 PC 보관본 사용)
         var subs = snap.docs.map(function (d) { return d.data(); });
         state.histBackups = state.histBackups.filter(function (b) { return b.archiveId !== a.id; }).concat([{ label: a.name + " (보관)", subs: subs, archiveId: a.id }]);
         try { piiOpenList(subs, function () { if (state.mode === "admin") render(); }); } catch (e) {}
@@ -17895,7 +17907,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       clearTimeout(window._submissionSearchDebounce);
       window._submissionSearchDebounce = setTimeout(function () { render(); }, 250);
     },
-    setSubmissionFilter: function (v) { state.submissionFilter = v; render(); },
+    setSubmissionFilter: function (v) { state.submissionFilter = v; try { localStorage.setItem("subFilter", v); } catch (e) {} render(); },
 
     resolveCorrectionRequest: async function (id) {
       try {
@@ -17961,7 +17973,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       });
     },
 
-    toggleTodayOnly: function () { state.todayOnly = !state.todayOnly; render(); },
+    toggleTodayOnly: function () { state.todayOnly = !state.todayOnly; try { localStorage.setItem("subTodayOnly", state.todayOnly ? "1" : "0"); } catch (e) {} render(); },
 
     _markListAsDone: async function (list) {
       var targets = list.filter(s => !s.done);
