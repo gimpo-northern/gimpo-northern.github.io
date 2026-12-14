@@ -3851,7 +3851,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-09-test2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-14-chg1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -7826,7 +7826,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<td class="pick-cell"><input type="checkbox" class="pick-checkbox" ' + (picked ? "checked" : "") + ' onchange="App.togglePickSub(\'' + s.id + '\', this.checked)" title="선택"></td>' +
         '<td><input type="checkbox" class="done-checkbox" ' + (s.done ? "checked" : "") + ' onchange="App.toggleDone(\'' + s.id + '\', this.checked)" title="처리완료 표시"></td>' +
         '<td>' + stageCell(s) + excelBadge + (s.source === "수기" ? '<span class="src-badge">✍ 수기</span>' : '') + (s.addOn ? '<span class="src-badge" style="background:#E0F2FE;color:#075985;">➕ 추가</span>' : '') + ((s.cancelCourses || []).length && !s.mergedAt ? '<span class="src-badge" style="background:#FEF3C7;color:#92400E;" title="합치면 이 과목이 취소돼요">🔁 ' + esc(s.cancelCourses.map(function (x) { return x.courseName; }).join(", ")) + ' 취소 요청</span>' : '') + ((s.courseChanges || []).length ? '<span class="src-badge" style="background:#FEF3C7;color:#92400E;" title="' + esc(s.courseChanges.map(function (x) { return x.from + " → " + x.to; }).join(" / ")) + '">🔁 변경 ' + s.courseChanges.length + '</span>' : '') + ((s.mergedFrom || []).length ? '<span class="src-badge" style="background:#F2F4F7;color:#475467;" title="' + esc(s.mergedFrom.map(function (m) { return (m.rno || "") + " " + (m.source || ""); }).join(", ")) + '">🔁 ' + (s.mergedFrom.length + 1) + '건 합침</span>' : '') + '</td><td class="rno-cell">' + esc(s.rno || "발급 중") + '</td>' +
-        '<td style="font-weight:700;"><a class="mb-link" onclick="App.openMember(\'' + s.id + '\')">' + esc(s.name) + '</a>' + (isTestSub(s) ? ' <span class="dup-badge" style="background:#FFE8CC;color:#9A4A00;" title="테스트로 보이는 접수">🧪 테스트</span>' : '') + (DUP[subDupKey(s)] > 1 ? ' <span class="dup-badge" title="같은 분이 ' + DUP[subDupKey(s)] + '번 접수됐어요">중복 ' + DUP[subDupKey(s)] + '</span>' : '') + '</td><td>' + esc(s.userNum || "-") + '</td><td>' + esc(s.phone || "-") + '</td><td>' + esc(s.birth || "-") + '</td><td>' + esc((s.courseNames || []).join(", ") || "-") + ' <button class="sub-add" title="과목 추가" onclick="App.subAddCourse(\'' + s.id + '\')">＋ 과목</button></td><td style="font-size:12px;">' + esc(customText || "-") + '</td><td>' + sigCell + '</td><td style="color:var(--dk-muted);font-size:12px;">' + esc(timeStr) + '<br>' + consentBadge + '</td><td><button class="del-btn" onclick="App.removeSubmission(\'' + s.id + '\')">🗑</button></td></tr>';
+        '<td style="font-weight:700;"><a class="mb-link" onclick="App.openMember(\'' + s.id + '\')">' + esc(s.name) + '</a>' + (isTestSub(s) ? ' <span class="dup-badge" style="background:#FFE8CC;color:#9A4A00;" title="테스트로 보이는 접수">🧪 테스트</span>' : '') + (DUP[subDupKey(s)] > 1 ? ' <span class="dup-badge" title="같은 분이 ' + DUP[subDupKey(s)] + '번 접수됐어요">중복 ' + DUP[subDupKey(s)] + '</span>' : '') + '</td><td>' + esc(s.userNum || "-") + '</td><td>' + esc(s.phone || "-") + '</td><td>' + esc(s.birth || "-") + '</td><td>' + esc((s.courseNames || []).join(", ") || "-") + ' <button class="sub-add" title="과목 추가" onclick="App.subAddCourse(\'' + s.id + '\')">＋ 과목</button>' + ((s.courseIds || []).length ? ' <button class="sub-add" style="background:#FFF4E5;color:#9A4A00;border-color:#F5C27A;" title="신청한 과목을 다른 과목으로 바꾸거나 빼기" onclick="App.subEditCourses(\'' + s.id + '\')">✎ 변경</button>' : '') + '</td><td style="font-size:12px;">' + esc(customText || "-") + '</td><td>' + sigCell + '</td><td style="color:var(--dk-muted);font-size:12px;">' + esc(timeStr) + '<br>' + consentBadge + '</td><td><button class="del-btn" onclick="App.removeSubmission(\'' + s.id + '\')">🗑</button></td></tr>';
     }).join('');
 
     return correctionPanel + '<div class="panel">' +
@@ -15348,8 +15348,39 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var ok = 0; for (var i = 0; i < G.length; i++) { if (await App.dupMerge(G[i].k.replace(/'/g, ""), true)) ok++; }
       showToast("🔁 " + ok + "명 접수를 합쳤어요"); render();
     },
-    subAddCourse: function (sid) {
+    subEditCourses: function (sid) {
       var s = state.submissions.find(function (x) { return x.id === sid; }); if (!s) return;
+      var el = document.createElement("div"); el.className = "dl-ov";
+      var rows = (s.courseIds || []).map(function (id, i) {
+        var c = courseById(id), nm = (s.courseNames || [])[i] || (c || {}).name || "";
+        return '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--dk-border);border-radius:12px;margin-top:8px;">' +
+          '<div style="flex:1;min-width:0;"><b>' + esc(nm) + '</b><br><small style="color:var(--dk-muted);">' + esc(c ? courseSlotsText(c) : "") + '</small></div>' +
+          '<button class="dk-btn" data-sw="' + esc(id) + '">🔁 다른 과목으로</button>' +
+          '<button class="dk-btn" style="background:#FDECEC;color:#B42318;" data-dr="' + esc(id) + '">✕ 빼기</button></div>';
+      }).join('');
+      el.innerHTML = '<div class="dl-box sa-box"><b>✎ ' + esc(s.name) + '님 신청 과목 변경</b><small>바꿀 과목의 [🔁 다른 과목으로]를 누르면 새 과목을 고를 수 있어요.</small>' + (rows || '<p>신청한 과목이 없어요.</p>') + '<button class="dl-x" style="margin-top:12px;">닫기</button></div>';
+      document.body.appendChild(el);
+      el.addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (e.target === el || (b && b.classList.contains("dl-x"))) { el.remove(); return; }
+        if (!b) return;
+        if (b.dataset.sw) { el.remove(); App.subAddCourse(sid, b.dataset.sw); }
+        else if (b.dataset.dr) { el.remove(); App.subDropCourse(sid, b.dataset.dr); }
+      });
+    },
+    subDropCourse: async function (sid, cid) {
+      var s = state.submissions.find(function (x) { return x.id === sid; }); if (!s) return;
+      var i = (s.courseIds || []).indexOf(cid); if (i === -1) return;
+      var nm = (s.courseNames || [])[i] || (courseById(cid) || {}).name || "";
+      if (!confirm(s.name + "님 신청에서 [" + nm + "] 과목을 뺄까요?")) return;
+      var ids = s.courseIds.slice(), names = (s.courseNames || []).slice(); ids.splice(i, 1); names.splice(i, 1);
+      var patch = { courseIds: ids, courseNames: names, courseChanges: (s.courseChanges || []).concat([{ from: nm, fromId: cid, to: "", toId: "", why: "직원이 뺌", at: new Date().toISOString(), by: currentStaffName() || "" }]) };
+      try { await updateDoc(doc(db, "submissions", s.id), patch); Object.assign(s, patch); pushWorkLog("과목 빼기: " + s.name + " " + nm, 1); showToast("✕ " + s.name + "님 [" + nm + "] 뺐어요"); render(); }
+      catch (er) { alert("❌ 바꾸지 못했어요: " + er.message); }
+    },
+    subAddCourse: function (sid, replaceId) {
+      var s = state.submissions.find(function (x) { return x.id === sid; }); if (!s) return;
+      var repNm = replaceId ? ((s.courseNames || [])[(s.courseIds || []).indexOf(replaceId)] || (courseById(replaceId) || {}).name || "") : "";
       var cnt = courseCountMap(), el = document.createElement("div"); el.className = "dl-ov";
       var draw = function (q) {
         q = (q || "").replace(/\s/g, "").toLowerCase();
@@ -15358,7 +15389,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
           var kind = null; (s.courseIds || []).some(function (id) { var o = courseById(id), k = pairKindOf(c, o); if (k) kind = { k: k, o: o }; return !!k; });
           return '<button class="sa-it' + (has ? ' has' : kind ? ' swap' : '') + (full ? ' full' : '') + '" data-c="' + c.id + '"' + (has ? ' disabled' : '') + '><b>' + esc(c.name) + '</b><small>' + esc(courseSlotsText(c)) + ' · ' + n + (cap > 0 ? '/' + cap : '') + '명' + (has ? ' · 이미 신청' : kind ? (kind.k === "same" ? ' · 같은 과목(' + esc(kind.o.name) + ') 신청 중' : ' · 단계만 다른 [' + esc(kind.o.name) + '] 신청 중') + ' → 🔁 취소하고 바꾸기' : full ? ' · 정원 참' : '') + '</small></button>'; }).join('') || '<div class="xl-muted" style="padding:10px;">찾는 과목이 없어요</div>';
       };
-      el.innerHTML = '<div class="dl-box sa-box"><b>＋ ' + esc(s.name) + '님 과목 추가</b><small>지금: ' + esc((s.courseNames || []).join(", ") || "없음") + '</small><input class="ce-input sa-q" placeholder="과목·강사 이름 또는 초성(ㅅㅁㅌ)으로 찾기"><div class="sa-list">' + draw("") + '</div><button class="dl-x">닫기</button></div>';
+      el.innerHTML = '<div class="dl-box sa-box"><b>' + (replaceId ? '🔁 ' + esc(s.name) + '님 [' + esc(repNm) + '] → 바꿀 과목 고르기' : '＋ ' + esc(s.name) + '님 과목 추가') + '</b><small>지금: ' + esc((s.courseNames || []).join(", ") || "없음") + '</small><input class="ce-input sa-q" placeholder="과목·강사 이름 또는 초성(ㅅㅁㅌ)으로 찾기"><div class="sa-list">' + draw("") + '</div><button class="dl-x">닫기</button></div>';
       document.body.appendChild(el);
       var qi = el.querySelector(".sa-q"); setTimeout(function () { qi.focus(); }, 30);
       qi.addEventListener("input", function () { el.querySelector(".sa-list").innerHTML = draw(qi.value); });
@@ -15368,7 +15399,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         if (!b || !b.dataset.c) return;
         var c = courseById(b.dataset.c); if (!c) return;
         if ((s.courseIds || []).indexOf(c.id) !== -1) { alert("이미 신청한 과목이에요."); return; }
-        var olds = (s.courseIds || []).filter(function (id) { return pairKindOf(c, courseById(id)); }), keepIds = (s.courseIds || []).filter(function (id) { return olds.indexOf(id) === -1; });
+        var olds = (s.courseIds || []).filter(function (id) { return id === replaceId || pairKindOf(c, courseById(id)); }), keepIds = (s.courseIds || []).filter(function (id) { return olds.indexOf(id) === -1; });
         var warn = [], cap = parseInt(c.capacity, 10), n = cnt[c.id] || 0;
         if (cap > 0 && n >= cap) warn.push("정원이 찼어요 (" + n + "/" + cap + ")");
         if (keepIds.length >= 4) warn.push("이미 " + keepIds.length + "과목을 신청했어요 (1인 4개 기준)");
@@ -15376,12 +15407,12 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         keepIds.forEach(function (id) { var o = courseById(id); if (!o) return; courseSlotList(o).forEach(function (a) { courseSlotList(c).forEach(function (bb) { var x = tm(a.time), y = tm(bb.time); if (a.day === bb.day && x && y && x[0] < y[1] && y[0] < x[1]) warn.push("[" + o.name + "]과 시간이 겹쳐요 (" + a.day + " " + a.time + ")"); }); }); });
         keepIds.forEach(function (id) { var o = courseById(id); if (o && inSameExclusionGroup(c.name, o.name)) warn.push("[" + o.name + "]과 함께 신청할 수 없는 조합 규칙이 있어요"); });
         var oldNames = olds.map(function (id) { var i = (s.courseIds || []).indexOf(id); return (s.courseNames || [])[i] || (courseById(id) || {}).name || ""; });
-        if (!confirm(olds.length ? s.name + "님 [" + oldNames.join(", ") + "] 접수를 취소하고\n[" + c.name + "](으)로 바꿀까요?\n\n(같은 과목·요일만 다른 같은 수업·단계만 다른 과목은 함께 신청할 수 없어요)" + (warn.length ? "\n\n⚠ " + warn.join("\n⚠ ") : "")
+        if (!confirm(olds.length ? s.name + "님 [" + oldNames.join(", ") + "] 접수를 취소하고\n[" + c.name + "](으)로 바꿀까요?" + (olds.some(function (id) { return id !== replaceId; }) ? "\n\n(같은 과목·요일만 다른 같은 수업·단계만 다른 과목은 함께 신청할 수 없어요)" : "") + (warn.length ? "\n\n⚠ " + warn.join("\n⚠ ") : "")
           : s.name + "님에게 [" + c.name + "] 과목을 추가할까요?" + (warn.length ? "\n\n⚠ " + warn.join("\n⚠ ") : ""))) return;
         var now = new Date().toISOString(), me = currentStaffName() || "";
         var ids = [], names = []; (s.courseIds || []).forEach(function (id, i) { if (olds.indexOf(id) === -1) { ids.push(id); names.push((s.courseNames || [])[i] || (courseById(id) || {}).name || ""); } }); ids.push(c.id); names.push(c.name);
         var patch = { courseIds: ids, courseNames: names, addedCourses: (s.addedCourses || []).concat([{ courseId: c.id, name: c.name, at: now, by: me }]) };
-        if (olds.length) patch.courseChanges = (s.courseChanges || []).concat(olds.map(function (id, k) { return { from: oldNames[k], fromId: id, to: c.name, toId: c.id, why: (function (k) { return k === "same" ? "같은 과목" : k === "day" ? "요일만 다른 같은 수업" : "단계만 다른 과목"; })(pairKindOf(c, courseById(id))), at: now, by: me }; }));
+        if (olds.length) patch.courseChanges = (s.courseChanges || []).concat(olds.map(function (id, k) { return { from: oldNames[k], fromId: id, to: c.name, toId: c.id, why: (function (k) { return k === "same" ? "같은 과목" : k === "day" ? "요일만 다른 같은 수업" : k ? "단계만 다른 과목" : "직원이 변경"; })(pairKindOf(c, courseById(id))), at: now, by: me }; }));
         try { await updateDoc(doc(db, "submissions", s.id), patch);
           Object.assign(s, patch); pushWorkLog(olds.length ? "과목 변경: " + s.name + " " + oldNames.join(", ") + " 취소 → " + c.name : "과목 추가: " + s.name + " → " + c.name, 1); showToast(olds.length ? "🔁 " + s.name + "님 " + oldNames.join(", ") + " 취소 → " + c.name : "＋ " + s.name + "님에게 " + c.name + " 추가했어요"); el.remove(); render(); }
         catch (er) { alert("❌ 추가하지 못했어요: " + er.message); }
