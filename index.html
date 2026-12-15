@@ -3858,7 +3858,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-15-dk5"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-15-date1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -4158,6 +4158,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     newCourse: { name: "", day: "월", time: "", day2: "", time2: "", day3: "", time3: "", day4: "", time4: "", day5: "", time5: "", category: "", description: "", capacity: "", videoUrl: "", location: "" },
     submissionSearch: "", submissionFilter: (function () { try { return localStorage.getItem("subFilter") || "all"; } catch (e) { return "all"; } })(),
     exclusionGroups: [], newExclusionText: "",
+    subDate: (function () { try { return localStorage.getItem("subDate") || ""; } catch (e) { return ""; } })(),
     listeningField: null, started: false, todayOnly: (function () { try { return localStorage.getItem("subTodayOnly") === "1"; } catch (e) { return false; } })(),
     voicePref: { voiceURI: "", name: "" }, availableVoices: [],
     branding: { name: DEFAULT_INSTITUTION_NAME, subtitle: DEFAULT_SUBTITLE, theme: "green" },
@@ -7869,6 +7870,13 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<div class="note">미처리 <span class="badge-count">' + pendingCount + '</span>건 · 오늘 접수 <span class="badge-count">' + todayCount + '</span>건 · 데스크톱 프로그램에서 버튼 하나로 일괄 자동 당겨오기가 가능합니다.</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button class="tab-btn ' + (state.todayOnly ? "active" : "") + '" style="padding:9px 14px;" onclick="App.toggleTodayOnly()">📅 오늘 접수만</button>' +
+          (function () {
+            var cnt = {}; state.submissions.forEach(function (x) { var d = new Date(x.submittedAt); if (isNaN(d.getTime())) return; var k = formatDateKey(d); cnt[k] = (cnt[k] || 0) + 1; });
+            var days = Object.keys(cnt).sort().reverse(), wd = "일월화수목금토";
+            var lab = function (k) { var p = k.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + "월 " + (+p[2]) + "일(" + wd[d.getDay()] + ")"; };
+            return '<select class="tab-btn' + (state.subDate ? ' active' : '') + '" style="padding:9px 10px;" onchange="App.setSubDate(this.value)" title="날짜별로 보기">' +
+              '<option value="">🗓 날짜별 보기 (전체)</option>' + days.map(function (k) { return '<option value="' + k + '"' + (state.subDate === k ? ' selected' : '') + '>' + lab(k) + ' · ' + cnt[k] + '건</option>'; }).join('') + '</select>';
+          })() +
           '<button class="tab-btn ' + (state.subDupOnly ? "active" : "") + (dupN ? ' dup-on' : '') + '" style="padding:9px 14px;" onclick="App.toggleDupOnly()">🔁 중복 ' + dupN + '명</button>' +
           '<button class="tab-btn ' + (state.subTestOnly ? "active" : "") + (testN ? ' dup-on' : '') + '" style="padding:9px 14px;" onclick="App.toggleTestOnly()" title="이름이 ㅁㅁㅁ·테스트·홍길동처럼 시험 삼아 넣은 것 같은 접수">🧪 테스트 ' + testN + '건</button>' +
           '<input id="submissionSearchInput" class="search-input" placeholder="이름 검색" value="' + esc(state.submissionSearch) + '" oninput="App.setSubmissionSearch(this.value)">' +
@@ -7889,7 +7897,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       (state.subTestOnly ? '<div class="pick-bar" style="background:#FFF4E5;border-color:#F5C27A;">🧪 테스트로 보이는 접수 <b>' + list.length + '건</b> — 진짜 어르신 접수가 섞여 있지 않은지 이름을 한 번 보고 지우세요. ' + (list.length ? '<button class="dk-btn dk-btn-danger" onclick="App.deleteTestSubs()">🗑 이 ' + list.length + '건 모두 삭제</button>' : '') + '</div>' : '') +
       (!state.subsLoaded ? '<div class="empty">⏳ 접수 내역을 불러오는 중이에요… (처음 한 번은 조금 걸려요)</div>' : '') +
       (state.subsLoaded === "cache" ? '<div class="xl-note" style="margin:6px 0;">💾 이 PC에 보관된 목록을 먼저 보여주고 있어요 · 최신 내용 받는 중…</div>' : '') +
-      (!state.subsLoaded ? '' : list.length === 0 ? '<div class="empty">' + (state.submissionSearch.trim() || state.submissionFilter !== "all" || state.todayOnly || state.subDupOnly || state.subTestOnly ? "조건에 맞는 접수 내역이 없어요." : "아직 접수된 내역이 없어요.") + '</div>' :
+      (!state.subsLoaded ? '' : list.length === 0 ? '<div class="empty">' + (state.submissionSearch.trim() || state.submissionFilter !== "all" || state.todayOnly || state.subDate || state.subDupOnly || state.subTestOnly ? "조건에 맞는 접수 내역이 없어요." : "아직 접수된 내역이 없어요.") + '</div>' :
         renderPickBar(list) +
         '<div style="overflow-x:auto;"><table class="sub-table"><thead><tr><th class="pick-cell"><input type="checkbox" class="pick-checkbox" title="화면에 보이는 항목 전체 선택" ' + (list.length && list.every(function (x) { return state.selectedSubIds[x.id]; }) ? "checked" : "") + ' onchange="App.pickAllVisible(this.checked)"></th><th>완료</th><th>처리 단계</th><th>접수번호</th><th>이름</th><th>이용자번호</th><th>전화번호</th><th>생년월일</th><th>선택 과목</th><th>추가정보</th><th>서명</th><th>접수시각</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>') +
       '</div>';
@@ -17995,11 +18003,13 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         if (state.submissionFilter === "pending" && s.done) return false;
         if (state.submissionFilter === "done" && !s.done) return false;
         if (state.todayOnly && !isToday(s.submittedAt)) return false;
+        if (state.subDate) { var _d = new Date(s.submittedAt); if (isNaN(_d.getTime()) || formatDateKey(_d) !== state.subDate) return false; }
         return true;
       });
     },
 
-    toggleTodayOnly: function () { state.todayOnly = !state.todayOnly; try { localStorage.setItem("subTodayOnly", state.todayOnly ? "1" : "0"); } catch (e) {} render(); },
+    setSubDate: function (v) { state.subDate = v || ""; if (v) state.todayOnly = false; try { localStorage.setItem("subDate", state.subDate); localStorage.setItem("subTodayOnly", "0"); } catch (e) {} render(); },
+    toggleTodayOnly: function () { state.todayOnly = !state.todayOnly; if (state.todayOnly) { state.subDate = ""; try { localStorage.setItem("subDate", ""); } catch (e) {} } try { localStorage.setItem("subTodayOnly", state.todayOnly ? "1" : "0"); } catch (e) {} render(); },
 
     _markListAsDone: async function (list) {
       var targets = list.filter(s => !s.done);
