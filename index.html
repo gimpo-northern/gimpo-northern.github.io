@@ -3859,7 +3859,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-15-fs1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-15-fs2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -20383,7 +20383,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         clip("mix", back); return;
       }
       if (k === "final") {
-        var afterFinal = function () { if (my !== vSeq) return; if (d && d.wait.length) clip("wait", back); else back(); };
+        // '아쉽지만 대기 순번이에요' 녹음은 듣는 분이 '내가 대기구나'로 오해할 수 있어 안 써요 — 대기 인원만 담담하게 알려줘요
+        var afterFinal = function () { if (my !== vSeq) return; back(); if (d && d.wait.length && "speechSynthesis" in window) tts("대기 순번은 " + d.wait.length + "명이에요. 대기하신 분께는 자리가 나면 순서대로 연락드려요."); };
         if (!clip("final", afterFinal)) tts("두구두구두구! " + (d ? d.name + " " : "") + "당첨자 " + (d ? d.win.length : "") + "명을 발표합니다! " + (d && d.wait.length ? "대기는 " + d.wait.length + "명이에요. 자리가 나면 순서대로 연락드려요." : "모두 당첨이에요!"));
         return;
       }
