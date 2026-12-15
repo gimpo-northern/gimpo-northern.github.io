@@ -3859,7 +3859,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-15-page1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-15-tv4"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -20467,6 +20467,21 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     };
     var CD_MS = 5000, startAt = 0, autoGo = false, PAGE_MS = 8000;
     var autoOn = (function () { try { return localStorage.getItem("lotAuto") === "on"; } catch (e) { return false; } })();
+    // 🙋 보는 분 본인 (라이브 · 휴대폰): 내 이름 반짝 · 내 과목 순서
+    var ME = VIEW && !opt.tv && opt.me ? String(opt.me).replace(/\s/g, "") : "", meIs = function (n) { return ME && String(n || "").replace(/\s/g, "") === ME; };
+    var meIn = function (d) { if (!ME || !d) return null; if (d.win.some(meIs)) return { w: 1 }; var q = d.wait.filter(function (x) { return meIs(x.n); })[0]; return q ? { w: 0, no: q.no } : null; };
+    var myIdx = function () { var o = []; D.forEach(function (d, i) { if (meIn(d)) o.push(i); }); return o; };
+    var meBar = function () {
+      if (!ME || !S || S.end) return; var mine = myIdx(), msg = "", hot = false;
+      var cur = S.d ? meIn(S.d) : null;
+      if (S.d && S.resultAt && cur) { msg = cur.w ? "🎉 " + opt.me + "님 당첨이에요!" : "⏳ " + opt.me + "님 대기 " + cur.no + "번이에요"; hot = true; }
+      else if (S.d && !S.resultAt && cur && S.t >= 0) { msg = "⭐ 지금 내 과목 추첨 중이에요!"; hot = true; }
+      else if (mine.indexOf(S.intro ? 0 : ci + 1) !== -1 && (S.intro || S.resultAt)) { msg = "⭐ 다음이 내 과목이에요! (" + D[S.intro ? 0 : ci + 1].name + ")"; hot = true; }
+      else if (mine.length) msg = "내 과목: " + mine.map(function (i) { return D[i].name + "(" + (i + 1) + "번째" + (i < ci || (i === ci && S.resultAt) ? " ✔" : "") + ")"; }).join(" · ");
+      else msg = "이번 추첨에는 " + opt.me + "님 과목이 없어요 (정원 안이라 모두 수강 확정)";
+      var sz = fit(msg, W - 220, hot ? 64 : 46), y = H - 70;
+      g.save(); rr(80, y - 52, W - 160, 104, 52, hot ? "rgba(225,29,72,.95)" : "rgba(10,5,35,.82)", hot ? "#FFE066" : "rgba(255,255,255,.5)", hot ? 5 : 2); txt(msg, W / 2, y + 2, sz, "#FFFFFF", 900); g.restore();
+    };
     var dwellOf = function (d) { var n = d ? d.win.length + d.wait.length : 0, pg = Math.max(1, Math.ceil(n / 40)); return Math.max(15000, pg * PAGE_MS + 4000); };
     var start = function (i) {
       var prevCi = ci; ci = Math.max(-1, Math.min(D.length, i)); P = [];
@@ -20541,9 +20556,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         var PER = 40, pages = Math.max(1, Math.ceil(items.length / PER)), el0 = Math.max(0, S.t - S.resultAt), pgi = pages > 1 ? Math.floor(el0 / PAGE_MS) % pages : 0;
         if (pages > 1) { items = items.slice(pgi * PER, pgi * PER + PER); rr(W - 330, 180, 270, 70, 35, "rgba(255,214,74,.95)", "#3A1A00", 3); txt("📄 " + (pgi + 1) + " / " + pages + "쪽", W - 195, 216, 40, "#3A1A00", 900);
           g.fillStyle = "rgba(255,214,74,.9)"; g.fillRect(70, H - 26, (W - 140) * ((el0 % PAGE_MS) / PAGE_MS), 8); }
-        var n = items.length, cols = n <= 12 ? 3 : n <= 20 ? 4 : n <= 35 ? 5 : n <= 54 ? 6 : 8, cw = (W - 140) / cols, rows = Math.ceil(n / cols), ch = Math.min(140, Math.max(48, (H - 330) / rows - 12)), k0 = (pages > 1 ? el0 % PAGE_MS : el0) / 1000;
-        items.forEach(function (it, i) { var x = 70 + (i % cols) * cw, y = 280 + Math.floor(i / cols) * (ch + 12); if (y + ch > H - 36) return; var a = Math.max(0, Math.min(1, k0 * 5 - i * .06)); if (!a) return; g.globalAlpha = a;
+        var n = items.length, cols = n <= 12 ? 3 : n <= 20 ? 4 : n <= 35 ? 5 : n <= 54 ? 6 : 8, cw = (W - 140) / cols, rows = Math.ceil(n / cols), bPad = ME ? 125 : 0, ch = Math.min(140, Math.max(40, (H - 330 - bPad) / rows - 12)), k0 = (pages > 1 ? el0 % PAGE_MS : el0) / 1000;
+        items.forEach(function (it, i) { var x = 70 + (i % cols) * cw, y = 280 + Math.floor(i / cols) * (ch + 12); if (y + ch > H - 36 - bPad) return; var a = Math.max(0, Math.min(1, k0 * 5 - i * .06)); if (!a) return; g.globalAlpha = a;
           var sc = .7 + .3 * a; g.save(); g.translate(x + cw / 2, y + ch / 2); g.scale(sc, sc); g.translate(-(x + cw / 2), -(y + ch / 2));
+          if (meIs(it.n)) { g.save(); g.shadowColor = "rgba(255,40,90,.95)"; g.shadowBlur = 40 + 20 * Math.abs(Math.sin(T * 5)); rr(x + 2, y - 6, cw - 4, ch + 12, ch * .26, "rgba(255,40,90,.35)", "#FF2D6B", 8); g.restore(); }
           if (it.w) { var pg = g.createLinearGradient(0, y, 0, y + ch); pg.addColorStop(0, "#FFF6C8"); pg.addColorStop(1, "#FFC83D"); rr(x + 8, y, cw - 16, ch, ch * .22, pg, "#8A5A00", 4); var s2 = fit(it.n, cw - 44, Math.min(88, ch - 16)); txt(it.n, x + cw / 2, y + ch / 2 + 3, s2, "#3A1A00", 900); }
           else { rr(x + 8, y, cw - 16, ch, ch * .22, "rgba(255,255,255,.14)", "rgba(255,255,255,.55)", 3); var lab = it.no + ". " + it.n, s3 = fit(lab, cw - 44, Math.min(80, ch - 18)); white(lab, x + cw / 2, y + ch / 2 + 3, s3, "#E9ECEF"); }
           g.restore(); });
@@ -20598,7 +20614,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
           }
         }
       }
-      if (S) { draw(dt); nextBox(); if (BADGE) { g.save(); rr(40, 40, 560, 76, 38, "rgba(124,58,237,.92)", "#FFFFFF", 3); txt(VIEW ? "🧪 연습 방송 · 실제 결과 아님" : "🧪 연습 방송 · 저장 안 됨", 320, 80, VIEW ? 34 : 40, "#FFFFFF", 900); g.restore(); } }
+      if (S) { draw(dt); nextBox(); meBar(); if (BADGE) { g.save(); rr(40, 40, 560, 76, 38, "rgba(124,58,237,.92)", "#FFFFFF", 3); txt(VIEW ? "🧪 연습 방송 · 실제 결과 아님" : "🧪 연습 방송 · 저장 안 됨", 320, 80, VIEW ? 34 : 40, "#FFFFFF", 900); g.restore(); } }
     };
     var setBtn = function () { ov.querySelector('[data-a="play"]').textContent = playing ? "⏸ 멈춤" : "▶ 계속"; ov.querySelector('[data-a="snd"]').textContent = snd ? "🔊 소리 켬" : "🔇 소리 끔"; };
     var close = function () { cancelAnimationFrame(raf); hush(); clearInterval(fadeT); try { bgm.pause(); bgm.removeAttribute("src"); bgm.load(); } catch (x) {} try { bv.pause(); bv.removeAttribute("src"); bv.load(); } catch (x) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (x) {} ov.remove(); document.removeEventListener("keydown", key, true); try { AC && AC.close(); } catch (x) {} };
@@ -20631,7 +20647,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       if (end && !LIVE.resDone && !PRACT) { LIVE.resDone = true; showToast("📡 결과를 공개하는 중이에요…"); liveBuildResults().then(function (R) { return updateDoc(doc(db, "settings", "liveDraw"), { rsalt: R.salt, results: R.map }); }).then(function () { showToast("✅ 개인 결과를 공개했어요. 보는 분들이 '내 결과'에서 확인할 수 있어요"); }).catch(function (e) { LIVE.resDone = false; alert("결과 공개 실패: " + (e.message || e)); }); } };
     var goLive = async function () {
       if (LIVE) { liveShowLink(LIVE.code, LIVE.tv); return; }
-      var Dfull = opt.D || lotVideoData(true);
+      var Dfull = opt.D || (PRACT ? D : lotVideoData(true));
+      if (!Dfull || !Dfull.length) { alert("보낼 추첨 결과가 없어요. 추첨(또는 연습)을 먼저 해 주세요."); return; }
       if ((state.submissions || []).some(function (x) { return x._masked; })) { alert("이 PC는 개인정보 열쇠가 안 열려 있어 실제 이름을 보낼 수 없어요.\n맨 위 🔓 이름 보기로 열쇠를 연 뒤 다시 눌러주세요."); return; }
       if (PRACT) { if (!confirm("🧪 연습 라이브를 시작할까요?\n\n· 직원끼리 링크·입장·화면이 잘 되는지 시험하는 용도예요\n· 보는 화면 왼쪽 위에 '🧪 연습 방송' 표시가 계속 떠요\n· 개인 당첨·대기 결과는 보여주지 않아요 (연습 결과라서)\n· 입장: 이름 '연습' · 생년월일 000000 (접수한 어르신 이름·생년월일로도 들어가져요)\n\n※ 연습 링크는 어르신께 보내지 마세요.")) return; }
       else if (!confirm("📡 라이브 방송을 시작할까요?\n\n· 링크와 입장 코드를 받은 분이 이름·생년월일을 넣고 들어와서 같이 봐요\n· 이름은 전부 보이고 전화번호는 나가지 않아요\n· 추첨이 끝나면 본인 당첨·대기 내역을 볼 수 있어요")) return;
@@ -20647,6 +20664,14 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       } catch (e) { alert("라이브 시작 실패: " + (e.code || e.message || e) + "\n(Firebase 규칙이 settings/liveDraw 쓰기를 막고 있으면 이렇게 떠요)"); }
     };
     var api = { sched: function (ms) { startAt = ms || 0; }, theme: function (t) { var nb = t !== "ball"; if (nb !== bearOn) { bearOn = nb; if (S && S.d) { var keep = S.t; start(ci); S.t = keep; } } }, goto: function (i, elapsed, pl) { if (i !== ci || !S) { start(i); if (S && S.d && elapsed > 0) { S.t = Math.min((S.t0 || 0) + elapsed, 600000); if (S.t >= 0 && S.pendingMix) { S.pendingMix = false; musicFade(); say("mix"); } } } playing = pl !== false; setBtn(); }, close: function () { close(); }, ov: ov };
+    if (VIEW && !opt.tv) {
+      var tel = document.createElement("a"); tel.href = "tel:0319840108"; tel.className = "ll-tel"; tel.textContent = "📞 복지관 전화";
+      tel.style.cssText = "position:absolute;left:12px;top:12px;z-index:4;background:#fff;color:#14286B;border-radius:999px;padding:9px 14px;font-weight:900;font-size:15px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.3);"; ov.appendChild(tel);
+      var rot = document.createElement("div"); rot.className = "ll-rot"; rot.innerHTML = '<div style="font-size:64px;line-height:1">📱↻</div><div style="font-size:22px;font-weight:900;margin-top:8px">휴대폰을 <b style="color:#FFD24A">가로로</b> 돌리면<br>크게 보여요</div><div style="font-size:14px;opacity:.8;margin-top:8px">(눌러서 닫기)</div>';
+      rot.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;background:rgba(10,5,35,.9);color:#fff;border:3px solid #FFD24A;border-radius:24px;padding:22px 28px;text-align:center;";
+      rot.onclick = function () { rot.dataset.off = "1"; rot.style.display = "none"; }; ov.appendChild(rot);
+      var rotChk = function () { if (rot.dataset.off) return; rot.style.display = window.innerHeight > window.innerWidth ? "block" : "none"; }; rotChk(); window.addEventListener("resize", rotChk); setTimeout(function () { rot.dataset.off = "1"; rot.style.display = "none"; }, 12000);
+    }
     if (VIEW) { ov.querySelectorAll('[data-a="prev"],[data-a="next"],[data-a="play"],[data-a="sched"],[data-a="auto"]').forEach(function (b) { b.style.display = "none"; }); var mb = document.createElement("button"); mb.dataset.a = "mine"; if (opt.tv) mb.style.display = "none"; mb.textContent = "🙋 내 결과"; ov.querySelector(".ll-bar").insertBefore(mb, ov.querySelector(".ll-bar").firstChild); }
     else { var tb0 = document.createElement("button"); tb0.dataset.a = "theme"; tb0.textContent = bearOn ? "🐻 곰돌이" : "🎰 추첨기"; tb0.title = "추첨 화면 바꾸기 (곰돌이 영상 ↔ 공 추첨기)"; ov.querySelector(".ll-bar").insertBefore(tb0, ov.querySelector(".ll-bar").firstChild);
       var tvb = document.createElement("button"); tvb.dataset.a = "tv"; tvb.textContent = "📺 복지관 TV 송출"; tvb.style.background = "#0E7C66"; tvb.style.color = "#fff"; ov.querySelector(".ll-bar").insertBefore(tvb, ov.querySelector(".ll-bar").firstChild);
@@ -20716,6 +20741,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         (waits.length ? '<div class="lv-sec wait">⏳ 대기</div>' + waits.map(function (x) { return '<div class="lv-row q"><b>' + esc(x.c) + '</b><span>대기 ' + esc(x.no) + '번</span></div>'; }).join('') : '') +
         (!wins.length && !waits.length ? '<div class="lv-row">확인된 내역이 없어요. 복지관에 문의해 주세요.</div>' : '') +
         '<div class="lv-note">당첨된 과목은 수강료 납부 기간 안에 등록해 주세요. 대기는 빈자리가 생기면 순서대로 연락드려요.</div>' +
+        '<a class="lv-btn ghost" href="tel:0319840108" style="display:block;text-align:center;text-decoration:none;margin-bottom:8px">📞 복지관에 전화 (031-984-0108)</a>' +
         '<button class="lv-btn" data-k="save">💾 사진으로 저장</button><button class="lv-btn ghost" data-k="back">' + (V.api ? '방송 화면으로' : '닫기') + '</button>';
     };
     var saveMine = function (r) {
@@ -20737,7 +20763,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     };
     var follow = function () {
       var d = V.doc; if (!d) return;
-      if (!V.api) { V.api = App.lotLive({ viewer: true, tv: !!V.me.tv, D: V.D, seed: d.seed, onMine: showMine, practice: !!d.practice }); if (!V.api) return; root.style.display = "none"; }
+      if (!V.api && (!V.D || !V.D.length)) { screen('<div class="lv-t">📺 아직 보여줄 추첨이 없어요</div><div class="lv-note">진행 PC에서 방송을 다시 시작해 주세요. (새 방송이면 TV 주소도 새로 열어야 해요)</div>'); return; }
+      if (!V.api) { V.api = App.lotLive({ viewer: true, tv: !!V.me.tv, me: V.me.tv ? "" : V.me.name, D: V.D, seed: d.seed, onMine: showMine, practice: !!d.practice }); if (!V.api) return; root.style.display = "none"; }
       if (V.api.theme) V.api.theme(d.theme || "bear"); if (V.api.sched) V.api.sched(d.startAt || 0);
       V.api.goto(d.ci == null ? -1 : d.ci, Date.now() - (d.at || Date.now()), d.playing);
       if (d.ended && d.results && !V.shownMine && !V.me.tv) { V.shownMine = true; setTimeout(showMine, 4000); }
