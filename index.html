@@ -3858,7 +3858,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-15-info1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-15-bear1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -20269,6 +20269,20 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var FF = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif', yr = pstYear(), se = pstSeason();
     var LC = ["#FFC300", "#3FA9F5", "#FF4D4D", "#9E9E9E", "#7AC943", "#B25CFF"];
     var T = 0; // 전체 시간(초)
+    // 🐻 곰돌이 추첨 영상 (lot-bear.mp4 — 같은 폴더) : 상자에서 종이를 뽑아 들어 올리는 5초 → 그 카드가 커지며 결과 공개
+    var BEAR_MS = 5250, bearOk = false, bearOn = (function () { try { return localStorage.getItem("lotTheme") !== "ball"; } catch (e) { return true; } })();
+    if (opt.theme) bearOn = opt.theme !== "ball";
+    var bv = document.createElement("video"); bv.muted = true; bv.playsInline = true; bv.setAttribute("playsinline", ""); bv.preload = "auto";
+    bv.addEventListener("loadeddata", function () { bearOk = true; }); bv.addEventListener("error", function () { bearOk = false; });
+    bv.src = "lot-bear.mp4";
+    var BEAR = function () { return bearOn && bearOk; };
+    var bearFrame = function (sec, run) {
+      try {
+        if (run && playing) { if (bv.paused) bv.play().catch(function () {}); if (Math.abs(bv.currentTime - sec) > .3) bv.currentTime = sec; }
+        else { if (!bv.paused) bv.pause(); if (Math.abs(bv.currentTime - sec) > .05) bv.currentTime = sec; }
+        g.drawImage(bv, 0, 0, W, H);
+      } catch (e) { stage(); }
+    };
     var rr = function (x, y, w, h, r, fill, stroke, lw) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 3; g.stroke(); } };
     var font = function (sz, wt) { g.font = (wt || 900) + " " + sz + "px " + FF; };
     var fit = function (t, max, sz, wt) { font(sz, wt); while (g.measureText(t).width > max && sz > 10) { sz--; font(sz, wt); } return sz; };
@@ -20362,7 +20376,23 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       var tx = x + 22 + br * 2, tw = w - (tx - x) - 12, sz = fit(name, tw, Math.min(78, h - 16));
       if (hot) txt(name, tx + tw / 2, y + h / 2 + 3, sz, "#3A1A00", 900); else white(name, tx + tw / 2, y + h / 2 + 3, sz, "#FFFFFF"); };
     var draw = function (dt) {
-      stage();
+      if (BEAR()) {
+        var bt = S && S.d && !S.resultAt ? Math.min(S.t, BEAR_MS) / 1000 : BEAR_MS / 1000;
+        bearFrame(S && (S.intro || S.end) ? (S.intro ? 0.4 : BEAR_MS / 1000) : bt, !!(S && S.d && !S.resultAt && S.t < BEAR_MS));
+        if (S && S.d && !S.resultAt) { // 곰돌이가 뽑는 중 — 아래 띠에 과목 이름
+          var dd = S.d, alln = dd.win.length + dd.wait.length;
+          g.save(); g.fillStyle = "rgba(20,10,50,.78)"; rr(160, H - 340, W - 320, 150, 40, "rgba(20,10,50,.78)", "#FFD24A", 5); g.restore();
+          var tz0 = fit(dd.name, W - 420, 84); gold(dd.name, W / 2, H - 290, tz0, 18);
+          white("정원 " + dd.cap + "명 · 신청 " + alln + "명 · 곰돌이가 뽑는 중…", W / 2, H - 226, 44, "#FFFFFF");
+          parts(dt); return;
+        }
+        g.fillStyle = S && (S.intro || S.end) ? "rgba(10,5,35,.55)" : "rgba(10,5,35,.72)"; g.fillRect(0, 0, W, H);
+        if (S && S.d && S.resultAt && S.t - S.resultAt < 700) { // 곰돌이 카드가 커지며 펼쳐져요
+          var q = Math.max(0, (S.t - S.resultAt) / 700), e = 1 - Math.pow(1 - q, 3), cw0 = 300 + (W - 140 - 300) * e, ch0 = 110 + (H - 260 - 110) * e, cx0 = 960 + (W / 2 - 960) * e, cy0 = 640 + (H / 2 + 60 - 640) * e;
+          var cg0 = g.createLinearGradient(0, cy0 - ch0 / 2, 0, cy0 + ch0 / 2); cg0.addColorStop(0, "#FFF7C9"); cg0.addColorStop(1, "#FFC83D");
+          g.save(); g.globalAlpha = 1 - Math.max(0, q - .8) / .2; g.shadowColor = "rgba(255,200,60,.9)"; g.shadowBlur = 50; rr(cx0 - cw0 / 2, cy0 - ch0 / 2, cw0, ch0, 30, cg0, "#B8860B", 6); g.restore();
+        }
+      } else stage();
       if (S.intro) { var s0 = 1 + Math.sin(T * 3) * .03; g.save(); g.translate(W / 2, 420); g.scale(s0, s0); gold("공개 추첨 방송", 0, 0, 170, 40); g.restore();
         white(yr + "년도 " + se + " 평생교육·취미여가", W / 2, 240, 64, "#E5DBFF"); white("정원보다 신청이 많은 " + D.length + "개 과목", W / 2, 640, 60, "#FFFFFF");
         if (Math.floor(T * 2) % 2 === 0) white(VIEW ? "곧 추첨이 시작돼요 · 잠시만 기다려 주세요" : "▶  다음 과목(→)을 누르면 시작해요", W / 2, 780, 52, "#FFE066"); ball(W / 2 - 800, 420 + Math.sin(T * 3) * 20, 72, LC[0], 7, true); ball(W / 2 + 800, 420 + Math.cos(T * 3) * 20, 72, LC[2], 3, true); parts(dt); return; }
@@ -20407,7 +20437,9 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var loop = function (ts) {
       raf = requestAnimationFrame(loop); var dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts; if (!playing) dt = 0; T += dt;
       if (S && !S.intro && !S.end && dt) { S.t += dt * 1000;
-        if (!S.resultAt) {
+        if (!S.resultAt && BEAR() && !VIEW && !bv.paused && bv.currentTime * 1000 > S.t) S.t = Math.min(BEAR_MS, bv.currentTime * 1000);
+        if (!S.resultAt && BEAR()) { if (S.t >= BEAR_MS) { S.resultAt = S.t; fanfare(); burst(W / 2, H / 2, 220, 1100, "conf"); } else if (Math.random() < .08) tick(); }
+        else if (!S.resultAt) {
           var mixing = S.t < S.mixT; physics(dt, mixing ? 1500 : 800, mixing); if (Math.random() < (mixing ? .55 : .2)) tick();
           if (!mixing) {
             if (S.fly && S.t - S.fly.t0 >= S.fly.dur) { var L = trayL(S.order.length), p = slot(S.picked, L); burst(p.x + L.cw / 2, p.y + L.ch / 2, 26, 700, "conf"); S.picked++; S.lastPick = S.t; S.fly = null; pop(); }
@@ -20420,9 +20452,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       if (S) draw(dt);
     };
     var setBtn = function () { ov.querySelector('[data-a="play"]').textContent = playing ? "⏸ 멈춤" : "▶ 계속"; ov.querySelector('[data-a="snd"]').textContent = snd ? "🔊 소리 켬" : "🔇 소리 끔"; };
-    var close = function () { cancelAnimationFrame(raf); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (x) {} ov.remove(); document.removeEventListener("keydown", key, true); try { AC && AC.close(); } catch (x) {} };
+    var close = function () { cancelAnimationFrame(raf); try { bv.pause(); bv.removeAttribute("src"); bv.load(); } catch (x) {} try { if (document.fullscreenElement) document.exitFullscreen(); } catch (x) {} ov.remove(); document.removeEventListener("keydown", key, true); try { AC && AC.close(); } catch (x) {} };
     ov.querySelector(".ll-bar").onclick = function (e) { var a = e.target.dataset && e.target.dataset.a; if (!a) return;
       if (a === "x") return close();
+      if (a === "theme") { bearOn = !bearOn; try { localStorage.setItem("lotTheme", bearOn ? "bear" : "ball"); } catch (x) {} e.target.textContent = bearOn ? "🐻 곰돌이" : "🎰 추첨기"; start(ci); pub(); return; }
       if (a === "live") { goLive(); return; }
       if (a === "mine") { if (opt.onMine) opt.onMine(); return; }
       if (VIEW && (a === "next" || a === "prev" || a === "play")) return;
@@ -20432,7 +20465,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     document.addEventListener("keydown", key, true);
     // 📡 라이브: 진행자 화면이 과목을 넘길 때마다 Firebase에 '지금 몇 번째 과목, 언제 시작'을 적고, 보는 사람 화면이 그대로 따라가요 (2026-12-09)
     var pub = function () { if (!LIVE) return; var end = ci >= D.length;
-      updateDoc(doc(db, "settings", "liveDraw"), { ci: ci, at: Date.now(), playing: playing, ended: end }).catch(function (e) { showToast("라이브 전송 실패: " + (e.code || e.message)); });
+      updateDoc(doc(db, "settings", "liveDraw"), { ci: ci, at: Date.now(), playing: playing, ended: end, theme: bearOn ? "bear" : "ball" }).catch(function (e) { showToast("라이브 전송 실패: " + (e.code || e.message)); });
       if (end && !LIVE.resDone) { LIVE.resDone = true; showToast("📡 결과를 공개하는 중이에요…"); liveBuildResults().then(function (R) { return updateDoc(doc(db, "settings", "liveDraw"), { rsalt: R.salt, results: R.map }); }).then(function () { showToast("✅ 개인 결과를 공개했어요. 보는 분들이 '내 결과'에서 확인할 수 있어요"); }).catch(function (e) { LIVE.resDone = false; alert("결과 공개 실패: " + (e.message || e)); }); } };
     var goLive = async function () {
       if (LIVE) { liveShowLink(LIVE.code); return; }
@@ -20449,9 +20482,10 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         liveShowLink(code);
       } catch (e) { alert("라이브 시작 실패: " + (e.code || e.message || e) + "\n(Firebase 규칙이 settings/liveDraw 쓰기를 막고 있으면 이렇게 떠요)"); }
     };
-    var api = { goto: function (i, elapsed, pl) { if (i !== ci || !S) { start(i); if (S && S.d && elapsed > 0) S.t = Math.min(elapsed, 600000); } playing = pl !== false; setBtn(); }, close: function () { close(); }, ov: ov };
+    var api = { theme: function (t) { var nb = t !== "ball"; if (nb !== bearOn) { bearOn = nb; if (S && S.d) { var keep = S.t; start(ci); S.t = keep; } } }, goto: function (i, elapsed, pl) { if (i !== ci || !S) { start(i); if (S && S.d && elapsed > 0) S.t = Math.min(elapsed, 600000); } playing = pl !== false; setBtn(); }, close: function () { close(); }, ov: ov };
     if (VIEW) { ov.querySelectorAll('[data-a="prev"],[data-a="next"],[data-a="play"]').forEach(function (b) { b.style.display = "none"; }); var mb = document.createElement("button"); mb.dataset.a = "mine"; mb.textContent = "🙋 내 결과"; ov.querySelector(".ll-bar").insertBefore(mb, ov.querySelector(".ll-bar").firstChild); }
-    else { var lb0 = document.createElement("button"); lb0.dataset.a = "live"; lb0.textContent = "📡 라이브 시작"; lb0.style.background = "#E11D48"; lb0.style.color = "#fff"; ov.querySelector(".ll-bar").insertBefore(lb0, ov.querySelector(".ll-bar").firstChild); }
+    else { var tb0 = document.createElement("button"); tb0.dataset.a = "theme"; tb0.textContent = bearOn ? "🐻 곰돌이" : "🎰 추첨기"; tb0.title = "추첨 화면 바꾸기 (곰돌이 영상 ↔ 공 추첨기)"; ov.querySelector(".ll-bar").insertBefore(tb0, ov.querySelector(".ll-bar").firstChild);
+      var lb0 = document.createElement("button"); lb0.dataset.a = "live"; lb0.textContent = "📡 라이브 시작"; lb0.style.background = "#E11D48"; lb0.style.color = "#fff"; ov.querySelector(".ll-bar").insertBefore(lb0, ov.querySelector(".ll-bar").firstChild); }
     start(-1); raf = requestAnimationFrame(loop);
     return api;
   };
@@ -20525,6 +20559,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     var follow = function () {
       var d = V.doc; if (!d) return;
       if (!V.api) { V.api = App.lotLive({ viewer: true, D: V.D, seed: d.seed, onMine: showMine }); if (!V.api) return; root.style.display = "none"; }
+      if (V.api.theme) V.api.theme(d.theme || "bear");
       V.api.goto(d.ci == null ? -1 : d.ci, Date.now() - (d.at || Date.now()), d.playing);
       if (d.ended && d.results && !V.shownMine) { V.shownMine = true; setTimeout(showMine, 4000); }
     };
