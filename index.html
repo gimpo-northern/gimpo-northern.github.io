@@ -3858,7 +3858,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-14-fast2"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-15-dk5"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -7881,6 +7881,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<button class="dk-btn dk-btn-gold" onclick="App.downloadExcel()" ' + (state.submissions.length ? '' : 'disabled') + '>⬇ 엑셀로 다운로드 (전체)</button>' +
           '<button class="dk-btn" style="background:#1877A8;color:#fff;" onclick="App.downloadAllApplicationForms()" ' + (list.length ? '' : 'disabled') + '>📄 수강신청서 양식 일괄 다운로드 (화면에 보이는 ' + list.length + '명)</button>' +
           '<button class="dk-btn dk-btn-danger" onclick="App.clearAll()" ' + (state.submissions.length ? '' : 'disabled') + '>🗑 전체 비우기</button>' +
+          '<button class="dk-btn" onclick="App.dupLookup()" title="이름·전화번호로 왜 \'이미 접수\'로 나오는지 찾아봐요">🔎 이미 접수 원인 찾기</button>' +
           '<button class="dk-btn" onclick="App.cleanDupKeys()" title="지운 접수·테스트 접수 때문에 \'이미 접수한 사람\'으로 뜨는 기록을 정리해요">🧹 이미 접수 기록 정리</button>' +
         '</div>' +
       '</div>' +
@@ -15381,6 +15382,23 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       try { await updateDoc(doc(db, "submissions", s.id), patch); Object.assign(s, patch); pushWorkLog((keepAsIs ? "추가접수 확인(그대로): " : "빠진 과목 채움: ") + s.name + (added.length ? " " + added.join(", ") : ""), 1); showToast("✔ " + s.name + "님 정리했어요"); render(); }
       catch (e) { alert("❌ " + e.message); }
     },
+    dupLookup: async function () {
+      var nm = prompt("'이미 접수'로 나오는 어르신 이름을 적어 주세요"); if (!nm || !nm.trim()) return;
+      var ph = prompt(nm.trim() + "님 전화번호를 적어 주세요 (어르신이 화면에 적은 그대로)"); if (!ph || !ph.replace(/\D/g, "")) return;
+      var key = await dupKeyFor(nm, ph); if (!key) { alert("이름·전화번호를 다시 확인해 주세요."); return; }
+      var hits = [];
+      for (var i = 0; i < state.submissions.length; i++) { var x = state.submissions[i]; if ((await subKey(x)) === key) hits.push(x); }
+      var d = null; try { var snap = await getDoc(doc(db, "dupkeys", key)); if (snap.exists()) d = snap.data() || {}; } catch (e) {}
+      var when = function (v) { try { return v ? new Date(v).toLocaleString("ko-KR") : "-"; } catch (e) { return v || "-"; } };
+      if (hits.length) {
+        alert("✅ 접수 내역에 있어요 (" + hits.length + "건)\n\n" + hits.map(function (x) { return "· " + (x._masked ? (x.nm || "가려진 이름") + " (이름이 가려져 있어요)" : x.name) + " / 접수번호 " + (x.rno || "-") + " / " + when(x.submittedAt) + "\n   과목: " + (x.courseNames || []).join(", "); }).join("\n") + "\n\n→ 이미 접수된 분이 맞아요. 과목이 다르면 그 줄의 [✎ 변경]으로 고쳐 주세요.");
+        state.submissionSearch = hits[0].rno ? String(hits[0].rno) : ""; render(); return;
+      }
+      if (!d) { alert("ℹ️ '이미 접수' 기록도, 접수 내역도 없어요.\n이름이나 전화번호가 어르신이 적은 것과 한 글자라도 다르면 다르게 봐요. 그대로 다시 접수하시면 돼요."); return; }
+      if (!confirm("⚠ 접수 내역에는 없는데 '이미 접수' 기록만 남아 있어요.\n\n남은 기록: " + when(d.submittedAt || d.addOnAt) + "\n과목: " + (d.courseNames || []).join(", ") + "\n\n(인터넷이 느릴 때 태블릿에 잠시 보관된 접수일 수도 있어요. 태블릿에 '보내는 중' 표시가 있으면 먼저 기다려 주세요.)\n\n이 기록을 지워서 다시 접수할 수 있게 할까요?")) return;
+      try { await deleteDoc(doc(db, "dupkeys", key)); if (state.statusIndex) delete state.statusIndex[key]; logAdminAction("이미 접수 기록 1건 지움", nm.trim()); alert("✅ 지웠어요. 이제 " + nm.trim() + "님이 다시 접수할 수 있어요."); }
+      catch (e) { alert("❌ " + e.message); }
+    },
     cleanDupKeys: async function () {
       if (state.submissions.some(function (x) { return x._masked && !x.dk; })) { alert("🔒 이름이 가려진 상태에서는 정리할 수 없어요. [🔓 이름 보기]를 연 다음 다시 눌러 주세요."); return; }
       var live = {}; for (var i = 0; i < state.submissions.length; i++) { var k = await subKey(state.submissions[i]); if (k) live[k] = 1; }
@@ -16391,7 +16409,13 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       speakText(course.name + ", " + courseSlotsText(course) + " 선택했습니다.");
     },
 
+    // 인터넷이 느릴 때 [접수] 버튼을 두 번 눌러 같은 접수가 두 번 들어가는 것 막기
     submitForm: async function () {
+      if (App._submitBusy) { showToast("⏳ 접수하는 중이에요. 잠시만 기다려 주세요."); return; }
+      App._submitBusy = true;
+      try { return await App._submitFormInner(); } finally { App._submitBusy = false; }
+    },
+    _submitFormInner: async function () {
       var proxySig = state.proxySignatureOverride;
       if (!proxySig && !state.courseNoticeChecked) {
         showToast("프로그램별 안내사항을 읽고 '확인' 네모를 체크해주세요.");
@@ -16446,6 +16470,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     },
 
     _finishSubmission: async function (record) {
+      if (!record || App._finishingId === record.id || (state.lastSubmission && state.lastSubmission.id === record.id && state.submitted)) return;
+      App._finishingId = record.id;
       try {
         var queued = false;
         if (navigator.onLine === false) { outboxAdd(record); queued = true; }
@@ -16472,7 +16498,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         startDoneCountdown();
       } catch(e) {
         alert("❌ 접수 실패 (권한 에러): " + e.message);
-      }
+      } finally { App._finishingId = null; }
     },
     confirmAddOnSubmit: async function () {
       var record = state.pendingRecord, dup = state.duplicateWarning; if (!record || !dup) return;
@@ -17965,7 +17991,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     _getFilteredSubmissions: function () {
       var kw = state.submissionSearch.trim();
       return state.submissions.filter(s => {
-        if (kw && !s.name.includes(kw)) return false;
+        if (kw && !String(s.name || "").includes(kw) && !String(s.nm || "").includes(kw) && String(s.rno || "") !== kw && !(/^\d{4}$/.test(kw) && (String(s.p4 || "") === kw || String(s.phone || "").replace(/\D/g, "").slice(-4) === kw))) return false;
         if (state.submissionFilter === "pending" && s.done) return false;
         if (state.submissionFilter === "done" && !s.done) return false;
         if (state.todayOnly && !isToday(s.submittedAt)) return false;
