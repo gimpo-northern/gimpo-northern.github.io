@@ -3858,7 +3858,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
   }
 
   function uid() { var a = crypto.getRandomValues(new Uint8Array(9)), r = ""; for (var i = 0; i < a.length; i++) r += (a[i] % 36).toString(36); return Date.now().toString(36) + r; } // 추측 불가능한 번호
-  var BUILD_VERSION = "2026-12-15-date1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
+  var BUILD_VERSION = "2026-12-15-info1"; // 파일이 최신인지 헷갈릴 때 관리자 화면 상단에서 이 값으로 확인하세요.
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   // 유튜브 주소(여러 형태)를 화면에 바로 넣을 수 있는 embed 주소로 바꿔줍니다.
@@ -4470,9 +4470,23 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       }
     } finally { _addOnBusy = false; render(); }
   }
+  // 👯 같은 분이 같은 과목으로 30분 안에 두 번 접수 (버튼 두 번 누름·느린 인터넷) → 자동으로 하나만 남겨요
+  var _twinBusy = false;
+  async function mergeTwins() {
+    if (_twinBusy || (state.termCfg && state.termCfg.locked) || !currentStaffName()) return;
+    var set = function (x) { return (x.courseIds || []).slice().sort().join(","); };
+    var G = subDupGroups().filter(function (g) {
+      if (g.subs.some(function (x) { return x._masked || x.addOn; })) return false;
+      var a = set(g.subs[0]); if (!a || g.subs.some(function (x) { return set(x) !== a; })) return false;
+      var t = g.subs.map(function (x) { return new Date(x.submittedAt).getTime(); }); return Math.max.apply(null, t) - Math.min.apply(null, t) < 30 * 60000;
+    });
+    if (!G.length) return; _twinBusy = true;
+    try { for (var i = 0; i < G.length; i++) { if (await App.dupMerge(G[i].k.replace(/'/g, ""), true)) { pushWorkLog("두 번 눌린 접수 자동 정리: " + G[i].subs[0].name, 1); showToast("👯 " + G[i].subs[0].name + "님 같은 접수 2건 → 1건으로 정리했어요"); } } }
+    finally { _twinBusy = false; }
+  }
   async function runStaffSync() {
     if (!_staffListenersOn) return;
-    mergeAddOns();
+    mergeAddOns(); mergeTwins();
     // 1) 과목별 인원
     var real = courseCountMap();
     var pub = state.courseCounts || {};
@@ -7513,6 +7527,25 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
 
+  // ❓ 이름·전화번호가 이상해 보이는 접수 — 이유를 돌려줘요 (없으면 "")
+  function oddSubWhy(s) {
+    if (!s || s._masked) return "";
+    var n = String(s.name || "").trim(), p = String(s.phone || "").replace(/\D/g, ""), why = [];
+    if (!n) why.push("이름 없음");
+    else {
+      if (/[^가-힣\s]/.test(n)) why.push(/[ㄱ-ㅎㅏ-ㅣ]/.test(n) ? "이름에 자음·모음만 있음" : /\d/.test(n) ? "이름에 숫자" : /[a-z]/i.test(n) ? "이름에 영어" : "이름에 기호");
+      var nn = n.replace(/\s/g, "");
+      if (nn.length === 1) why.push("이름 한 글자"); else if (nn.length >= 6) why.push("이름이 너무 김(" + nn.length + "자)");
+      if (/\s/.test(n)) why.push("이름에 띄어쓰기");
+    }
+    if (!p) why.push("전화번호 없음");
+    else if (/^01[016789]/.test(p)) { if (p.length !== 11 && !(p.length === 10 && !/^010/.test(p))) why.push("휴대폰 " + p.length + "자리"); }
+    else if (/^0\d/.test(p)) { if (p.length < 9 || p.length > 11) why.push("전화번호 " + p.length + "자리"); }
+    else why.push("0으로 시작 안 함");
+    if (p && /^010(\d)\1{7}$/.test(p)) why.push("같은 숫자 반복");
+    return why.join(", ");
+  }
+
   // 🧪 테스트 접수로 보이는 건 (직원이 시험 삼아 넣은 것) — 이름·전화번호 모양으로 짐작
   function isTestSub(s) {
     if (!s) return false;
@@ -7837,6 +7870,8 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     if (state.subDupOnly) list = list.filter(function (s) { return DUP[subDupKey(s)] > 1; });
     var testN = state.submissions.filter(isTestSub).length;
     if (state.subTestOnly) list = list.filter(isTestSub);
+    var oddN = state.submissions.filter(function (x) { return !!oddSubWhy(x); }).length;
+    if (state.subOddOnly) list = list.filter(function (x) { return !!oddSubWhy(x); });
     var pendingCount = state.submissions.filter(s => !s.done).length;
     var todayCount = state.submissions.filter(s => isToday(s.submittedAt)).length;
     var correctionPanel = renderCorrectionRequestsPanel();
@@ -7862,7 +7897,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
         '<td class="pick-cell"><input type="checkbox" class="pick-checkbox" ' + (picked ? "checked" : "") + ' onchange="App.togglePickSub(\'' + s.id + '\', this.checked)" title="선택"></td>' +
         '<td><input type="checkbox" class="done-checkbox" ' + (s.done ? "checked" : "") + ' onchange="App.toggleDone(\'' + s.id + '\', this.checked)" title="처리완료 표시"></td>' +
         '<td>' + stageCell(s) + excelBadge + (s.source === "수기" ? '<span class="src-badge">✍ 수기</span>' : '') + (s.addOn ? '<span class="src-badge" style="background:#E0F2FE;color:#075985;">➕ 추가</span>' : '') + ((s.cancelCourses || []).length && !s.mergedAt ? '<span class="src-badge" style="background:#FEF3C7;color:#92400E;" title="합치면 이 과목이 취소돼요">🔁 ' + esc(s.cancelCourses.map(function (x) { return x.courseName; }).join(", ")) + ' 취소 요청</span>' : '') + ((s.courseChanges || []).length ? '<span class="src-badge" style="background:#FEF3C7;color:#92400E;" title="' + esc(s.courseChanges.map(function (x) { return x.from + " → " + x.to; }).join(" / ")) + '">🔁 변경 ' + s.courseChanges.length + '</span>' : '') + ((s.mergedFrom || []).length ? '<span class="src-badge" style="background:#F2F4F7;color:#475467;" title="' + esc(s.mergedFrom.map(function (m) { return (m.rno || "") + " " + (m.source || ""); }).join(", ")) + '">🔁 ' + (s.mergedFrom.length + 1) + '건 합침</span>' : '') + '</td><td class="rno-cell">' + esc(s.rno || "발급 중") + '</td>' +
-        '<td style="font-weight:700;"><a class="mb-link" onclick="App.openMember(\'' + s.id + '\')">' + esc(s.name) + '</a>' + (isTestSub(s) ? ' <span class="dup-badge" style="background:#FFE8CC;color:#9A4A00;" title="테스트로 보이는 접수">🧪 테스트</span>' : '') + (DUP[subDupKey(s)] > 1 ? ' <span class="dup-badge" title="같은 분이 ' + DUP[subDupKey(s)] + '번 접수됐어요">중복 ' + DUP[subDupKey(s)] + '</span>' : '') + '</td><td>' + esc(s.userNum || "-") + '</td><td>' + esc(s.phone || "-") + '</td><td>' + esc(s.birth || "-") + '</td><td>' + esc((s.courseNames || []).join(", ") || "-") + ' <button class="sub-add" title="과목 추가" onclick="App.subAddCourse(\'' + s.id + '\')">＋ 과목</button>' + ((s.courseIds || []).length ? ' <button class="sub-add" style="background:#FFF4E5;color:#9A4A00;border-color:#F5C27A;" title="신청한 과목을 다른 과목으로 바꾸거나 빼기" onclick="App.subEditCourses(\'' + s.id + '\')">✎ 변경</button>' : '') + '</td><td style="font-size:12px;">' + esc(customText || "-") + '</td><td>' + sigCell + '</td><td style="color:var(--dk-muted);font-size:12px;">' + esc(timeStr) + '<br>' + consentBadge + '</td><td><button class="del-btn" onclick="App.removeSubmission(\'' + s.id + '\')">🗑</button></td></tr>';
+        '<td style="font-weight:700;"><a class="mb-link" onclick="App.openMember(\'' + s.id + '\')">' + esc(s.name) + '</a>' + (isTestSub(s) ? ' <span class="dup-badge" style="background:#FFE8CC;color:#9A4A00;" title="테스트로 보이는 접수">🧪 테스트</span>' : '') + (function (w) { return w ? ' <span class="dup-badge" style="background:#FDECEC;color:#B42318;" title="' + esc(w) + '">❓ ' + esc(w.split(",")[0]) + '</span>' : ''; })(oddSubWhy(s)) + ' <button class="sub-add" style="padding:1px 7px;" title="이름·전화번호·생년월일 고치기" onclick="App.subEditInfo(\'' + s.id + '\')">✏</button>' + (DUP[subDupKey(s)] > 1 ? ' <span class="dup-badge" title="같은 분이 ' + DUP[subDupKey(s)] + '번 접수됐어요">중복 ' + DUP[subDupKey(s)] + '</span>' : '') + '</td><td>' + esc(s.userNum || "-") + '</td><td>' + esc(s.phone || "-") + '</td><td>' + esc(s.birth || "-") + '</td><td>' + esc((s.courseNames || []).join(", ") || "-") + ' <button class="sub-add" title="과목 추가" onclick="App.subAddCourse(\'' + s.id + '\')">＋ 과목</button>' + ((s.courseIds || []).length ? ' <button class="sub-add" style="background:#FFF4E5;color:#9A4A00;border-color:#F5C27A;" title="신청한 과목을 다른 과목으로 바꾸거나 빼기" onclick="App.subEditCourses(\'' + s.id + '\')">✎ 변경</button>' : '') + '</td><td style="font-size:12px;">' + esc(customText || "-") + '</td><td>' + sigCell + '</td><td style="color:var(--dk-muted);font-size:12px;">' + esc(timeStr) + '<br>' + consentBadge + '</td><td><button class="del-btn" onclick="App.removeSubmission(\'' + s.id + '\')">🗑</button></td></tr>';
     }).join('');
 
     return correctionPanel + '<div class="panel">' +
@@ -7878,6 +7913,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
               '<option value="">🗓 날짜별 보기 (전체)</option>' + days.map(function (k) { return '<option value="' + k + '"' + (state.subDate === k ? ' selected' : '') + '>' + lab(k) + ' · ' + cnt[k] + '건</option>'; }).join('') + '</select>';
           })() +
           '<button class="tab-btn ' + (state.subDupOnly ? "active" : "") + (dupN ? ' dup-on' : '') + '" style="padding:9px 14px;" onclick="App.toggleDupOnly()">🔁 중복 ' + dupN + '명</button>' +
+          '<button class="tab-btn ' + (state.subOddOnly ? "active" : "") + (oddN ? ' dup-on' : '') + '" style="padding:9px 14px;" onclick="App.toggleOddOnly()" title="전화번호 자리수가 이상하거나 이름에 숫자·영어·자음만 있는 접수">❓ 확인 필요 ' + oddN + '건</button>' +
           '<button class="tab-btn ' + (state.subTestOnly ? "active" : "") + (testN ? ' dup-on' : '') + '" style="padding:9px 14px;" onclick="App.toggleTestOnly()" title="이름이 ㅁㅁㅁ·테스트·홍길동처럼 시험 삼아 넣은 것 같은 접수">🧪 테스트 ' + testN + '건</button>' +
           '<input id="submissionSearchInput" class="search-input" placeholder="이름 검색" value="' + esc(state.submissionSearch) + '" oninput="App.setSubmissionSearch(this.value)">' +
           '<select class="filter-select" onchange="App.setSubmissionFilter(this.value)">' +
@@ -7897,7 +7933,7 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
       (state.subTestOnly ? '<div class="pick-bar" style="background:#FFF4E5;border-color:#F5C27A;">🧪 테스트로 보이는 접수 <b>' + list.length + '건</b> — 진짜 어르신 접수가 섞여 있지 않은지 이름을 한 번 보고 지우세요. ' + (list.length ? '<button class="dk-btn dk-btn-danger" onclick="App.deleteTestSubs()">🗑 이 ' + list.length + '건 모두 삭제</button>' : '') + '</div>' : '') +
       (!state.subsLoaded ? '<div class="empty">⏳ 접수 내역을 불러오는 중이에요… (처음 한 번은 조금 걸려요)</div>' : '') +
       (state.subsLoaded === "cache" ? '<div class="xl-note" style="margin:6px 0;">💾 이 PC에 보관된 목록을 먼저 보여주고 있어요 · 최신 내용 받는 중…</div>' : '') +
-      (!state.subsLoaded ? '' : list.length === 0 ? '<div class="empty">' + (state.submissionSearch.trim() || state.submissionFilter !== "all" || state.todayOnly || state.subDate || state.subDupOnly || state.subTestOnly ? "조건에 맞는 접수 내역이 없어요." : "아직 접수된 내역이 없어요.") + '</div>' :
+      (!state.subsLoaded ? '' : list.length === 0 ? '<div class="empty">' + (state.submissionSearch.trim() || state.submissionFilter !== "all" || state.todayOnly || state.subDate || state.subDupOnly || state.subTestOnly || state.subOddOnly ? "조건에 맞는 접수 내역이 없어요." : "아직 접수된 내역이 없어요.") + '</div>' :
         renderPickBar(list) +
         '<div style="overflow-x:auto;"><table class="sub-table"><thead><tr><th class="pick-cell"><input type="checkbox" class="pick-checkbox" title="화면에 보이는 항목 전체 선택" ' + (list.length && list.every(function (x) { return state.selectedSubIds[x.id]; }) ? "checked" : "") + ' onchange="App.pickAllVisible(this.checked)"></th><th>완료</th><th>처리 단계</th><th>접수번호</th><th>이름</th><th>이용자번호</th><th>전화번호</th><th>생년월일</th><th>선택 과목</th><th>추가정보</th><th>서명</th><th>접수시각</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>') +
       '</div>';
@@ -15362,6 +15398,41 @@ tr.fe-paidrow td { background: #F6FEF9; } tr.fe-refrow td { color: #667085; text
     },
 
     toggleDupOnly: function () { state.subDupOnly = !state.subDupOnly; render(); },
+    toggleOddOnly: function () { state.subOddOnly = !state.subOddOnly; render(); },
+    subEditInfo: function (sid) {
+      var s = state.submissions.find(function (x) { return x.id === sid; }); if (!s) return;
+      if (s._masked) { alert("🔒 이름이 가려져 있어요. 위의 [🔓 이름 보기]로 연 다음 고쳐 주세요."); return; }
+      var why = oddSubWhy(s);
+      var el = document.createElement("div"); el.className = "dl-ov";
+      var f = function (id, lab, v, ph, im) { return '<label style="display:block;margin-top:10px;font-weight:700;">' + lab + '<input id="' + id + '" value="' + esc(v || "") + '" placeholder="' + ph + '"' + (im ? ' inputmode="' + im + '"' : '') + ' style="display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;font-size:17px;border:1px solid var(--dk-border);border-radius:10px;"></label>'; };
+      el.innerHTML = '<div class="dl-box sa-box"><b>✏ 접수 정보 고치기</b><small>접수번호 ' + esc(s.rno || "-") + (why ? ' · <span style="color:#B42318;">❓ ' + esc(why) + '</span>' : '') + '</small>' +
+        f("ei-name", "이름", s.name, "홍길동") + f("ei-phone", "전화번호", s.phone, "010-1234-5678", "tel") + f("ei-birth", "생년월일 (6자리)", s.birth, "500101", "numeric") +
+        '<div id="ei-chk" style="margin-top:8px;font-size:13px;min-height:18px;"></div>' +
+        '<div style="display:flex;gap:8px;margin-top:12px;"><button class="dk-btn" id="ei-save" style="flex:1;">💾 저장</button><button class="dl-x" style="flex:1;">닫기</button></div></div>';
+      document.body.appendChild(el);
+      var fmtPh = function (v) { var d = String(v || "").replace(/\D/g, ""); return d.length === 11 ? d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7) : d.length === 10 ? (/^02/.test(d) ? d.slice(0, 2) + "-" + d.slice(2, 6) + "-" + d.slice(6) : d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6)) : String(v || "").trim(); };
+      var chk = function () { var w = oddSubWhy({ name: el.querySelector("#ei-name").value, phone: el.querySelector("#ei-phone").value }); el.querySelector("#ei-chk").innerHTML = w ? '<span style="color:#B42318;">❓ ' + esc(w) + '</span>' : '<span style="color:#1E6B3A;">✔ 이름·전화번호 모양이 괜찮아요</span>'; };
+      el.addEventListener("input", chk); chk();
+      el.addEventListener("click", async function (e) {
+        var b = e.target.closest("button");
+        if (e.target === el || (b && b.classList.contains("dl-x"))) { el.remove(); return; }
+        if (!b || b.id !== "ei-save") return;
+        var nm = el.querySelector("#ei-name").value.trim().replace(/\s+/g, ""), ph = fmtPh(el.querySelector("#ei-phone").value), bi = el.querySelector("#ei-birth").value.replace(/\D/g, "");
+        if (!nm) { alert("이름을 적어 주세요."); return; }
+        if (nm === s.name && ph === s.phone && bi === String(s.birth || "")) { el.remove(); return; }
+        var w = oddSubWhy({ name: nm, phone: ph }); if (w && !confirm("❓ " + w + "\n\n이대로 저장할까요?")) return;
+        var oldS = { id: s.id, name: s.name, phone: s.phone, dk: s.dk };
+        var patch = { name: nm, phone: ph, birth: bi, infoChanges: (s.infoChanges || []).concat([{ from: s.name + " / " + (s.phone || ""), to: nm + " / " + ph, at: new Date().toISOString(), by: currentStaffName() || "" }]) };
+        b.disabled = true;
+        try {
+          await updateDoc(doc(db, "submissions", s.id), patch);
+          Object.assign(s, { name: nm, phone: ph, birth: bi, infoChanges: patch.infoChanges });
+          // '이미 접수' 확인표도 새 이름·전화로 옮겨요
+          try { var nk = await dupKeyFor(nm, ph); if (nk) { s.dk = nk; await setDoc(doc(db, "dupkeys", nk), { submittedAt: s.submittedAt || "", courseNames: s.courseNames || [] }, { merge: true }); } await dropDupKeysFor([{ id: "__old", name: oldS.name, phone: oldS.phone }]); } catch (e2) {}
+          pushWorkLog("접수 정보 수정: " + oldS.name + " → " + nm, 1); showToast("✔ " + nm + "님 정보를 고쳤어요"); el.remove(); render();
+        } catch (er) { b.disabled = false; alert("❌ 저장하지 못했어요: " + er.message); }
+      });
+    },
     toggleTestOnly: function () { state.subTestOnly = !state.subTestOnly; state.selectedSubIds = {}; render(); },
     deleteSubsNow: async function (list, what) {
       if (!list.length) return;
